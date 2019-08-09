@@ -1,0 +1,332 @@
+/*
+ * Copyright (c) 2019, The Linux Foundation. All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are
+ * met:
+ *   * Redistributions of source code must retain the above copyright
+ *     notice, this list of conditions and the following disclaimer.
+ *   * Redistributions in binary form must reproduce the above
+ *     copyright notice, this list of conditions and the following
+ *     disclaimer in the documentation and/or other materials provided
+ *     with the distribution.
+ *   * Neither the name of The Linux Foundation nor the names of its
+ *     contributors may be used to endorse or promote products derived
+ *     from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED "AS IS" AND ANY EXPRESS OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT
+ * ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS
+ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+ * BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+ * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
+ * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#include "interface_handlers.h"
+
+namespace adk {
+
+{% for ifname, iface in iface_def.items() -%}
+{% if iface.type != "method" %}
+{{ifname|conv_class_name}}Handler::{{ifname|conv_class_name}}Handler(Dbus *dbus)
+    : dbus_(dbus) {
+    {% for ipc_iface in get_ipc_ifaces(iface) %}
+
+    dbus_->set{{ipc_iface.name|extract_module_submodule|conv_func_name_partial}}Listener(
+        [this](GVariantIter *response_iter) -> void {
+            {{ifname|conv_class_name}} attr = process{{ipc_iface.name|extract_module_submodule|conv_func_name_partial}}Response(response_iter);
+            for (auto &f : listeners_) {
+                f(attr);
+            }
+        });
+    {% endfor %}
+    readProperties();
+}
+
+void {{ifname|conv_class_name}}Handler::readProperties() {
+    {% for ipc_iface in get_ipc_ifaces(iface) %}
+    GVariant *{{ipc_iface.name|extract_module_submodule|lower_case_snake}}_response = dbus_->propertiesGetAll(
+        adk::dbus::{{getConstStringDef(svc=ipc_iface.svc)}},
+        adk::dbus::{{getConstStringDef(obj_path=ipc_iface.obj_path)}},
+        g_variant_new("(s)", adk::dbus::{{getConstStringDef(iface=ipc_iface.name)}}));
+    if ({{ipc_iface.name|extract_module_submodule|lower_case_snake}}_response) {
+        GVariantIter *iter;
+        g_variant_get({{ipc_iface.name|extract_module_submodule|lower_case_snake}}_response, "(a{sv})", &iter);
+        process{{ipc_iface.name|extract_module_submodule|conv_func_name_partial}}Response(iter);
+    }
+    {% endfor %}
+}
+
+{% for ipc_iface in get_ipc_ifaces(iface) %}
+{{ifname|conv_class_name}} {{ifname|conv_class_name}}Handler::process{{ipc_iface.name|extract_module_submodule|conv_func_name_partial}}Response(
+    GVariantIter *response_iter) {
+    g_print("{{ifname|conv_class_name}}Handler::process{{ipc_iface.name|extract_module_submodule|conv_func_name_partial}}Response \n");
+    char *key;
+    GVariant *tmp = nullptr;
+
+    std::lock_guard<std::mutex> lock(mutex_);
+    attr_.clearChangedValues();
+
+    while (g_variant_iter_loop(response_iter, "{sv}", &key, &tmp)) {
+        {% for property in iface.properties %}
+        {% if property.adk_map.iface == ipc_iface.name %}
+        if (std::string(key) == "{{property.adk_map.name}}") {
+            {% if property.adk_map.is_adk_type == True %}
+            GVariantIter property_iter;
+            g_variant_iter_init(&property_iter, tmp);
+            {% if property.adk_map.is_array == False %}
+            attr_.set{{property.name|conv_func_name_partial}}(
+                dbus_->parse{{property.adk_map.cpp_type|conv_func_name_partial}}(property_iter));
+            {% else %}
+            attr_.set{{property.name|conv_func_name_partial}} (
+                dbus_->parseArrayOf{{property.adk_map.cpp_type|conv_func_name_partial}}(property_iter));
+            {% endif %}
+            {% else %}
+            {% if property.adk_map.is_array == False %}
+            {% if "string" in property.adk_map.type_info.cpp_type %}
+            gsize length;
+            attr_.set{{property.name|conv_func_name_partial}}(
+                static_cast<{{property.adk_map.cpp_type}}>(g_variant_get_string(tmp, &length)));
+            {% else %}
+            attr_.set{{property.name|conv_func_name_partial}}(
+                {{get_g_variant_type_api(property.adk_map.cpp_type)}}(tmp));
+            {% endif %}
+            {% else %}
+            GVariantIter {{property.name|lower_case_snake}}_iter;
+            g_variant_iter_init(&{{property.name|lower_case_snake}}_iter, tmp);
+            attr_.set{{property.name|conv_func_name_partial}}(
+                dbus_->parseArrayOf{{property.adk_map.type_info.cpp_type.rstrip("_t")|remove_namespace_from_type|conv_func_name_partial}}({{property.name|lower_case_snake}}_iter));
+            {% endif %}
+            {% endif %}
+        }
+        {% endif %}
+        {% endfor %}
+    }
+    if (tmp) {
+        g_variant_unref(tmp);
+    }
+
+    return attr_;
+}
+
+{% endfor %}
+
+{% for property in iface.properties %}
+{% if property.is_writable == 1 -%}
+void {{ifname|conv_class_name}}Handler::update{{property.name|conv_func_name_partial}}(const {{property.adk_map.cpp_type}} &{{property.name|lower_case_snake}}) {
+    {% if property.adk_map.is_array == True %}
+    GVariantBuilder {{property.name|lower_case_snake}}_builder;
+    g_variant_builder_init(&{{property.name|lower_case_snake}}_builder, G_VARIANT_TYPE_ARRAY);
+    for (auto &i : {{property.name|lower_case_snake}}) {
+        {% if property.adk_map.dbus_fmt == "ab" %}
+        g_variant_builder_add(&{{property.name|lower_case_snake}}_builder, "b", static_cast<uint8_t>(i));
+        {% elif property.adk_map.dbus_fmt == "as" %}
+        g_variant_builder_add(&{{property.name|lower_case_snake}}_builder, "s", i.c_str());
+        {% elif not property.adk_map.is_adk_type %}
+        g_variant_builder_add(&{{property.name|lower_case_snake}}_builder, "{{property.adk_map.dbus_fmt[1:]}}", i);
+        {% endif %}
+    }
+    {% endif %}
+    dbus_->propertySet(
+        adk::dbus::{{getConstStringDef(svc=property.adk_map.svc)}},
+        adk::dbus::{{getConstStringDef(obj_path=property.adk_map.obj_path)}},
+        g_variant_new("(ssv)", adk::dbus::{{getConstStringDef(iface=property.adk_map.iface)}},
+            "{{property.adk_map.name}}",
+            {% if property.adk_map.is_array == False %}
+            {% if property.adk_map.dbus_fmt == "b" %}
+            g_variant_new("b", static_cast<uint8_t>({{property.name|lower_case_snake}}))));
+            {% elif property.adk_map.dbus_fmt == "s" %}
+            g_variant_new("s", {{property.name|lower_case_snake}}.c_str())));
+            {% else %}
+            g_variant_new("{{property.adk_map.dbus_fmt}}", {{property.name|lower_case_snake}})));
+            {% endif %}
+            {% else %}
+            g_variant_new("{{property.adk_map.dbus_fmt}}", &{{property.name|lower_case_snake}}_builder);
+            {% endif %}
+}
+
+{% endif %}
+{% endfor %}
+{% else %}
+
+{% set method_info = iface.methods[0] %}
+{% set method = ifname %}
+
+{% if method_info.adk_map.out_args.len() == 1 %}
+{% if method_info.adk_map.out_args.at(0).is_array == True %}
+std::vector<{{method_info.adk_map.out_args.at(0).cpp_type}}>
+{% else %}
+{{method_info.adk_map.out_args.at(0).cpp_type}}
+{% endif %}
+{% elif method_info.adk_map.out_args.len() > 1 %}
+{{method|conv_class_name}}Out
+{% else %}
+void
+{% endif %}
+MethodsHandler::{{method|conv_func_name}}(
+{% if method_info.adk_map.in_args.len() == 1 %}
+{% if method_info.adk_map.in_args.at(0).is_array == True %}
+const std::vector<{{method_info.adk_map.in_args.at(0).cpp_type}}>
+{% else %}
+const {{method_info.adk_map.in_args.at(0).cpp_type}}
+{%endif %}
+&{{method_info.adk_map.in_args.keys()[0]|lower_case_snake}}
+{% elif method_info.adk_map.in_args.len() > 1 %}
+const {{method|conv_class_name}}In &in_arg}}
+{% endif %}
+) {
+	{% if method_info.adk_map.in_args.len() > 0 %}
+	GVariantBuilder input_builder;
+	g_variant_builder_init(&input_builder, G_VARIANT_TYPE("({{method_info.adk_map.in_arg_dbus_fmt}})"));
+
+		{% if method_info.adk_map.in_args.len() > 1 %}
+			{% for in_arg in method_info.adk_map.in_order %}
+				{% set in_arg_info = method_info.adk_map.in_args[in_arg] %}
+				{% if not in_arg_info.is_adk_type %}
+					{% if in_arg_info.is_array == True %}
+					g_variant_builder_open (&input_builder, G_VARIANT_TYPE("{{in_arg_info.dbus_fmt}}"));
+					for (auto &i : in_arg.get{{in_arg}}()) {
+						{% if in_arg_info.dbus_fmt == "ab" %}
+						g_variant_builder_add(&input_builder, "b", static_cast<uint8_t>(i));
+						{% elif in_arg_info.dbus_fmt == "as" %}
+						g_variant_builder_add(&input_builder, "s", i.c_str());
+						{% else %}
+						g_variant_builder_add(&input_builder, "{{in_arg_info.dbus_fmt[1:]}}", i);
+						{% endif %}
+					}
+					g_variant_builder_close(&input_builder);
+					{% elif in_arg_info.dbus_fmt == "b" %}
+						g_variant_builder_add(&input_builder, "b", static_cast<uint8_t>(in_arg.get{{in_arg}}()));
+					{% elif in_arg_info.dbus_fmt == "s" %}
+					    std::string {{in_arg|lower_case_snake}}_str = in_arg.get{{in_arg}}();
+						g_variant_builder_add(&input_builder, "s", {{in_arg|lower_case_snake}}_str.c_str());
+					{% else %}
+						g_variant_builder_add(&input_builder, "{{arg_info.dbus_fmt}}", in_arg.get{{in_arg}}());
+					{% endif %}
+				{% endif %}
+			{% endfor %}
+		{% elif method_info.adk_map.in_args.len() == 1 %}
+			{% set in_arg = method_info.adk_map.in_args.keys()[0] %}
+			{% set in_arg_info = method_info.adk_map.in_args.at(0) %}
+			{% if not in_arg_info.is_adk_type %}
+				{% if in_arg_info.is_array == True %}
+					g_variant_builder_open (&input_builder, G_VARIANT_TYPE("{{in_arg_info.dbus_fmt}}"));
+					for (auto &i : {{in_arg|lower_case_snake}}) {
+						{% if in_arg_info.dbus_fmt == "ab" %}
+						g_variant_builder_add(&input_builder, "b", static_cast<uint8_t>(i));
+						{% elif in_arg_info.dbus_fmt == "as" %}
+						g_variant_builder_add(&input_builder, "s", i.c_str());
+						{% else %}
+						g_variant_builder_add(&input_builder, "{{in_arg_info.dbus_fmt[1:]}}", i);
+						{% endif %}
+					}
+				{% elif in_arg_info.dbus_fmt == "b" %}
+					g_variant_builder_add(&input_builder, "b", static_cast<uint8_t>({{in_arg|lower_case_snake}}));
+				{% elif in_arg_info.dbus_fmt == "s" %}
+                    g_variant_builder_add(&input_builder, "s", {{in_arg|lower_case_snake}}.c_str());
+				{% else %}
+                    g_variant_builder_add(&input_builder, "{{arg_info.dbus_fmt}}", {{in_arg|lower_case_snake}});
+				{% endif %}
+			{% endif %}
+		{% endif %}
+	{% endif %}
+
+	{% if method_info.adk_map.out_args.len() > 0 %}
+	GVariant *response =
+	{% endif %}
+	dbus_->gdbusMethodCall(adk::dbus::{{getConstStringDef(svc=method_info.adk_map.svc)}},
+        adk::dbus::{{getConstStringDef(obj_path=method_info.adk_map.obj_path)}},
+        adk::dbus::{{getConstStringDef(iface=method_info.adk_map.iface)}},
+        "{{method_info.adk_map.name}}",
+        {% if method_info.adk_map.in_args.len() > 0 %}
+        g_variant_builder_end(&input_builder)
+		{% else %}
+		nullptr
+		{% endif %});
+
+    {% if method_info.adk_map.out_args.len() > 0 %}
+    if (!g_variant_is_of_type(response, "({{method_info.adk_map.out_arg_dbus_fmt}})")) {
+        return {};
+    }
+    {% endif %}
+
+	{% if method_info.adk_map.out_args.len() == 1 %}
+	{% set out_arg = method_info.adk_map.out_args.keys()[0] %}
+	{% set out_arg_info = method_info.adk_map.out_args.at(0) %}
+	{% if out_arg_info.is_adk_type %}
+	GVariantIter *iter;
+	g_variant_get(response, "({{method_info.adk_map.out_arg_dbus_fmt}})", &iter);
+		{% if out_arg_info.is_array %}
+		std::vector<{{out_arg_info.cpp_type}}> {{method|lower_case_snake}}_out = dbus_->parseArrayOf{{out_arg_info.cpp_type|conv_func_name_partial}}(iter);
+		{% else %}
+		{{out_arg_info.cpp_type}} {{method|lower_case_snake}}_out = dbus_->parse{{out_arg_info.cpp_type|conv_func_name_partial}}(iter);
+		{% endif %}
+	{% else %}
+		{% if out_arg_info.is_array %}
+	    GVariantIter *iter;
+	    g_variant_get(response, "({{out_arg_info.dbus_fmt}})", &iter);
+		std::vector<{{out_arg_info.cpp_type}}> {{method|lower_case_snake}}_out = dbus_->parseArrayOf{{out_arg_info.cpp_type.rstrip("_t")|remove_namespace_from_type|conv_func_name_partial}}(iter);
+		{% else %}
+		{% if "string" in out_arg_info.cpp_type %}
+        char * {{method|lower_case_snake}}_out;
+		{% else %}
+		{{out_arg_info.cpp_type}} {{method|lower_case_snake}}_out;
+        {% endif %}
+        g_variant_get(response, &{{method|lower_case_snake}}_out);
+		{% endif %}
+	{% endif %}
+	return {{method|lower_case_snake}}_out;
+	{% endif %}
+
+	{% if method_info.adk_map.out_args.len() > 1 %}
+	{{method|conv_class_name}}Out out;
+
+	{% for out_arg in method_info.adk_map.out_order %}
+	{% set out_arg_info = method_info.adk_map.out_args[out_arg] %}
+    {% if out_arg_info.is_adk_type or out_arg_info.is_array %}
+    GVariantIter *{{out_arg}}_iter;
+	{% elif "string" in out_arg_info.cpp_type %}
+    char *{{out_arg}};
+    {% else %}
+    {{out_arg_info.cpp_type}} {{out_arg}};
+    {% endif %}
+    {% endfor %}
+	g_variant_get(response, "({{method_info.adk_map.out_arg_dbus_fmt}})",
+    {% for out_arg, out_arg_info in method_info.adk_map.out_args.items() %}
+    {% if out_arg_info.is_adk_type or out_arg_info.is_array %}
+    &{{out_arg}}_iter,
+	{% else %}
+    {{out_arg}},
+    {% endif %}
+    {% endfor %}
+    );
+
+    {% for out_arg in method_info.adk_map.out_order %}
+	{% set out_arg_info = method_info.adk_map.out_args[out_arg] %}
+    {% if out_arg_info.is_adk_type %}
+        {% if out_arg_info.is_array == True %}
+        out.set{{out_arg}}(dbus_->parseArrayOf{{out_arg_info.cpp_type|conv_func_name_partial}}(iter));
+        {% else %}
+        out.set{{out_arg}}(dbus_->parse{{out_arg_info.cpp_type|conv_func_name_partial}}(iter));
+        {% endif %}
+    {% elif out_arg_info.is_array == True%}
+        out.set{{out_arg}}(dbus_->parseArrayOf{{out_arg_info.cpp_type.rstrip("_t")|remove_namespace_from_type|conv_func_name_partial}}(iter));
+    {% elif "string" in out_arg_info.cpp_type %}
+        out.set{{out_arg}}(std::string({{out_arg}}));
+    {% else %}
+        out.set{{out_arg}}({{out_arg}})
+    {% endif %}
+    {% endfor %}
+    return out;
+    {% endif %}
+}
+
+{% endif %}
+{% endfor %}
+
+}  // namespace adk

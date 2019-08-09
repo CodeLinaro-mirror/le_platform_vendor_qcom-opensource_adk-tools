@@ -1,0 +1,150 @@
+/*
+ * Copyright (c) 2019, The Linux Foundation. All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are
+ * met:
+ *   * Redistributions of source code must retain the above copyright
+ *     notice, this list of conditions and the following disclaimer.
+ *   * Redistributions in binary form must reproduce the above
+ *     copyright notice, this list of conditions and the following
+ *     disclaimer in the documentation and/or other materials provided
+ *     with the distribution.
+ *   * Neither the name of The Linux Foundation nor the names of its
+ *     contributors may be used to endorse or promote products derived
+ *     from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED "AS IS" AND ANY EXPRESS OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT
+ * ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS
+ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+ * BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+ * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
+ * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#ifndef AUTOGEN_ATTRIBUTE_CLASSES_H_
+#define AUTOGEN_ATTRIBUTE_CLASSES_H_
+
+#include <string>
+#include <unordered_set>
+#include <vector>
+#include "attribute_strings.h"
+
+namespace adk {
+
+{% for type_name, type_info in adk_types.items() -%}
+
+class {{type_name|conv_class_name}} {
+
+ public:
+    {{type_name|conv_class_name}}() = default;
+    ~{{type_name|conv_class_name}}() = default;
+
+    {% for member, member_info in type_info.members.items() %}
+    {{member_info.complete_cpp_type()}} get{{member|conv_func_name_partial}}() { return {{member|lower_case_snake}}_; }
+
+    void set{{member|conv_func_name_partial}}(const {{member_info.complete_cpp_type()}} &{{member|lower_case_snake}}) {
+        {{member|lower_case_snake}}_ = {{member|lower_case_snake}};
+        changed_values_.emplace({{attr_strings[member]}});
+    }
+    {% endfor %}
+
+ public:
+    void clearChangedValues() { changed_values_.clear(); }
+    std::unordered_set<std::string> getChangedValues() { return changed_values_; }
+
+ private:
+    {% for member, member_info in type_info.members.items() %}
+    {{member_info.complete_cpp_type()}} {{member|lower_case_snake}}_;
+    {% endfor %}
+
+    std::unordered_set<std::string> changed_values_;
+};
+
+{% endfor %}
+
+{% for ifname, iface in iface_def.items() -%}
+{% if iface.type != "method" %}
+
+class {{ifname|conv_class_name}} {
+
+ public:
+    {{ifname|conv_class_name}}() = default;
+    ~{{ifname|conv_class_name}}() = default;
+
+    {% for property in iface.properties %}
+    {{property.adk_map.cpp_type}} get{{property.name|conv_func_name_partial}}() { return {{property.name|lower_case_snake}}_; }
+
+    void set{{property.name|conv_func_name_partial}}(const {{property.adk_map.cpp_type}} &{{property.name|lower_case_snake}}) {
+        {{property.name|lower_case_snake}}_ = {{property.name|lower_case_snake}};
+        changed_values_.emplace({{attr_strings[property.name]}});
+    }
+    {% endfor %}
+
+ public:
+    void clearChangedValues() { changed_values_.clear(); }
+    std::unordered_set<std::string> getChangedValues() { return changed_values_; }
+
+ private:
+    {% for property in iface.properties %}
+    {{property.adk_map.cpp_type}} {{property.name|lower_case_snake}}_;
+    {% endfor %}
+
+    std::unordered_set<std::string> changed_values_;
+};
+{% else %}
+{% set method_info = iface.methods[0] %}
+{% set method = ifname %}
+
+{% if method_info.adk_map.in_args.len() > 1 %}
+class {{method|conv_class_name}}In {
+ public:
+    {{method|conv_class_name}}In() = default;
+    ~{{method|conv_class_name}}In() = default;
+
+    {% for in_arg, in_arg_info in method_info.adk_map.in_args.items() %}
+    {{in_arg_info.cpp_type}} get{{in_arg}}() { return {{in_arg|lower_case_snake}}_; }
+
+    void set{{in_arg}}(const {{in_arg_info.cpp_type}} &{{in_arg|lower_case_snake}}) {
+       {{in_arg|lower_case_snake}}_ = {{in_arg|lower_case_snake}};
+    }
+    {% endfor %}
+
+ public:
+    {% for in_arg, in_arg_info in method_info.adk_map.in_args.items() %}
+    {{in_arg_info.cpp_type}} {{in_arg|lower_case_snake}}_;
+    {% endfor %}
+};
+{% endif %}
+
+{% if method_info.adk_map.out_args.len() > 1 %}
+class {{method|conv_class_name}}Out {
+ public:
+    {{method|conv_class_name}}Out() = default;
+    ~{{method|conv_class_name}}Out() = default;
+
+    {% for out_arg, out_arg_info in method_info.adk_map.out_args.items() %}
+    {{out_arg_info.cpp_type}} get{{out_arg}}() { return {{out_arg|lower_case_snake}}_; }
+
+    void set{{out_arg}}(const {{out_arg_info.cpp_type}} &{{out_arg|lower_case_snake}}) {
+       {{out_arg|lower_case_snake}}_ = {{out_arg|lower_case_snake}};
+    }
+    {% endfor %}
+
+ public:
+    {% for out_arg, out_arg_info in method_info.adk_map.out_args.items() %}
+    {{out_arg_info.cpp_type}} {{out_arg|lower_case_snake}}_;
+    {% endfor %}
+};
+{% endif %}
+
+{% endif %}
+{% endfor %}
+
+}  // namespace adk
+#endif  //  AUTOGEN_ATTRIBUTE_CLASSES_H_

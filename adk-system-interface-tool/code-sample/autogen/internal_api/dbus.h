@@ -1,0 +1,192 @@
+/*
+ * Copyright (c) 2019, The Linux Foundation. All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are
+ * met:
+ *   * Redistributions of source code must retain the above copyright
+ *     notice, this list of conditions and the following disclaimer.
+ *   * Redistributions in binary form must reproduce the above
+ *     copyright notice, this list of conditions and the following
+ *     disclaimer in the documentation and/or other materials provided
+ *     with the distribution.
+ *   * Neither the name of The Linux Foundation nor the names of its
+ *     contributors may be used to endorse or promote products derived
+ *     from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED "AS IS" AND ANY EXPRESS OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT
+ * ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS
+ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+ * BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+ * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
+ * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#ifndef AUTOGEN_INTERNAL_API_DBUS_H_
+#define AUTOGEN_INTERNAL_API_DBUS_H_
+
+#include <gio/gio.h>
+#include <glib.h>
+#include <condition_variable>
+#include <functional>
+#include <mutex>
+#include <string>
+#include <thread>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
+
+#include "attribute_classes.h"
+#include "internal_api/dbus_strings.h"
+
+namespace adk {
+class Dbus {
+ public:
+    Dbus() = default;
+    ~Dbus();
+
+    bool init(const std::string &application_name);
+
+    void setAudiomanagerDeviceControllerListener(
+        std::function<void(GVariantIter *)> listener) {
+        audiomanager_device_controller_listeners_.emplace_back(std::move(listener));
+    }
+
+    void setAudiomanagerPresetreverbListener(
+        std::function<void(GVariantIter *)> listener) {
+        audiomanager_presetreverb_listeners_.emplace_back(std::move(listener));
+    }
+
+    void setAudiomanagerEqualizerListener(
+        std::function<void(GVariantIter *)> listener) {
+        audiomanager_equalizer_listeners_.emplace_back(std::move(listener));
+    }
+
+    void setAudiomanagerBassboostListener(
+        std::function<void(GVariantIter *)> listener) {
+        audiomanager_bassboost_listeners_.emplace_back(std::move(listener));
+    }
+
+    // convenience call for method calls
+    GVariant *gdbusMethodCall(std::string service_name, std::string obj_path,
+        std::string interface_name, std::string method_name,
+        GVariant *parameters) {
+        return g_dbus_connection_call_sync(
+            gdbus_connection_, service_name.c_str(), obj_path.c_str(),
+            interface_name.c_str(), method_name.c_str(), parameters, nullptr,
+            G_DBUS_CALL_FLAGS_NONE, -1, nullptr, nullptr);
+    }
+
+    // convenience call for properties GetAll
+    GVariant *propertiesGetAll(std::string service_name, std::string obj_path,
+        GVariant *parameters) {
+        return gdbusMethodCall(service_name, obj_path,
+            adk::dbus::kFreedesktopDBusPropertiesIface, "GetAll",
+            parameters);
+    }
+
+    // convenience call for Properties Get
+    GVariant *propertyGet(std::string service_name, std::string obj_path,
+        GVariant *parameters) {
+        return gdbusMethodCall(service_name, obj_path,
+            adk::dbus::kFreedesktopDBusPropertiesIface, "Get",
+            parameters);
+    }
+
+    // convenience call for Properties Set
+    GVariant *propertySet(std::string service_name, std::string obj_path,
+        GVariant *parameters) {
+        return gdbusMethodCall(service_name, obj_path,
+            adk::dbus::kFreedesktopDBusPropertiesIface, "Set",
+            parameters);
+    }
+
+    // convenience calls to parse through GVariants
+    std::vector<std::string> parseArrayOfString(GVariantIter iter);
+    std::vector<int16_t> parseArrayOfInt16(GVariantIter iter);
+    std::vector<int32_t> parseArrayOfInt32(GVariantIter iter);
+    std::vector<int64_t> parseArrayOfInt64(GVariantIter iter);
+    std::vector<uint32_t> parseArrayOfUint32(GVariantIter iter);
+    std::vector<uint64_t> parseArrayOfUint64(GVariantIter iter);
+    std::vector<uint16_t> parseArrayOfUint16(GVariantIter iter);
+    std::vector<bool> parseArrayOfBool(GVariantIter iter);
+    std::vector<double> parseArrayOfDouble(GVariantIter iter);
+
+    EqualizerProperty parseEqualizerProperty(GVariantIter iter);
+    std::vector<EqualizerProperty>
+    parseArrayOfEqualizerProperty(GVariantIter iter);
+
+ private:
+    void runMainloop();
+    static gboolean gdbusInit(gpointer user_data);
+    void getManagedObjects();
+
+    // callback functions
+    static void onBusAcquired(GDBusConnection *connection, const gchar *name,
+        gpointer user_data);
+    static void onNameAcquired(GDBusConnection *connection, const gchar *name,
+        gpointer user_data);
+    static void onNameLost(GDBusConnection *connection, const gchar *name,
+        gpointer user_data);
+
+    static gboolean mainloopIsRunning(gpointer user_data);
+    static void propertiesChangedCb(GDBusConnection *connection,
+        const gchar *sender_name,
+        const gchar *object_path,
+        const gchar *interface_name,
+        const gchar *signal_name,
+        GVariant *parameters, gpointer user_data);
+    static void interfacesAddedCb(GDBusConnection *connection,
+        const gchar *sender_name,
+        const gchar *object_path,
+        const gchar *interface_name,
+        const gchar *signal_name, GVariant *parameters,
+        gpointer user_data);
+    static void nameOwnerChangedCb(GDBusConnection *connection,
+        const gchar *sender_name,
+        const gchar *object_path,
+        const gchar *interface_name,
+        const gchar *signal_name, GVariant *parameters,
+        gpointer user_data);
+
+    void callPropertiesListeners(std::string iface_name, GVariantIter *iter);
+    void callAudiomanagerDeviceControllerListeners(GVariantIter *response_iter);
+    void callAudiomanagerPresetreverbListeners(GVariantIter *response_iter);
+    void callAudiomanagerEqualizerListeners(GVariantIter *response_iter);
+    void callAudiomanagerBassboostListeners(GVariantIter *response_iter);
+
+    void parseReceivedObjectPaths(std::string object_path,
+        GVariantIter *iface_iter);
+
+ private:
+    GError *g_error_ = nullptr;
+
+    std::thread signal_thread_;
+    GMainContext *gdbus_thread_context_ = nullptr;
+    GMainLoop *gmain_loop_ = nullptr;
+    GSource *gdbus_source_ = nullptr;
+    guint gdbus_id_;
+    GDBusConnection *gdbus_connection_ = nullptr;
+    std::string gdbus_application_name_;
+    bool gdbus_name_owned_ = false;
+
+    std::mutex mutex_;
+    std::condition_variable cond_;
+
+    std::vector<std::function<void(GVariantIter *)>>
+        audiomanager_device_controller_listeners_;
+    std::vector<std::function<void(GVariantIter *)>>
+        audiomanager_presetreverb_listeners_;
+    std::vector<std::function<void(GVariantIter *)>>
+        audiomanager_equalizer_listeners_;
+    std::vector<std::function<void(GVariantIter *)>>
+        audiomanager_bassboost_listeners_;
+};
+}  // namespace adk
+
+#endif  // AUTOGEN_INTERNAL_API_DBUS_H_

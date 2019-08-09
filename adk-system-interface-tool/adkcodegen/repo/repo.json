@@ -1,0 +1,620 @@
+{
+    "Types": {
+        "BassboostRange": {
+            "desc": {
+                "is_array": false,
+                "is_dict": false,
+                "key_type": null,
+                "cpp_type": "BassboostRange",
+                "dbus_fmt": "qq",
+                "is_adk_type": true
+            },
+            "dependent_types": [],
+            "member_of": null,
+            "members": {
+                "Min": {
+                    "desc": {
+                        "is_array": false,
+                        "is_dict": false,
+                        "key_type": null,
+                        "cpp_type": "uint16_t",
+                        "dbus_fmt": "q",
+                        "is_adk_type": false
+                    },
+                    "dependent_types": [],
+                    "member_of": "BassboostRange",
+                    "members": {},
+                    "order": [],
+                    "resolved": true,
+                    "description": null
+                },
+                "Max": {
+                    "desc": {
+                        "is_array": false,
+                        "is_dict": false,
+                        "key_type": null,
+                        "cpp_type": "uint16_t",
+                        "dbus_fmt": "q",
+                        "is_adk_type": false
+                    },
+                    "dependent_types": [],
+                    "member_of": "BassboostRange",
+                    "members": {},
+                    "order": [],
+                    "resolved": true,
+                    "description": null
+                }
+            },
+            "order": [
+                "Min",
+                "Max"
+            ],
+            "resolved": true,
+            "description": null
+        },
+        "EffectsEffectsInfo": {
+            "desc": {
+                "is_array": false,
+                "is_dict": false,
+                "key_type": null,
+                "cpp_type": "EffectsEffectsInfo",
+                "dbus_fmt": "ss",
+                "is_adk_type": true
+            },
+            "dependent_types": [],
+            "member_of": null,
+            "members": {
+                "EffectUuid": {
+                    "desc": {
+                        "is_array": false,
+                        "is_dict": false,
+                        "key_type": null,
+                        "cpp_type": "std::string",
+                        "dbus_fmt": "s",
+                        "is_adk_type": false
+                    },
+                    "dependent_types": [],
+                    "member_of": "EffectsEffectsInfo",
+                    "members": {},
+                    "order": [],
+                    "resolved": true,
+                    "description": null
+                },
+                "EffectName": {
+                    "desc": {
+                        "is_array": false,
+                        "is_dict": false,
+                        "key_type": null,
+                        "cpp_type": "std::string",
+                        "dbus_fmt": "s",
+                        "is_adk_type": false
+                    },
+                    "dependent_types": [],
+                    "member_of": "EffectsEffectsInfo",
+                    "members": {},
+                    "order": [],
+                    "resolved": true,
+                    "description": null
+                }
+            },
+            "order": [
+                "EffectUuid",
+                "EffectName"
+            ],
+            "resolved": true,
+            "description": null
+        },
+        "EqualizerProperty": {
+            "desc": {
+                "is_array": false,
+                "is_dict": false,
+                "key_type": null,
+                "cpp_type": "EqualizerProperty",
+                "dbus_fmt": "qnnaian",
+                "is_adk_type": true
+            },
+            "dependent_types": [],
+            "member_of": null,
+            "members": {
+                "NoOfBands": {
+                    "desc": {
+                        "is_array": false,
+                        "is_dict": false,
+                        "key_type": null,
+                        "cpp_type": "uint16_t",
+                        "dbus_fmt": "q",
+                        "is_adk_type": false
+                    },
+                    "dependent_types": [],
+                    "member_of": "EqualizerProperty",
+                    "members": {},
+                    "order": [],
+                    "resolved": true,
+                    "description": null
+                },
+                "MinBandLevel": {
+                    "desc": {
+                        "is_array": false,
+                        "is_dict": false,
+                        "key_type": null,
+                        "cpp_type": "int16_t",
+                        "dbus_fmt": "n",
+                        "is_adk_type": false
+                    },
+                    "dependent_types": [],
+                    "member_of": "EqualizerProperty",
+                    "members": {},
+                    "order": [],
+                    "resolved": true,
+                    "description": null
+                },
+                "MaxBandLevel": {
+                    "desc": {
+                        "is_array": false,
+                        "is_dict": false,
+                        "key_type": null,
+                        "cpp_type": "int16_t",
+                        "dbus_fmt": "n",
+                        "is_adk_type": false
+                    },
+                    "dependent_types": [],
+                    "member_of": "EqualizerProperty",
+                    "members": {},
+                    "order": [],
+                    "resolved": true,
+                    "description": null
+                },
+                "CenterFrq": {
+                    "desc": {
+                        "is_array": true,
+                        "is_dict": false,
+                        "key_type": null,
+                        "cpp_type": "int32_t",
+                        "dbus_fmt": "ai",
+                        "is_adk_type": false
+                    },
+                    "dependent_types": [],
+                    "member_of": "EqualizerProperty",
+                    "members": {},
+                    "order": [],
+                    "resolved": true,
+                    "description": null
+                },
+                "CurBand": {
+                    "desc": {
+                        "is_array": true,
+                        "is_dict": false,
+                        "key_type": null,
+                        "cpp_type": "int16_t",
+                        "dbus_fmt": "an",
+                        "is_adk_type": false
+                    },
+                    "dependent_types": [],
+                    "member_of": "EqualizerProperty",
+                    "members": {},
+                    "order": [],
+                    "resolved": true,
+                    "description": null
+                }
+            },
+            "order": [
+                "NoOfBands",
+                "MinBandLevel",
+                "MaxBandLevel",
+                "CenterFrq",
+                "CurBand"
+            ],
+            "resolved": true,
+            "description": null
+        }
+    },
+    "dbus_info": {
+        "properties": {
+            "@@#Effects743083044550518559381340216521319727ObjPath#P#Enabled#": {
+                "name": "Enabled",
+                "dbus_fmt": "b",
+                "type_info": {
+                    "is_array": false,
+                    "is_dict": false,
+                    "key_type": null,
+                    "cpp_type": "bool",
+                    "dbus_fmt": "b",
+                    "is_adk_type": false
+                },
+                "access": "readwrite",
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/743083044550518559381340216521319727",
+                "iface": "com.qualcomm.qti.adk.audiomanager.bassboost",
+                "supported": true
+            },
+            "@@#Effects743083044550518559381340216521319727ObjPath#P#Range#": {
+                "name": "Range",
+                "dbus_fmt": "a{sv}",
+                "type_info": {
+                    "is_array": false,
+                    "is_dict": false,
+                    "key_type": null,
+                    "cpp_type": "BassboostRange",
+                    "dbus_fmt": "a{sv}",
+                    "is_adk_type": false
+                },
+                "access": "read",
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/743083044550518559381340216521319727",
+                "iface": "com.qualcomm.qti.adk.audiomanager.bassboost",
+                "supported": true
+            },
+            "@@#Effects743083044550518559381340216521319727ObjPath#P#Strength#": {
+                "name": "Strength",
+                "dbus_fmt": "q",
+                "type_info": {
+                    "is_array": false,
+                    "is_dict": false,
+                    "key_type": null,
+                    "cpp_type": "uint16_t",
+                    "dbus_fmt": "q",
+                    "is_adk_type": false
+                },
+                "access": "readwrite",
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/743083044550518559381340216521319727",
+                "iface": "com.qualcomm.qti.adk.audiomanager.bassboost",
+                "supported": true
+            },
+            "@@#AudiomanagerDeviceControllerObjPath#P#Currentsource#": {
+                "name": "CurrentSource",
+                "dbus_fmt": "s",
+                "type_info": {
+                    "is_array": false,
+                    "is_dict": false,
+                    "key_type": null,
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "s",
+                    "is_adk_type": false
+                },
+                "access": "readwrite",
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
+                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
+                "supported": true
+            },
+            "@@#AudiomanagerDeviceControllerObjPath#P#Currentsinks#": {
+                "name": "CurrentSinks",
+                "dbus_fmt": "as",
+                "type_info": {
+                    "is_array": true,
+                    "is_dict": false,
+                    "key_type": null,
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "as",
+                    "is_adk_type": false
+                },
+                "access": "readwrite",
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
+                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
+                "supported": true
+            },
+            "@@#AudiomanagerDeviceControllerObjPath#P#Availablesources#": {
+                "name": "AvailableSources",
+                "dbus_fmt": "as",
+                "type_info": {
+                    "is_array": true,
+                    "is_dict": false,
+                    "key_type": null,
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "as",
+                    "is_adk_type": false
+                },
+                "access": "read",
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
+                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
+                "supported": true
+            },
+            "@@#AudiomanagerDeviceControllerObjPath#P#Availablesinks#": {
+                "name": "AvailableSinks",
+                "dbus_fmt": "as",
+                "type_info": {
+                    "is_array": true,
+                    "is_dict": false,
+                    "key_type": null,
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "as",
+                    "is_adk_type": false
+                },
+                "access": "read",
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
+                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
+                "supported": true
+            },
+            "@@#Effects2698691200164124579377530216521319727ObjPath#P#Enabled#": {
+                "name": "Enabled",
+                "dbus_fmt": "b",
+                "type_info": {
+                    "is_array": false,
+                    "is_dict": false,
+                    "key_type": null,
+                    "cpp_type": "bool",
+                    "dbus_fmt": "b",
+                    "is_adk_type": false
+                },
+                "access": "readwrite",
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/2698691200164124579377530216521319727",
+                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer",
+                "supported": true
+            },
+            "@@#Effects2698691200164124579377530216521319727ObjPath#P#Currentpreset#": {
+                "name": "CurrentPreset",
+                "dbus_fmt": "s",
+                "type_info": {
+                    "is_array": false,
+                    "is_dict": false,
+                    "key_type": null,
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "s",
+                    "is_adk_type": false
+                },
+                "access": "readwrite",
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/2698691200164124579377530216521319727",
+                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer",
+                "supported": true
+            },
+            "@@#Effects2698691200164124579377530216521319727ObjPath#P#Presets#": {
+                "name": "Presets",
+                "dbus_fmt": "as",
+                "type_info": {
+                    "is_array": true,
+                    "is_dict": false,
+                    "key_type": null,
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "as",
+                    "is_adk_type": false
+                },
+                "access": "read",
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/2698691200164124579377530216521319727",
+                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer",
+                "supported": true
+            },
+            "@@#Effects2698691200164124579377530216521319727ObjPath#P#Property#": {
+                "name": "Property",
+                "dbus_fmt": "(EqualizerProperty)",
+                "type_info": {
+                    "is_array": false,
+                    "is_dict": false,
+                    "key_type": null,
+                    "cpp_type": "EqualizerProperty",
+                    "dbus_fmt": "(EqualizerProperty)",
+                    "is_adk_type": false
+                },
+                "access": "read",
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/2698691200164124579377530216521319727",
+                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer",
+                "supported": true
+            },
+            "@@#Effects28550051741838317939398820216521319727ObjPath#P#Enabled#": {
+                "name": "Enabled",
+                "dbus_fmt": "b",
+                "type_info": {
+                    "is_array": false,
+                    "is_dict": false,
+                    "key_type": null,
+                    "cpp_type": "bool",
+                    "dbus_fmt": "b",
+                    "is_adk_type": false
+                },
+                "access": "readwrite",
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/28550051741838317939398820216521319727",
+                "iface": "com.qualcomm.qti.adk.audiomanager.presetreverb",
+                "supported": true
+            },
+            "@@#Effects28550051741838317939398820216521319727ObjPath#P#Currentpreset#": {
+                "name": "CurrentPreset",
+                "dbus_fmt": "s",
+                "type_info": {
+                    "is_array": false,
+                    "is_dict": false,
+                    "key_type": null,
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "s",
+                    "is_adk_type": false
+                },
+                "access": "readwrite",
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/28550051741838317939398820216521319727",
+                "iface": "com.qualcomm.qti.adk.audiomanager.presetreverb",
+                "supported": true
+            },
+            "@@#Effects28550051741838317939398820216521319727ObjPath#P#Presets#": {
+                "name": "Presets",
+                "dbus_fmt": "as",
+                "type_info": {
+                    "is_array": true,
+                    "is_dict": false,
+                    "key_type": null,
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "as",
+                    "is_adk_type": false
+                },
+                "access": "read",
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/28550051741838317939398820216521319727",
+                "iface": "com.qualcomm.qti.adk.audiomanager.presetreverb",
+                "supported": true
+            }
+        },
+        "methods": {
+            "@@#Effects743083044550518559381340216521319727ObjPath#M#Enable#": {
+                "name": "Enable",
+                "in_args": {
+                    "Enable": {
+                        "type_info": {
+                            "is_array": false,
+                            "is_dict": false,
+                            "key_type": null,
+                            "cpp_type": "uint16_t",
+                            "dbus_fmt": "q",
+                            "is_adk_type": false
+                        }
+                    }
+                },
+                "in_order": [
+                    "Enable"
+                ],
+                "out_args": {},
+                "out_order": [],
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/743083044550518559381340216521319727",
+                "iface": "com.qualcomm.qti.adk.audiomanager.bassboost",
+                "supported": true
+            },
+            "@@#AudiomanagerEffectsObjPath#M#ListEffects#": {
+                "name": "ListEffects",
+                "in_args": {},
+                "in_order": [],
+                "out_args": {
+                    "ListEffects": {
+                        "type_info": {
+                            "is_array": true,
+                            "is_dict": false,
+                            "key_type": null,
+                            "cpp_type": "EffectsEffectsInfo",
+                            "dbus_fmt": "a{ss}",
+                            "is_adk_type": false
+                        }
+                    }
+                },
+                "out_order": [
+                    "ListEffects"
+                ],
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects",
+                "iface": "com.qualcomm.qti.adk.audiomanager.effects",
+                "supported": false
+            },
+            "@@#Effects2698691200164124579377530216521319727ObjPath#M#Enable#": {
+                "name": "Enable",
+                "in_args": {
+                    "Enable": {
+                        "type_info": {
+                            "is_array": false,
+                            "is_dict": false,
+                            "key_type": null,
+                            "cpp_type": "std::string",
+                            "dbus_fmt": "s",
+                            "is_adk_type": false
+                        }
+                    }
+                },
+                "in_order": [
+                    "Enable"
+                ],
+                "out_args": {},
+                "out_order": [],
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/2698691200164124579377530216521319727",
+                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer",
+                "supported": true
+            },
+            "@@#Effects2698691200164124579377530216521319727ObjPath#M#GetPresetDetails#": {
+                "name": "GetPresetDetails",
+                "in_args": {
+                    "Preset": {
+                        "type_info": {
+                            "is_array": false,
+                            "is_dict": false,
+                            "key_type": null,
+                            "cpp_type": "std::string",
+                            "dbus_fmt": "s",
+                            "is_adk_type": false
+                        }
+                    }
+                },
+                "in_order": [
+                    "Preset"
+                ],
+                "out_args": {},
+                "out_order": [],
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/2698691200164124579377530216521319727",
+                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer",
+                "supported": true
+            },
+            "@@#Effects2698691200164124579377530216521319727ObjPath#M#SetCustomProperty#": {
+                "name": "SetCustomProperty",
+                "in_args": {
+                    "CustomProperty": {
+                        "type_info": {
+                            "is_array": true,
+                            "is_dict": false,
+                            "key_type": null,
+                            "cpp_type": "int16_t",
+                            "dbus_fmt": "an",
+                            "is_adk_type": false
+                        }
+                    }
+                },
+                "in_order": [
+                    "CustomProperty"
+                ],
+                "out_args": {},
+                "out_order": [],
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/2698691200164124579377530216521319727",
+                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer",
+                "supported": true
+            },
+            "@@#Effects28550051741838317939398820216521319727ObjPath#M#Enable#": {
+                "name": "Enable",
+                "in_args": {
+                    "Enable": {
+                        "type_info": {
+                            "is_array": false,
+                            "is_dict": false,
+                            "key_type": null,
+                            "cpp_type": "std::string",
+                            "dbus_fmt": "s",
+                            "is_adk_type": false
+                        }
+                    }
+                },
+                "in_order": [
+                    "Enable"
+                ],
+                "out_args": {},
+                "out_order": [],
+                "description": null,
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/28550051741838317939398820216521319727",
+                "iface": "com.qualcomm.qti.adk.audiomanager.presetreverb",
+                "supported": true
+            }
+        },
+        "signals": {}
+    }
+}

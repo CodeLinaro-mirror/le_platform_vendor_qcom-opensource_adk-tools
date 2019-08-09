@@ -1,0 +1,44 @@
+{
+    "propertyClasses": {
+        "SourceSelection": {
+            "name": "SourceSelection",
+            "type": "object",
+            "properties": {
+                "activeSource": {
+                    "adkMap": "audiomanager.device_controller.CurrentSource"
+                },
+                "availableSources": {
+                    "adkMap": "audiomanager.device_controller.AvailableSources"
+                }
+            }
+        },
+        "EffectsStatus": {
+            "name": "EffectsStatus",
+            "type": "object",
+            "properties": {
+                "bassboostStatus": {
+                    "adkMap": "audiomanager.bassboost.Enabled"
+                },
+                "dolbyStatus": {
+                    "adkMap": "audiomanager.dap.Enabled"
+                },
+                "presetReverbStatus": {
+                    "adkMap": "audiomanager.presetReverb.Enabled"
+                }
+            }
+        },
+        "EqualizerProperty": {
+            "name": "EqualizerProperty",
+            "type": "object",
+            "properties": {
+                "currentPreset": {
+                    "adkMap": "audiomanager.equalizer.CurrentPreset"
+                },
+                "property": {
+                    "adkMap": "audiomanager.equalizer.Property",
+                    "comment": "The object of this property is referenced from XML complex structure of adkMap"
+                }
+            }
+        }
+    }
+}
