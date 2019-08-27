@@ -53,6 +53,10 @@ class Filters:
         return "".join([_[0].upper() + _[1:] for _ in re.split("_|\\.", x)])
 
     @staticmethod
+    def conv_lower_camel(x):
+        return x[0].lower() + x[1:]
+
+    @staticmethod
     def remove_namespace_prefix(x):
         return x.rsplit("::", 1)[-1]
 
@@ -145,6 +149,10 @@ def get_all_dbus_ifaces(context, iface_def):
             if method.adk_map.iface not in ifaces:
                 ifaces.append(method.adk_map.iface)
 
+        for signal in info.signals:
+            if signal.adk_map.iface not in ifaces:
+                ifaces.append(signal.adk_map.iface)
+
     return ifaces
 
 
@@ -164,6 +172,9 @@ def get_all_dbus_svc(context, iface_def):
         for method in info.methods:
             if method.adk_map.svc not in svc:
                 svc.append(method.adk_map.svc)
+        for signal in info.signals:
+            if signal.adk_map.svc not in svc:
+                svc.append(signal.adk_map.svc)
     return svc
 
 
@@ -185,6 +196,9 @@ def get_all_dbus_obj(context, iface_def):
             if method.adk_map.obj_path not in obj_path:
                 obj_path.append(method.adk_map.obj_path)
 
+        for signal in info.signals:
+            if signal.adk_map.obj_path not in obj_path:
+                obj_path.append(signal.adk_map.obj_path)
     return obj_path
 
 
@@ -242,10 +256,10 @@ class Renderer:
     """
     Renders Jinja templates
     """
-    
+
     def __init__(self, **data):
         self.data = data
-        
+
     def render(self, in_file=None, out_dir="."):
         """
         Jinja renderer
@@ -277,6 +291,7 @@ class Renderer:
         env.globals["get_all_dbus_obj"] = get_all_dbus_obj
         env.globals["get_attr_id"] = getAttrDef
         env.filters["remove_namespace_from_type"] = Filters.remove_namespace_from_type
+        env.filters["conv_lower_camel"] = Filters.conv_lower_camel
 
         out_f = os.path.join(out_dir, os.path.basename(in_file).rstrip(".jinja2"))
         tmp = env.get_template(os.path.basename(in_file))

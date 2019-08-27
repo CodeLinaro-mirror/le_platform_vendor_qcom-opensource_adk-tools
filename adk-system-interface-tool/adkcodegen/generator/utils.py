@@ -43,7 +43,7 @@ def getConstStringDef(svc=None, obj_path=None, iface=None, prop=None):
     :return:
     """
     if svc:
-        return re.sub('[^A-Za-z0-9]+', '', "k" + svc.split(".")[-1].title() + "Service")
+        return re.sub('[^A-Za-z0-9]+', '', "k" + "".join([x.title() for x in svc.split(".")[-2:]]) + "Service")
     elif obj_path:
         return re.sub('[^A-Za-z0-9]+', '', "k" + "".join([x.title() for x in obj_path.split("/")[-2:]]) + "ObjPath")
     elif iface:
@@ -81,16 +81,16 @@ def generate_key(svc=None, obj_path=None, iface=None, prop=None, sig=None, metho
 
     key = ""
 
-    # if svc:
-    #     key += "#S@" + getConstStringDef(svc=svc)[1:] + "#"
+    if svc:
+        key += "#S@" + getConstStringDef(svc=svc)[1:-7] + "#"
 
     if obj_path:
         assert svc, "Can't generate key without service name"
-        key += "@@#" + getConstStringDef(obj_path=obj_path)[1:] + "#"
+        key += "@@#O@" + getConstStringDef(obj_path=obj_path)[1:-7] + "#"
 
-    # if iface:
-    #     assert svc and obj_path, "Can't generate key without service name and object path"
-    #     key += "@@#I@" + getConstStringDef(iface=iface) + "#"
+    if iface:
+        assert svc and obj_path, "Can't generate key without service name and object path"
+        key += "@@#I@" + getConstStringDef(iface=iface)[1:-5] + "#"
 
     if prop:
         assert svc and obj_path and iface, "Can't generate key without service name, object path and interface name"

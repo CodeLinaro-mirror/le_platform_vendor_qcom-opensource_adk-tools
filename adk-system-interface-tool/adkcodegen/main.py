@@ -31,6 +31,7 @@
 import os
 import shutil
 import logging
+from collections import OrderedDict
 from .generator.parser import JsonParser
 from .generator.renderer import Renderer
 from .generator.utils import getConstStringAttr
@@ -56,10 +57,16 @@ logger.addHandler(ch)
 
 
 def generate_attr_strings(types, out):
+    """
+    Generate string var names for only member types
+    :param types: Types dict
+    :param out: Output dict
+    :return: None
+    """
     for tp, tp_info in types.items():
-        if tp not in out:
-            out[tp] = getConstStringAttr(tp)
-        generate_attr_strings(tp_info.members, out)
+        for member in tp_info.members.keys():
+            if member not in out:
+                out[member] = getConstStringAttr(member)
 
 
 def generate_attr_strings_user_props(iface_def, out):
@@ -92,15 +99,19 @@ def generate(user_json="UserInterfaces.json", out_dir="out"):
 
         p = JsonParser(app_json=user_json, adk_map_json=os.path.join(os.path.dirname(os.path.abspath(__file__)), "repo", "repo.json"))
         iface_def = p.parse()
+        iface_def = OrderedDict(sorted(iface_def.items(), key=lambda x: x[0]))
         sorted_types = p.sort_type_dependencies()
-        attr_strings = {}
+        attr_strings = OrderedDict()
         generate_attr_strings(sorted_types, attr_strings)
+        attr_strings = OrderedDict(sorted(attr_strings.items(), key=lambda x: x[0]))
         generate_attr_strings_user_props(iface_def, attr_strings)
+        attr_strings.update(OrderedDict(sorted(attr_strings.items(), key=lambda x: x[0])))
 
         renderer = Renderer(iface_def=iface_def, adk_types=sorted_types, attr_strings=attr_strings)
 
         for in_f in ["interface_handlers.cc.jinja2", "interface_handlers.h.jinja2", "attribute_classes.h.jinja2",
-                     "adk_system_interface.cc.jinja2", "adk_system_interface.h.jinja2"]:
+                     "adk_system_interface.cc.jinja2", "adk_system_interface.h.jinja2",
+                     "attribute_strings.h.jinja2"]:
             try:
                 logger.debug("Rendering %s ... " % in_f)
                 renderer.render(os.path.join(template_dir, in_f), out_dir)
@@ -114,7 +125,7 @@ def generate(user_json="UserInterfaces.json", out_dir="out"):
         except Exception as e:
             logger.error("Failed to copy CMakeLists.txt to out dir with ex %s" % str(e))
 
-        for in_f in ["dbus.h.jinja2", "dbus.cc.jinja2", "dbus_strings.h.jinja2", "attribute_strings.h.jinja2"]:
+        for in_f in ["dbus.h.jinja2", "dbus.cc.jinja2", "dbus_strings.h.jinja2"]:
             try:
                 if not os.path.exists(os.path.join(out_dir, "internal_api")):
                     os.mkdir(os.path.join(out_dir, "internal_api"))

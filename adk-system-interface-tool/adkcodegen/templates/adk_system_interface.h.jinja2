@@ -37,19 +37,21 @@
 namespace adk {
 
 {% for ifname, iface in iface_def.items() -%}
-{% if iface.type != "method" %}
+{% if iface.type == "property" %}
 using {{ifname|conv_class_name}}HandlerPtr = std::shared_ptr<{{ifname|conv_class_name}}Handler>;
 {% endif %}
 {% endfor %}
 using MethodsHandlerPtr = std::shared_ptr<MethodsHandler>;
+using SignalsHandlerPtr = std::shared_ptr<SignalsHandler>;
 
 struct InterfaceHandlers {
 {% for ifname, iface in iface_def.items() -%}
-{% if iface.type != "method" %}
+{% if iface.type == "property" %}
     {{ifname|conv_class_name}}HandlerPtr {{ifname|lower_case_snake}}_handler;
 {% endif %}
 {% endfor %}
-	MethodsHandlerPtr methods_handler;
+    MethodsHandlerPtr methods_handler;
+    SignalsHandlerPtr signals_handler;
 };
 
 class AdkSystemInterface {
@@ -68,7 +70,7 @@ class AdkSystemInterface {
 
  private:
     AdkSystemInterface() {}
-	~AdkSystemInterface() {}
+    ~AdkSystemInterface() {}
 
  private:
     std::unique_ptr<Dbus> dbus_;

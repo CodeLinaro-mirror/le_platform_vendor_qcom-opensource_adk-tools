@@ -52,15 +52,24 @@ class Dbus {
 
     bool init(const std::string& application_name);
 
-	{% for dbus_iface in get_all_dbus_ifaces(iface_def) -%}
-	void set{{dbus_iface|extract_module_submodule|conv_func_name_partial}}Listener(
-		std::function<void(GVariantIter *)> listener) {
-		{{dbus_iface|extract_module_submodule|lower_case_snake}}_listeners_.emplace_back(std::move(listener));
-	}
+    {% for dbus_iface in get_all_dbus_ifaces(iface_def) -%}
+    void set{{dbus_iface|extract_module_submodule|conv_func_name_partial}}Listener(
+        std::function<void(GVariantIter *)> listener) {
+        {{dbus_iface|extract_module_submodule|lower_case_snake}}_listeners_.emplace_back(std::move(listener));
+    }
 
-	{% endfor %}
+    {% endfor %}
 
+    {% for ifname, iface in iface_def.items() -%}
+    {% if iface.type == "signal" %}
+    {% set signal = ifname %}
+    void set{{signal|conv_func_name_partial}}Listener(
+        std::function<void(GVariant *)> listener) {
+        {{signal|lower_case_snake}}_listener_ = std::move(listener);
+    }
 
+    {% endif %}
+    {% endfor %}
     // convenience call for method calls
     GVariant *gdbusMethodCall(std::string service_name,
         std::string obj_path, std::string interface_name,
@@ -94,7 +103,7 @@ class Dbus {
 
     // convenience calls to parse through GVariants
     std::vector<std::string> parseArrayOfString(GVariantIter iter);
-	std::vector<int16_t> parseArrayOfInt16(GVariantIter iter);
+    std::vector<int16_t> parseArrayOfInt16(GVariantIter iter);
     std::vector<int32_t> parseArrayOfInt32(GVariantIter iter);
     std::vector<int64_t> parseArrayOfInt64(GVariantIter iter);
     std::vector<uint32_t> parseArrayOfUint32(GVariantIter iter);
@@ -103,10 +112,10 @@ class Dbus {
     std::vector<bool> parseArrayOfBool(GVariantIter iter);
     std::vector<double> parseArrayOfDouble(GVariantIter iter);
 
-	{% for type_name, type_info in adk_types.items() -%}
-	{{type_name|conv_class_name}} parse{{type_name|conv_func_name_partial}}(GVariantIter iter);
-	std::vector<{{type_name|conv_class_name}}> parseArrayOf{{type_name|conv_class_name}}(GVariantIter iter);
-	{% endfor %}
+    {% for type_name, type_info in adk_types.items() -%}
+    {{type_name|conv_class_name}} parse{{type_name|conv_func_name_partial}}(GVariantIter iter);
+    std::vector<{{type_name|conv_class_name}}> parseArrayOf{{type_name|conv_class_name}}(GVariantIter iter);
+    {% endfor %}
 
  private:
     void runMainloop();
@@ -134,20 +143,26 @@ class Dbus {
         const gchar *interface_name,
         const gchar *signal_name,
         GVariant *parameters, gpointer user_data);
-    static void nameOwnerChangedCb(GDBusConnection *connection,
+
+    {% for ifname, iface in iface_def.items() -%}
+    {% if iface.type == "signal" %}
+    {% set signal = ifname %}
+    static void {{signal|conv_lower_camel}}Cb(GDBusConnection *connection,
         const gchar *sender_name,
         const gchar *object_path,
         const gchar *interface_name,
         const gchar *signal_name,
         GVariant *parameters, gpointer user_data);
 
-	void callPropertiesListeners(std::string iface_name, GVariantIter* iter);
-	{% for dbus_iface in get_all_dbus_ifaces(iface_def) -%}
-	void call{{dbus_iface|extract_module_submodule|conv_func_name_partial}}Listeners(GVariantIter *response_iter);
-	{% endfor %}
+    {% endif %}
+    {% endfor %}
 
-    void parseReceivedObjectPaths(std::string object_path,
-    GVariantIter* iface_iter);
+    void callPropertiesListeners(std::string iface_name, GVariantIter* iter);
+    {% for dbus_iface in get_all_dbus_ifaces(iface_def) -%}
+    void call{{dbus_iface|extract_module_submodule|conv_func_name_partial}}Listeners(GVariantIter *response_iter);
+    {% endfor %}
+
+    void parseReceivedObjectPaths(GVariantIter* iface_iter);
 
  private:
     GError *g_error_ = nullptr;
@@ -164,9 +179,15 @@ class Dbus {
     std::mutex mutex_;
     std::condition_variable cond_;
 
-	{% for dbus_iface in get_all_dbus_ifaces(iface_def) -%}
+    {% for dbus_iface in get_all_dbus_ifaces(iface_def) -%}
     std::vector<std::function<void(GVariantIter *)>>
         {{dbus_iface|extract_module_submodule|lower_case_snake}}_listeners_;
+    {% endfor %}
+    {% for ifname, iface in iface_def.items() -%}
+    {% if iface.type == "signal" %}
+    {% set signal = ifname %}
+    std::function<void(GVariant *)> {{signal|lower_case_snake}}_listener_;
+    {% endif %}
     {% endfor %}
 };
 }  // namespace adk

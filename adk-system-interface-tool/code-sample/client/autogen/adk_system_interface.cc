@@ -27,27 +27,21 @@
  * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef AUTOGEN_ATTRIBUTE_STRINGS_H_
-#define AUTOGEN_ATTRIBUTE_STRINGS_H_
+#include "adk_system_interface.h"
 
 namespace adk {
-const char kActiveSource[] = "activeSource";
-const char kAvailableSources[] = "availableSources";
-const char kCurBand[] = "curBand";
-const char kBassboostStatus[] = "bassboostStatus";
-const char kCenterFrq[] = "centerFrq";
-const char kCurrentPreset[] = "currentPreset";
-const char kDolbyStatus[] = "dolbyStatus";
-const char kEffectName[] = "effectName";
-const char kEffectUuid[] = "effectUuid";
-const char kMax[] = "max";
-const char kMaxBandLevel[] = "maxBandLevel";
-const char kMin[] = "min";
-const char kMinBandLevel[] = "minBandLevel";
-const char kNoOfBands[] = "noOfBands";
-const char kPresetReverbStatus[] = "presetReverbStatus";
-const char kProperty[] = "property";
-const char kRange[] = "range";
-}  // namespace adk
 
-#endif  // AUTOGEN_ATTRIBUTE_STRINGS_H_
+bool AdkSystemInterface::init(const std::string &application_name) {
+
+  dbus_ = std::make_unique<Dbus>();
+  if (!dbus_->init(application_name)) {
+    return false;
+  }
+  handlers_.stream_configurations_handler =
+      std::make_shared<StreamConfigurationsHandler>(dbus_.get());
+  handlers_.methods_handler = std::make_shared<MethodsHandler>(dbus_.get());
+  handlers_.signals_handler = std::make_shared<SignalsHandler>(dbus_.get());
+  return true;
+}
+
+} // namespace adk

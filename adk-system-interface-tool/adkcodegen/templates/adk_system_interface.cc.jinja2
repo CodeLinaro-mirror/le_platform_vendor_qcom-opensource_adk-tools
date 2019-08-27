@@ -38,11 +38,12 @@ bool AdkSystemInterface::init(const std::string &application_name) {
         return false;
     }
     {% for ifname, iface in iface_def.items() -%}
-	{% if iface.type != "method" %}
+    {% if iface.type == "property" %}
     handlers_.{{ifname|lower_case_snake}}_handler = std::make_shared<{{ifname|conv_class_name}}Handler>(dbus_.get());
     {% endif %}
     {% endfor %}
-	handlers_.methods_handler = std::make_shared<MethodsHandler>(dbus_.get()); 
+    handlers_.methods_handler = std::make_shared<MethodsHandler>(dbus_.get());
+    handlers_.signals_handler = std::make_shared<SignalsHandler>(dbus_.get());
     return true;
 }
 

@@ -111,8 +111,10 @@ class AppInterface:
         self.type = kwargs["type"]
         self.__prop_cache = []
         self.__method_cache = []
+        self.__signal_cache = []
         self.properties = []
         self.methods = []
+        self.signals = []
         for k, v in kwargs.items():
             if k == "properties":
                 for prop, prop_info in v.items():
@@ -147,8 +149,8 @@ class AppInterface:
     def add_method(self, method, **method_info):
         """
         Add adk-meta data property to app interface
-        :param prop: Property name
-        :param prop_info: Property info
+        :param prop: method name
+        :param prop_info: method info
         :return:
         """
         logger.debug("Adding method %s" % method)
@@ -162,9 +164,29 @@ class AppInterface:
         m = Method(**method_info)
         self.methods.append(m)
 
+    def add_signal(self, signal, **signal_info):
+        """
+        Add adk-meta data property to app interface
+        :param prop: signal name
+        :param prop_info: signal info
+        :return:
+        """
+        logger.debug("Adding signal %s" % signal)
+        if signal in self.__signal_cache:
+            logger.info("%s signal already present .. ignoring" % signal)
+            return
+        if "adk_map" not in signal_info:
+            logger.error("adk_map not provided for %s .. discarding" % signal)
+        self.__signal_cache.append(signal)
+        signal_info["name"] = signal
+        logger.info("Reached add_signal function")
+        sig = Method(**signal_info)
+        self.signals.append(sig)
+
     def __repr__(self):
         pprint.pformat(self.properties, indent=4)
         pprint.pformat(self.methods, indent=4)
+        pprint.pformat(self.signals, indent=4)
 
 
 class JsonParser:
@@ -206,8 +228,9 @@ class JsonParser:
                 logger.debug("%s already found .. Ignoring this instance .. check" % tp)
                 continue
             try:
-                members = {}
-                for m_name, m_info in tp_info["members"].items():
+                members = OrderedDict()
+                for m_name in tp_info["order"]:
+                    m_info = tp_info["members"][m_name]
                     members[m_name] = Type(desc=TypeDescriptor(**m_info["desc"]),
                                            cpp_type=m_info["desc"]["cpp_type"],
                                            description=m_info["description"])
@@ -244,15 +267,20 @@ class JsonParser:
                 for arg in iface_info.methods[0].adk_map.out_args.values():
                     if arg.is_adk_type and arg.cpp_type in AdkTypes and arg.cpp_type not in used_types:
                         used_types.append(AdkTypes[arg.cpp_type])
+            if iface_info.type == "signal":
+                for arg in iface_info.signals[0].adk_map.args.values():
+                    if arg.is_adk_type and arg.cpp_type is AdkTypes and arg.cpp_type not in used_types:
+                        used_types.append(AdkTypes[arg.cpp_type])
+
             for prop in iface_info.properties:
-                if prop.adk_map.is_adk_type and (prop.adk_map.detail.cpp_type in AdkTypes) and (
-                        prop.adk_map.detail.cpp_type not in used_types):
-                    used_types.append(AdkTypes[prop.adk_map.detail.cpp_type])
+                if prop.adk_map.is_adk_type and (prop.adk_map.detail.type_info.cpp_type in AdkTypes) and (
+                        prop.adk_map.detail.type_info.cpp_type not in used_types):
+                    used_types.append(AdkTypes[prop.adk_map.detail.type_info.cpp_type])
 
         sorted_types = OrderedDict()
         for tp in used_types:
             sort_dep(tp, sorted_types)
-            
+
         return sorted_types
 
     def parse(self):
@@ -267,54 +295,83 @@ class JsonParser:
 
         self.build_types(adk_map_json_dict["Types"])
 
-        for iface, iface_info in app_dict["properties"].items():
-            self.iface_def[iface] = AppInterface(name=iface_info["name"], type=iface_info["type"])
-            for prop, prop_info in iface_info["properties"].items():
+        if "properties" in app_dict.keys():
+            for iface, iface_info in app_dict["properties"].items():
+                self.iface_def[iface] = AppInterface(name=iface, type="property")
+                for prop, prop_info in iface_info["properties"].items():
 
-                if "adk_map" not in prop_info:
-                    logger.error("adk_map missing for %s::%s" % (iface, prop))
-                    continue
-
-                if prop_info["adk_map"] not in adk_map_json_dict["dbus_info"]["properties"]:
-                    logger.info("Not generating for %s::%s , as no such entry is present in adk-meta-data provided" % (iface, prop))
-                    continue
-
-                logger.info("Generating for %s::%s" % (iface, prop))
-
-                try:
-                    _prop_info = adk_map_json_dict["dbus_info"]["properties"][prop_info["adk_map"]]
-                    if not _prop_info["supported"]:
-                        logger.error("Property %s is not supported .. Skipping" % prop_info["adk_map"])
+                    if "adk_map" not in prop_info:
+                        logger.error("adk_map missing for %s::%s" % (iface, prop))
                         continue
-                    _prop_info.pop("supported")
-                    prop_info["adk_map"] = JsonParser.iface_types["dbus"]("property", **_prop_info)
-                    self.iface_def[iface].add_property(prop, **prop_info)
+
+                    if prop_info["adk_map"] not in adk_map_json_dict["dbus_info"]["properties"]:
+                        logger.info("Not generating for %s::%s , as no such entry is present in adk-meta-data provided" % (iface, prop))
+                        logger.error(" prop_info['adk_map'] : %s" % prop_info["adk_map"])
+                        continue
+
+                    logger.info("Generating for %s::%s" % (iface, prop))
+
+                    try:
+                        _prop_info = adk_map_json_dict["dbus_info"]["properties"][prop_info["adk_map"]]
+                        if not _prop_info["supported"]:
+                            logger.error("Property %s is not supported .. Skipping" % prop_info["adk_map"])
+                            continue
+                        _prop_info.pop("supported")
+                        prop_info["adk_map"] = JsonParser.iface_types["dbus"]("property", **_prop_info)
+                        self.iface_def[iface].add_property(prop, **prop_info)
+                    except Exception as e:
+                        logger.error("Parsing for %s failed with exception %s" % (iface, str(e)))
+                        raise e
+
+        if "methods" in app_dict.keys():
+            for method, method_info in app_dict["methods"].items():
+                if "adk_map" not in method_info:
+                    logger.error("adk_map missing for %s" % method)
+                    continue
+
+                if method_info["adk_map"] not in adk_map_json_dict["dbus_info"]["methods"]:
+                    logger.info("Not generating for %s, as no such entry is present in adk-meta-data provided" % method)
+                    logger.error("method_info['adk_map'] : %s" % method_info["adk_map"])
+                    continue
+
+                logger.info("Generating for method %s" % method)
+                try:
+                    _meth_info = adk_map_json_dict["dbus_info"]["methods"][method_info["adk_map"]]
+                    if not _meth_info["supported"]:
+                        logger.error("Method %s is not supported .. Skipping" % method_info["adk_map"])
+                        continue
+                    _meth_info.pop("supported")
+                    method_info["adk_map"] = JsonParser.iface_types["dbus"]("method", **_meth_info)
+                    self.iface_def[method] = AppInterface(name=method, type="method")
+                    self.iface_def[method].add_method(method, **method_info)
                 except Exception as e:
-                    logger.error("Parsing for %s failed with exception %s" % (iface, str(e)))
+                    logger.error("Parsing for %s failed with exception %s" % (method, str(e)))
                     raise e
 
-        for method, method_info in app_dict["methods"].items():
-            if "adk_map" not in method_info:
-                logger.error("adk_map missing for %s" % method)
-                continue
+        if "signals" in app_dict.keys():
+            for signal, signal_info in app_dict["signals"].items():
+                if "adk_map" not in signal_info:
+                        logger.error("adk_map missing for %s" % signal)
+                        continue
 
-            if method_info["adk_map"] not in adk_map_json_dict["dbus_info"]["methods"]:
-                logger.info("Not generating for %s, as no such entry is present in adk-meta-data provided" % method)
-                continue
-
-            logger.info("Generating for method %s" % method)
-            try:
-                _meth_info = adk_map_json_dict["dbus_info"]["methods"][method_info["adk_map"]]
-                if not _meth_info["supported"]:
-                    logger.error("Method %s is not supported .. Skipping" % method_info["adk_map"])
+                if signal_info["adk_map"] not in adk_map_json_dict["dbus_info"]["signals"]:
+                    logger.info("Not generating for %s, as no such entry is present in adk-meta-data provided" % signal)
+                    logger.error("signal_info['adk_map'] : %s" % signal_info["adk_map"])
                     continue
-                _meth_info.pop("supported")
-                method_info["adk_map"] = JsonParser.iface_types["dbus"]("method", **_meth_info)
-                self.iface_def[method] = AppInterface(name=method, type="method")
-                self.iface_def[method].add_method(method, **method_info)
-            except Exception as e:
-                logger.error("Parsing for %s failed with exception %s" % (method, str(e)))
-                raise e
+
+                logger.info("Generating for signal %s" % method)
+                try:
+                    _sig_info = adk_map_json_dict["dbus_info"]["signals"][signal_info["adk_map"]]
+                    if not _sig_info["supported"]:
+                        logger.error("Signal %s is not supported .. Skipping" % signal_info["adk_map"])
+                        continue
+                    _sig_info.pop("supported")
+                    signal_info["adk_map"] = JsonParser.iface_types["dbus"]("signal", **_sig_info)
+                    self.iface_def[signal] = AppInterface(name=signal, type="signal")
+                    self.iface_def[signal].add_signal(signal, **signal_info)
+                except Exception as e:
+                    logger.error("Parsing for %s failed with exception %s" % (signal, str(e)))
+                    raise e
 
         return self.iface_def
 
@@ -448,12 +505,51 @@ class DbusInterfaceInfo(BaseInterfaceInfo):
                             else:
                                 self.out_arg_dbus_fmt += AdkTypes[arg_type_info.cpp_type].desc.dbus_fmt
                     else:
-                        if arg_type_info["is_array"]:
+                        if arg_type_info.is_array:
                             self.out_arg_dbus_fmt += "%s" % arg_type_info.dbus_fmt
                         else:
                             self.out_arg_dbus_fmt += arg_type_info.dbus_fmt
 
             self.description = description
+
+    class _Signal(_DbusBase):
+        """
+        adk map Signal class
+        """
+
+        def __init__(self, name, svc, obj_path, iface, args=None, order=None,
+                     description=None):
+            self.name = name
+            self.svc = svc
+            self.obj_path = obj_path
+            self.iface = iface
+            self.args = CustomOrderedDict()
+            self.order = order
+            self.arg_dbus_fmt = ""
+
+            if args:
+                for name, arg_type_info in args.items():
+                    assert not arg_type_info or isinstance(arg_type_info, TypeDescriptor), "Invalid type_info argument"
+                    if arg_type_info.cpp_type not in DBusTypes.CPP_NATIVE_TYPES:
+                        arg_type_info.is_adk_type = True
+                    self.args[name] = arg_type_info
+
+                    if arg_type_info.cpp_type in AdkTypes:
+                        if arg_type_info.dbus_fmt:
+                            self.arg_dbus_fmt += arg_type_info.dbus_fmt
+                        else:
+                            if arg_type_info.is_array:
+                                self.arg_dbus_fmt += "a(%s)" % AdkTypes[arg_type_info.cpp_type].desc.dbus_fmt
+                            else:
+                                self.arg_dbus_fmt += AdkTypes[arg_type_info.cpp_type].desc.dbus_fmt
+                    else:
+                        if arg_type_info.is_array:
+                            self.arg_dbus_fmt += "%s" % arg_type_info.dbus_fmt
+                        else:
+                            self.arg_dbus_fmt += arg_type_info.dbus_fmt
+
+            self.description = description
+
 
     def __init__(self, prop_type, **iface_info):
         self.name = iface_info["name"]
@@ -475,6 +571,16 @@ class DbusInterfaceInfo(BaseInterfaceInfo):
             iface_info["out_args"] = out_args
             # pylint: disable=protected-access
             self.detail = type(self)._Method(**iface_info)
+
+        elif prop_type == "signal":
+            args = {}
+            if "args" in iface_info:
+                for name, arg_type_info in iface_info["args"].items():
+                    args[name] = TypeDescriptor(**arg_type_info["type_info"])
+
+            iface_info["args"] = args
+            # pylint: disable=protected-access
+            self.detail = type(self)._Signal(**iface_info)
 
     def __getattr__(self, k):
         if hasattr(self.detail, k):

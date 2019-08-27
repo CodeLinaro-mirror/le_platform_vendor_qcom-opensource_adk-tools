@@ -156,6 +156,23 @@ void Dbus::onNameAcquired(GDBusConnection *connection,
         g_print("Dbus::onNameAcquired unable to subscribe for InterfacesAdded \n");
     }
 
+    {% for ifname, iface in iface_def.items() -%}
+    {% if iface.type == "signal" %}
+    {% set signal_info = iface.signals[0] %}
+    {% set signal = ifname %}
+    r = g_dbus_connection_signal_subscribe(
+        dbus_obj->gdbus_connection_, adk::dbus::{{getConstStringDef(svc=signal_info.adk_map.svc)}},
+        adk::dbus::{{getConstStringDef(iface=signal_info.adk_map.iface)}}, "{{signal_info.adk_map.name}}",
+        adk::dbus::{{getConstStringDef(obj_path=signal_info.adk_map.obj_path)}},
+        nullptr,
+        G_DBUS_SIGNAL_FLAGS_NONE, dbus_obj->{{signal|conv_lower_camel}}Cb,
+        user_data, nullptr);
+    if (r == 0) {
+        g_print("Dbus::onNameAcquired unable to subscribe to {{signal_info.adk_map.name}}\n");
+    }
+    {% endif %}
+    {% endfor %}
+
     // wake up application main thread
     dbus_obj->cond_.notify_one();
 }
@@ -163,26 +180,27 @@ void Dbus::onNameAcquired(GDBusConnection *connection,
 void Dbus::getManagedObjects() {
     g_print("Dbus::getManagedObjects \n");
 
+    {% for svc in get_all_dbus_svc(iface_def) %}
     // GetManagedObjects call for all required services
-    GVariant *obj_mgr_response = gdbusMethodCall(
-            adk::dbus::kAudiomanagerService,
+    GVariant *{{getConstStringDef(svc=svc)[1:]|lower_case_snake}}_response = gdbusMethodCall(
+            adk::dbus::{{getConstStringDef(svc=svc)}},
             adk::dbus::kFreedesktopDBusObjectManagerObjPath,
             adk::dbus::kFreedesktopDBusObjectManagerIface,
             "GetManagedObjects", nullptr);
-    if (obj_mgr_response) {
+    if ({{getConstStringDef(svc=svc)[1:]|lower_case_snake}}_response) {
         GVariantIter *objects_iter;
-        g_variant_get(obj_mgr_response, "(a{oa{sa{sv}}})", &objects_iter);
+        g_variant_get({{getConstStringDef(svc=svc)[1:]|lower_case_snake}}_response, "(a{oa{sa{sv}}})", &objects_iter);
         char* obj_path;
         GVariantIter *iface_iter;
         while (g_variant_iter_loop(objects_iter, "{oa{sa{sv}}}", &obj_path,
             &iface_iter)) {
-            parseReceivedObjectPaths(std::string(obj_path), iface_iter);
+            parseReceivedObjectPaths(iface_iter);
         }
     }
+    {% endfor %}
 }
 
-void Dbus::parseReceivedObjectPaths(std::string object_path,
-    GVariantIter* iface_iter) {
+void Dbus::parseReceivedObjectPaths(GVariantIter* iface_iter) {
     g_print("Dbus::parseReceivedObjectPaths \n");
 
     const char* interface_name;
@@ -207,6 +225,22 @@ void Dbus::call{{dbus_iface|extract_module_submodule|conv_func_name_partial}}Lis
 }
 {% endfor %}
 
+{% for ifname, iface in iface_def.items() -%}
+{% if iface.type == "signal" %}
+{% set signal = ifname %}
+void Dbus::{{signal|conv_lower_camel}}Cb(GDBusConnection * /*connection*/,
+    const gchar * /*sender_name*/,
+    const gchar * /*object_path*/,
+    const gchar * /*interface_name*/,
+    const gchar * /*signal_name*/,
+    GVariant *parameters, gpointer user_data) {
+    g_print("Dbus::{{signal|conv_lower_camel}}Cb\n");
+    Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
+    dbus_obj->{{signal|lower_case_snake}}_listener_(parameters);
+}
+{% endif %}
+{% endfor %}
+
 void Dbus::interfacesAddedCb(GDBusConnection * /*connection*/,
     const gchar * /*sender_name*/,
     const gchar * /*object_path*/,
@@ -219,7 +253,7 @@ void Dbus::interfacesAddedCb(GDBusConnection * /*connection*/,
     g_variant_get(parameters, "(oa{sa{sv}})", &obj_path, &iface_iter);
 
     Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
-    dbus_obj->parseReceivedObjectPaths(obj_path, iface_iter);
+    dbus_obj->parseReceivedObjectPaths(iface_iter);
 }
 
 void Dbus::propertiesChangedCb(GDBusConnection * /*connection*/,
@@ -257,17 +291,17 @@ void Dbus::callPropertiesListeners(std::string iface_name, GVariantIter* iter) {
     attr.clearChangedValues();
     while (g_variant_iter_loop(&iter, "{sv}", &key, &tmp)) {
         {% for member, member_info in type_info.members.items() %}
-        if (std::string(key) == "{{member}}") {
+        if (std::string(key) == "{{member|conv_class_name}}") {
             {% if member_info.desc.is_array == True %}
             g_variant_iter_init(&sub_iter, tmp);
-			{% if not member_info.desc.is_adk_type %}
+            {% if not member_info.desc.is_adk_type %}
             attr.set{{member|conv_func_name}}(
                 parseArrayOf{{member_info.desc.cpp_type.rstrip("_t")|remove_namespace_from_type|conv_func_name_partial}}(sub_iter));
-			{% else %}
+            {% else %}
             attr.set{{member|conv_func_name_partial}}(
                 parseArrayOf{{member_info.desc.cpp_type|conv_func_name_partial}}(sub_iter)));
             {% endif %}
-			{% else %}
+            {% else %}
             {% if member_info.desc.is_adk_type == True %}
             attr.set{{member|conv_func_name_partial}}(
                 parse{{member_info.desc.cpp_type|conv_func_name_partial}}(tmp)));
@@ -301,7 +335,8 @@ Dbus::parseArrayOf{{type_name|conv_class_name}}(GVariantIter iter) {
     }
 
     return {{type_name|lower_case_snake}}_vector;
-} 
+}
+
 {% endfor %}
 
 

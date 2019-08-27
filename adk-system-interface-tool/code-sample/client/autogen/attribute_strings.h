@@ -27,49 +27,12 @@
  * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef AUTOGEN_ADK_SYSTEM_INTERFACE_H_
-#define AUTOGEN_ADK_SYSTEM_INTERFACE_H_
-
-// #include "internal_api/adk_ipc.h"
-#include "interface_handlers.h"
-#include "internal_api/dbus.h"
+#ifndef AUTOGEN_ATTRIBUTE_STRINGS_H_
+#define AUTOGEN_ATTRIBUTE_STRINGS_H_
 
 namespace adk {
+const char kDecoderChannelConfig[] = "decoderChannelConfig";
+const char kDecodedSampleFrequency[] = "decodedSampleFrequency";
+} // namespace adk
 
-using SourceSelectionHandlerPtr = std::shared_ptr<SourceSelectionHandler>;
-using EqualizerSettingHandlerPtr = std::shared_ptr<EqualizerSettingHandler>;
-using EffectsStatusHandlerPtr = std::shared_ptr<EffectsStatusHandler>;
-using MethodsHandlerPtr = std::shared_ptr<MethodsHandler>;
-
-struct InterfaceHandlers {
-    SourceSelectionHandlerPtr source_selection_handler;
-    EqualizerSettingHandlerPtr equalizer_setting_handler;
-    EffectsStatusHandlerPtr effects_status_handler;
-    MethodsHandlerPtr methods_handler;
-};
-
-class AdkSystemInterface {
- public:
-    AdkSystemInterface(const AdkSystemInterface &) = delete;
-    AdkSystemInterface &operator=(const AdkSystemInterface &) = delete;
-
-    static AdkSystemInterface &getInstance() {
-        static AdkSystemInterface instance;
-        return instance;
-    }
-
-    bool init(const std::string &application_name);
-
-    InterfaceHandlers getHandlers() { return handlers_; }
-
- private:
-    AdkSystemInterface() {}
-    ~AdkSystemInterface() {}
-
- private:
-    std::unique_ptr<Dbus> dbus_;
-
-    InterfaceHandlers handlers_;
-};
-}  // namespace adk
-#endif  // AUTOGEN_ADK_SYSTEM_INTERFACE_H_
+#endif // AUTOGEN_ATTRIBUTE_STRINGS_H_

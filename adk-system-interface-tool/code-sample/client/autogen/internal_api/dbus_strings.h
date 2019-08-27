@@ -27,23 +27,29 @@
  * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "adk_system_interface.h"
+#ifndef AUTOGEN_INTERNAL_API_DBUS_STRINGS_H_
+#define AUTOGEN_INTERNAL_API_DBUS_STRINGS_H_
 
 namespace adk {
+namespace dbus {
+// dbus service destinations
+const char kFreedesktopDBusService[] = "org.freedesktop.DBus";
+const char kHdmiConfigService[] = "com.qti.loopback.stream.HDMI.config";
+const char kSpdifConfigService[] = "com.qti.loopback.stream.SPDIF.config";
 
-bool AdkSystemInterface::init(const std::string &application_name) {
-    dbus_ = std::make_unique<Dbus>();
-    if (!dbus_->init(application_name)) {
-        return false;
-    }
-    handlers_.source_selection_handler =
-        std::make_shared<SourceSelectionHandler>(dbus_.get());
-    handlers_.equalizer_setting_handler =
-        std::make_shared<EqualizerSettingHandler>(dbus_.get());
-    handlers_.effects_status_handler =
-        std::make_shared<EffectsStatusHandler>(dbus_.get());
-    handlers_.methods_handler = std::make_shared<MethodsHandler>(dbus_.get());
-    return true;
-}
+// dbus object paths
+const char kFreedesktopDBusObjPath[] = "/org/freedesktop/DBus";
+const char kFreedesktopDBusObjectManagerObjPath[] = "/";
+const char kStreamConfigObjPath[] = "/com/qti/loopback/stream/config";
 
-}  // namespace adk
+// dbus interfaces
+const char kFreedesktopDBusIface[] = "org.freedesktop.DBus";
+const char kFreedesktopDBusPropertiesIface[] =
+    "org.freedesktop.DBus.Properties";
+const char kFreedesktopDBusObjectManagerIface[] =
+    "org.freedesktop.DBus.ObjectManager";
+const char kStreamConfigIface[] = "com.qti.loopback.stream.config";
+
+} // namespace dbus
+} // namespace adk
+#endif // AUTOGEN_INTERNAL_API_DBUS_STRINGS_H_

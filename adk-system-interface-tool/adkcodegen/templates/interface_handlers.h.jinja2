@@ -46,13 +46,13 @@
 namespace adk {
 
 {% for ifname, iface in iface_def.items() -%}
-{% if iface.type != "method" %}
+{% if iface.type == "property" %}
 class {{ifname|conv_class_name}}Handler {
  public:
     explicit {{ifname|conv_class_name}}Handler(Dbus *dbus);
     ~{{ifname|conv_class_name}}Handler() = default;
 
-    {% for property in iface.properties -%}
+    {% for property in iface.properties|sort(attribute="name") %}
     {{property.adk_map.cpp_type}} read{{property.name|conv_func_name}}() {
         return attr_.get{{property.name|conv_func_name}}();
     }
@@ -73,7 +73,7 @@ class {{ifname|conv_class_name}}Handler {
  private:
     void readProperties();
     {% for ipc_iface in get_ipc_ifaces(iface) %}
-    {{ifname|conv_class_name}} process{{ipc_iface.name|extract_module_submodule|conv_func_name_partial}}Response(GVariantIter *response_iter);
+    {{ifname|conv_class_name}} process{{ipc_iface.svc|extract_module_submodule|conv_func_name_partial}}{{ipc_iface.name|extract_module_submodule|conv_func_name_partial}}Response(GVariantIter *response_iter);
     {% endfor %}
 
  private:
@@ -100,27 +100,27 @@ class MethodsHandler {
 {% set method = ifname %}
 {% if method_info.adk_map.out_args.len() == 1 %}
 {% if method_info.adk_map.out_args.at(0).is_array == True %}
-	std::vector<{{method_info.adk_map.out_args.at(0).cpp_type}}>
+    std::vector<{{method_info.adk_map.out_args.at(0).cpp_type}}>
 {% else %}
-	{{method_info.adk_map.out_args.at(0).cpp_type}}
+    {{method_info.adk_map.out_args.at(0).cpp_type}}
 {% endif %}
 {% elif method_info.adk_map.out_args.len() > 1 %}
-	{{method|conv_class_name}}Out
+    {{method|conv_class_name}}Out
 {% else %}
 void
 {% endif %}
-	{{method|conv_func_name}}(
+    {{method|conv_func_name|conv_lower_camel}}(
 {% if method_info.adk_map.in_args.len() == 1 %}
 {% if method_info.adk_map.in_args.at(0).is_array == True %}
-		const std::vector<{{method_info.adk_map.in_args.at(0).cpp_type}}>
+        const std::vector<{{method_info.adk_map.in_args.at(0).cpp_type}}>
 {% else %}
-		const {{method_info.adk_map.in_args.at(0).cpp_type}}
+        const {{method_info.adk_map.in_args.at(0).cpp_type}}
 {%endif %}
 &{{method_info.adk_map.in_args.keys()[0]|lower_case_snake}}
 {% elif method_info.adk_map.in_args.len() > 1 %}
-		const {{method|conv_class_name}}In &in_arg}}
+        const {{method|conv_class_name}}In &in_arg}}
 {% endif %}
-	);
+    );
 {% endif %}
 {% endfor %}
 
@@ -128,6 +128,61 @@ void
     Dbus* dbus_;
 };
 
+class SignalsHandler {
+ public:
+    explicit SignalsHandler(Dbus *dbus);
+    ~SignalsHandler() = default;
+
+    {% for ifname, iface in iface_def.items() -%}
+    {% if iface.type == "signal" %}
+    {% set signal_info = iface.signals[0] %}
+    {% set signal = ifname %}
+    void set{{signal|conv_func_name_partial}}Listener(
+        const std::function<void(
+            {% if signal_info.adk_map.args.len() == 1 %}
+            {% if signal_info.adk_map.args.at(0).is_array %}
+            const std::vector<{{signal_info.adk_map.args.at(0).cpp_type}}> &
+            {% else %}
+            const {{signal_info.adk_map.args.at(0).cpp_type}} &
+            {% endif %}
+            {% elif signal_info.adk_map.args.len() > 1 %}
+            const {{signal|conv_class_name}}SigOut &
+            {% endif %}
+        )> &listener) {
+        {{signal|lower_case_snake}}_listeners_.emplace_back(listener);
+    }
+    {% endif %}
+    {% endfor %}
+
+ private:
+    {% for ifname, iface in iface_def.items() -%}
+    {% if iface.type == "signal" %}
+    {% set signal = ifname %}
+    void call{{signal|conv_func_name_partial}}Listeners(GVariant *response);
+    {% endif %}
+    {% endfor %}
+
+
+ private:
+    Dbus* dbus_;
+    {% for ifname, iface in iface_def.items() -%}
+    {% if iface.type == "signal" %}
+    {% set signal_info = iface.signals[0] %}
+    {% set signal = ifname %}
+    std::vector<std::function<void(
+            {% if signal_info.adk_map.args.len() == 1 %}
+            {% if signal_info.adk_map.args.at(0).is_array %}
+            const std::vector<{{signal_info.adk_map.args.at(0).cpp_type}}> &
+            {% else %}
+            const {{signal_info.adk_map.args.at(0).cpp_type}} &
+            {% endif %}
+            {% elif signal_info.adk_map.args.len() > 1 %}
+            const {{signal|conv_class_name}}SigOut &
+            {% endif %}
+        )>> {{signal|lower_case_snake}}_listeners_;
+    {% endif %}
+    {% endfor %}
+};
 }  // namespace adk
 
 #endif  // AUTOGEN_INTERNAL_API_INTERFACE_HANDLERS_H_
