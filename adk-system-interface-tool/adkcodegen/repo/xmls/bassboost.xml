@@ -1,4 +1,4 @@
-<! --
+<!--
 Copyright (c) 2019, The Linux Foundation. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -28,25 +28,31 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 -->
 <node name="com.qualcomm.qti.adk.audiomanager"
     xmlns="http://adkcodegen/dbus_interface"
-    xmlns:adk="http://adkcodegen/dbus_interface/adk_types"
-	namespace="Bassboost">
+    xmlns:adk="http://adkcodegen/dbus_interface/adk_types" namespace="Bassboost">
     <adk:types>
-        <adk:type name="Range">
+        <adk:type name="Range"
+            description="Adk type for Range">
             <adk:attr name="Min" type="q"/>
             <adk:attr name="Max" type="q"/>
         </adk:type>
     </adk:types>
 
-	<object path="/com/qualcomm/qti/adk/audiomanager/effects/743083044550518559381340216521319727">
-		<interface name="com.qualcomm.qti.adk.audiomanager.bassboost">
-			<method name="Enable">
-				<arg name="Enable" type="q" direction="in"/>
-			</method>
-			<property name="Enabled" type="b" access="readwrite">
-			</property>
-			<property name="Range" type="(/adk:types/adk:type[@name='Range'])" access="read" override_fmt="a{sv}"/>
-			<property name="Strength" type="q" access="readwrite">
-			</property>
-		</interface>
-	</object>
+    <object path="/com/qualcomm/qti/adk/audiomanager/effects/743083044550518559381340216521319727">
+        <interface name="com.qualcomm.qti.adk.audiomanager.bassboost">
+            <method name="Enable"
+                description="Enable bassboost effect">
+                <arg name="Enable" type="q" direction="in"/>
+            </method>
+            <property name="Enabled" type="b" access="readwrite"
+                description="Bassboost Effect Enabled status">
+            </property>
+            <property name="Range" type="(/adk:types/adk:type[@name='Range'])" access="read"
+                override_fmt="a{sv}"
+                description="Range of bassboost strength">
+            </property>
+            <property name="Strength" type="q" access="readwrite"
+                description="Strength of bassboost">
+            </property>
+        </interface>
+    </object>
 </node>

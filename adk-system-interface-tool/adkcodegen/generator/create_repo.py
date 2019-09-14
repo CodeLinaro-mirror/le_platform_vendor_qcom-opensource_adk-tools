@@ -34,7 +34,6 @@ import re
 import logging
 from collections import OrderedDict
 from types import SimpleNamespace
-from .utils import generate_key as KeyGen
 
 
 FORMAT = '%(asctime)-15s %(message)s'
@@ -160,8 +159,8 @@ class BaseType:
             desc_dump = self.desc.dump()
         return {"desc": desc_dump, "dependent_types": [_.cpp_type for _ in self.dependents],
                 "member_of": self.memberOf,
-                "members": {n: _.dump() for n, _ in self.members.items()},
-                "order": list(self.members.keys()), "resolved": self.resolved,
+                "members": {(n[0].lower() + n[1:]): _.dump() for n, _ in self.members.items()},
+                "order": [n[0].lower() + n[1:] for n in self.members.keys()], "resolved": self.resolved,
                 "description": self.description
                 }
 
@@ -247,7 +246,6 @@ class Type(BaseType):
         """
         is_array = False
         is_dict = False
-        is_adk_type = False
         k_t = None
         t = None
 
@@ -257,7 +255,6 @@ class Type(BaseType):
             k_t = DBusTypes.FMT_MAP[dbus_fmt[idx + 1]]
             if dbus_fmt[idx + 2] == "(":
                 t = dbus_fmt[idx + 3:-2]
-                # is_adk_type = True
                 assert dbus_fmt[-2] == ")" and dbus_fmt[-1] == "}", "Invalid format"
             else:
                 t = DBusTypes.FMT_MAP[dbus_fmt[idx + 2]]
@@ -265,37 +262,35 @@ class Type(BaseType):
 
         elif dbus_fmt.startswith("("):
             t = dbus_fmt[1:-1]
-            # is_adk_type = True
             assert dbus_fmt[-1] == ")", "Invalid format"
 
         elif dbus_fmt.startswith("/"):
             t = dbus_fmt
-            # is_adk_type = True
 
         elif dbus_fmt.startswith("a("):
             t = dbus_fmt[2:-1]
-            # is_adk_type = True
             is_array = True
             assert dbus_fmt[-1] == ")", "Invalid format"
 
         elif dbus_fmt.startswith("a"):
             t = DBusTypes.FMT_MAP[dbus_fmt[1:]]
-            # is_adk_type = True
             is_array = True
-            #assert dbus_fmt[-1] == ")", "Invalid format"
 
         elif dbus_fmt not in DBusTypes.FMT_MAP:
             t = dbus_fmt
-            # is_adk_type = True
         else:
             t = DBusTypes.FMT_MAP[dbus_fmt]
 
-        return TypeDescriptor(cpp_type=t, dbus_fmt=dbus_fmt, is_adk_type=is_adk_type,
+        return TypeDescriptor(cpp_type=t, dbus_fmt=dbus_fmt, is_adk_type=False,
                               is_array=is_array, is_dict=is_dict, key_type=k_t)
 
     @staticmethod
     def compute_dbus_fmt(tp):
-        print ("CALLED")
+        """
+        Compute dbus format string based on the member types.
+        :param tp: Type instance
+        :return: DBus format of the Type arg
+        """
         assert isinstance(tp, Type) and tp.resolved, "Invalid type for compute_dbus_fmt"
         if tp.desc.dbus_fmt:
             return tp.desc.dbus_fmt
@@ -431,15 +426,6 @@ class Type(BaseType):
         return n_t
 
 
-def Formatter(name):
-    """
-    Remove redundant repetitive characters to be used to generate keys
-    :param name:
-    :return:
-    """
-    return str(name).lower().replace(".", "_").lstrip("qti_qualcomm_com")
-
-
 class DBusService:
     """
     Dbus info Hierarchy starts here
@@ -551,7 +537,7 @@ class DBusService:
                 if signal.name not in self.signals:
                     self.signals[signal.name] = signal
                     self.signals[signal.name].iface = self
-                    logger.debug("Added new signal %s" % signal.name)
+                    logger.info("Added new signal %s" % signal.name)
                     return True
                 else:
                     logger.error("Signal %s already added" % signal.name)
@@ -708,6 +694,7 @@ class DBusService:
             return {
                 "name": self.name,
                 "args": {k: {"type_info": v.dump()} for k, v in self.args.items()},
+                "order": list(self.args.keys()),
                 "description": self.description
             }
 
@@ -793,11 +780,11 @@ class DbusXmlParser:
                     t.desc.dbus_fmt = ""
             out[arg.get("direction")].append({arg.get("name"): t.desc})
 
-            return DBusService.Method(name=method_name, in_args=out["in"], out_args=out["out"],
-                                      description=meth_elem.get("description"))
+        return DBusService.Method(name=method_name, in_args=out["in"], out_args=out["out"],
+                                  description=meth_elem.get("description"))
 
     def parse_signal(self, sig_elem, iface):
-        args = {}
+        args = OrderedDict()
         sig_name = sig_elem.get("name")
         if sig_elem.get("property"):
             try:
@@ -818,8 +805,8 @@ class DbusXmlParser:
                 t.resolved = AdkTypes[t.cpp_type].resolved
             args[n] = t.desc
 
-            return DBusService.Signal(name=sig_name, associated_property=sig_elem.get("property"), args=args,
-                                      description=sig_elem.get("description"))
+        return DBusService.Signal(name=sig_name, associated_property=sig_elem.get("property"), args=args,
+                                  description=sig_elem.get("description"))
 
     def parse_attr(self, attr, **namespace):
         """
@@ -880,7 +867,7 @@ class DbusXmlParser:
                 self.ctx.root = root
                 self.ctx.namespace = root.get("namespace")
                 if self.ctx.namespace:
-                    self.ctx.namespace = self.ctx.namespace.title()
+                    self.ctx.namespace = self.ctx.namespace[0].upper() + self.ctx.namespace[1:]
                 else:
                     self.ctx.namespace = ""
 
@@ -919,8 +906,8 @@ class DbusXmlParser:
                                     if key_discovered_cb:
                                         key_discovered_cb(new_prop)
                             elif ch.tag == "{%s}signal" % DbusXmlParser.DEFAULT_XMLNS:
-                                new_sig = self.parse_signal(ch)
-                                if iface.add_property(new_sig):
+                                new_sig = self.parse_signal(ch, interface)
+                                if iface.add_signal(new_sig):
                                     if key_discovered_cb:
                                         key_discovered_cb(new_sig)
                             elif ch.tag == "{%s}method" % DbusXmlParser.DEFAULT_XMLNS:
@@ -933,14 +920,13 @@ class DbusXmlParser:
                     self.desc_t[root.get("name")].add_object(obj)
 
             except Exception as e:
-                import traceback
-                traceback.print_exc()
                 logger.error("FAILED to parse %s with error %s" % (f, str(e)))
 
 
 def main():
     import os
     import argparse
+    from .utils import generate_key as KeyGen
 
     data = {"properties": OrderedDict(), "methods": OrderedDict(), "signals": OrderedDict()}
 
@@ -987,7 +973,8 @@ def main():
     dump_dict = {"Types": {k: v.dump() for k, v in AdkTypes.items()}}
     logger.debug("***************")
     dump_dict["dbus_info"] = data
-    f = open("repo.json", "w")
+    repo_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "repo")
+    f = open(os.path.join(repo_dir, "repo.json"), "w")
     f.write(json.dumps(dump_dict, indent=4))
     f.close()
 

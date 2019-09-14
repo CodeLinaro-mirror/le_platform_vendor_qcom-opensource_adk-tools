@@ -18,9 +18,10 @@ setuptools.setup(
     entry_points={
             'console_scripts': [
                 r'adk-codegen = adkcodegen.main:main',
-                r'create-repo = adkcodegen.generator.create_repo:main'
+                r'create-repo = adkcodegen.generator.create_repo:main',
+                r'adk-find = adkcodegen.generator.search_repo:main'
             ]
         },
     install_requires=["jinja2"],
-    package_data={"adkcodegen": ["repo\\repo.json", "templates\\*.jinja2"]}
+    package_data={"adkcodegen": ["repo/repo.json", "templates/*"]}
 )

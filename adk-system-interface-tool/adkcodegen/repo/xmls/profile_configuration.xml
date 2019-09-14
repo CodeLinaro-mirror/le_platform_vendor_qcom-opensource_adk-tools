@@ -1,4 +1,4 @@
-<! --
+<!--
 Copyright (c) 2019, The Linux Foundation. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -29,31 +29,32 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 <node name="com.qualcomm.qti.adk.audiomanager"
     xmlns="http://adkcodegen/dbus_interface"
     xmlns:adk="http://adkcodegen/dbus_interface/adk_types"
-	namespace="ProfileConfig">
+    namespace="ProfileConfig">
 
-	<adk:types>
-		<adk:type name="UserConfig">
-			<adk:attr name="Id" type="q"/>
-			<adk:attr name="ConfigName" type="s"/>
-			<adk:attr name="ChannelCount" type="q"/>
-			<adk:attr name="ChannelList" type="as"/>
-		</adk:type>
-	</adk:types>
+    <adk:types>
+        <adk:type name="UserConfig"
+            description="Support type for user configs in each zone profile">
+            <adk:attr name="Id" type="q"/>
+            <adk:attr name="ConfigName" type="s"/>
+            <adk:attr name="ChannelCount" type="q"/>
+            <adk:attr name="ChannelList" type="as"/>
+        </adk:type>
+    </adk:types>
 
-	<object path="/com/qualcomm/qti/adk/audiomanager/zones/%d(=zoneId)/%d(=profileId)" >
-		<interface name="com.qualcomm.qti.adk.audiomanager.profile_configuration">
-			<method name="SetConfig">
-				<arg type="q" direction="in"/>
-			</method>
-			<property name="UserConfigCount" type="q" access="read">
-				<annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="invalidates"/>
-			</property>
-			<property name="ActiveConfigId" type="q" access="read">
-			</property>
-			<property name="UserConfigs" type="a(/adk:types/adk:type[@name='UserConfig'])" access="read">
-				<annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="invalidates"/>
-			</property>
-		</interface>
-	</object>
+    <object path="/com/qualcomm/qti/adk/audiomanager/zones/1/1" >
+        <interface name="com.qualcomm.qti.adk.audiomanager.profile_configuration">
+            <method name="SetConfig">
+                <arg type="q" direction="in"/>
+            </method>
+            <property name="UserConfigCount" type="q" access="read">
+                <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="invalidates"/>
+            </property>
+            <property name="ActiveConfigId" type="q" access="read">
+            </property>
+            <property name="UserConfigs" type="a(/adk:types/adk:type[@name='UserConfig'])" access="read">
+                <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="invalidates"/>
+            </property>
+        </interface>
+    </object>
 </node>
 
