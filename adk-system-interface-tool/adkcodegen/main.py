@@ -27,7 +27,6 @@
 * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 """
 
-
 import os
 import shutil
 import logging
@@ -35,7 +34,6 @@ from collections import OrderedDict
 from .generator.parser import JsonParser
 from .generator.renderer import Renderer
 from .generator.utils import getConstStringAttr
-
 
 logger = logging.getLogger('adk_code_generator')
 logger.setLevel(logging.DEBUG)
@@ -55,33 +53,34 @@ ch.setLevel(logging.INFO)
 ch.setFormatter(formatter)
 logger.addHandler(ch)
 
-
-def generate_attr_strings(types, out):
+def generate_attr_strings(out, types, user_def):
     """
     Generate string var names for only member types
     :param types: Types dict
     :param out: Output dict
     :return: None
     """
-    for tp, tp_info in types.items():
-        for member in tp_info.members.keys():
+    for type_name, type_info in types.items():
+        for member in type_info.members.keys():
             if member not in out:
-                out[member] = getConstStringAttr(member)
+                out[getConstStringAttr(member)] = member
+    for prop, prop_info in user_def["properties"].items():
+        if prop not in out.values():
+            out[getConstStringAttr(prop)] = prop
 
+    for meth, method_info in user_def["methods"].items():
+        if meth not in out.values():
+            out[getConstStringAttr(meth)] = meth
 
-def generate_attr_strings_user_props(iface_def, out):
-    for ifname, iface in iface_def.items():
-        for prop in iface.properties:
-            if prop.name not in out:
-                out[prop.name] = getConstStringAttr(prop.name)
+    for sig, sig_info in user_def["signals"].items():
+        if sig not in out.values():
+            out[getConstStringAttr(sig)] = sig
 
-
-def generate(user_json="UserInterfaces.json", out_dir="out"):
+def generate(user_json="user.json", out_dir="out"):
     """
     Generate interface handlers and attribute classes
     :param user_json: Location of user json files
     :param out_dir: The output directory
-    :return:
     """
     try:
         if not os.path.exists(user_json):
@@ -97,20 +96,20 @@ def generate(user_json="UserInterfaces.json", out_dir="out"):
             logger.error("Templates not found")
             return
 
-        p = JsonParser(app_json=user_json, adk_map_json=os.path.join(os.path.dirname(os.path.abspath(__file__)), "repo", "repo.json"))
-        iface_def = p.parse()
-        iface_def = OrderedDict(sorted(iface_def.items(), key=lambda x: x[0]))
+        p = JsonParser(user_json=user_json, repo_json=os.path.join(os.path.dirname(os.path.abspath(__file__)), "repo", "repo.json"))
+        user_def = p.parse()
+        user_def = OrderedDict(sorted(user_def.items(), key=lambda x: x[0]))
         sorted_types = p.sort_type_dependencies()
+
         attr_strings = OrderedDict()
-        generate_attr_strings(sorted_types, attr_strings)
-        attr_strings = OrderedDict(sorted(attr_strings.items(), key=lambda x: x[0]))
-        generate_attr_strings_user_props(iface_def, attr_strings)
-        attr_strings.update(OrderedDict(sorted(attr_strings.items(), key=lambda x: x[0])))
+        generate_attr_strings(attr_strings, sorted_types, user_def)
 
-        renderer = Renderer(iface_def=iface_def, adk_types=sorted_types, attr_strings=attr_strings)
+        renderer = Renderer(user_def=user_def, adk_types=sorted_types, attr_strings=attr_strings)
 
-        for in_f in ["interface_handlers.cc.jinja2", "interface_handlers.h.jinja2", "attribute_classes.h.jinja2",
-                     "adk_system_interface.cc.jinja2", "adk_system_interface.h.jinja2",
+        for in_f in ["interface_handlers.cc.jinja2", "interface_handlers.h.jinja2",
+                     "attribute_classes.h.jinja2",
+                     "adk_system_interface.cc.jinja2",
+                     "adk_system_interface.h.jinja2",
                      "attribute_strings.h.jinja2"]:
             try:
                 logger.debug("Rendering %s ... " % in_f)
@@ -143,7 +142,6 @@ def generate(user_json="UserInterfaces.json", out_dir="out"):
     except Exception as ex:
         logger.error("Error occured %s" % str(ex))
 
-
 def main():
     import argparse
     parser = argparse.ArgumentParser(description='ADK interface Code generator')
@@ -159,12 +157,18 @@ def main():
                         default="out",
                         help="Output directory")
 
+    parser.add_argument("--debug",
+                        dest="debug",
+                        action="store_true",
+                        default=False,
+                        help="Enable debug logs")
+
     args = parser.parse_args()
+    if args.debug:
+        logger.setLevel(logging.DEBUG)
+
     generate(user_json=args.user_json, out_dir=args.out_dir)
 
 
 if __name__ == "__main__":
     main()
-
-
-

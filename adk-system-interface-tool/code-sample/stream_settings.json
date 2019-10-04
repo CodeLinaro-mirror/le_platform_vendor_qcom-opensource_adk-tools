@@ -1,28 +1,12 @@
 {
+    "signals": {
+        "HdmiDetectedFormat": "#S@HdmiConfig#@@#I@StreamConfig#S#DetectedFormat#"
+    },
     "properties": {
-        "StreamConfigurations": {
-            "type": "object",
-            "properties": {
-                "decodedSampleFrequency": {
-                    "adk_map": "#S@HdmiConfig#@@#O@StreamConfig#@@#I@StreamConfig#P#Decsamplfreq#"
-                },
-                "decoderChannelConfig": {
-                    "adk_map": "#S@HdmiConfig#@@#O@StreamConfig#@@#I@StreamConfig#P#Decchconfig#"
-                }
-            }
-        }
+        "HdmiDecoderChConfig": "#S@HdmiConfig#@@#I@StreamConfig#P#Decchconfig#",
+        "HdmiDecodedSamplFreq": "#S@HdmiConfig#@@#I@StreamConfig#P#Decsamplfreq#"
     },
     "methods": {
-        "decodeRestart": {
-            "adk_map": "#S@HdmiConfig#@@#O@StreamConfig#@@#I@StreamConfig#M#DecodeRestart#"
-        }
-    },
-    "signals": {
-        "spdifDetectedFormat": {
-            "adk_map": "#S@SpdifConfig#@@#O@StreamConfig#@@#I@StreamConfig#S#DetectedFormat#"
-        },
-        "detectedFormat": {
-            "adk_map": "#S@HdmiConfig#@@#O@StreamConfig#@@#I@StreamConfig#S#DetectedFormat#"
-        }
+        "hdmiDecoderRestart": "#S@HdmiConfig#@@#I@StreamConfig#M#DecodeRestart#"
     }
 }

@@ -73,7 +73,6 @@ bool Dbus::init(const std::string& application_name) {
         return false;
     }
 
-    getManagedObjects();
     return true;
 }
 
@@ -134,7 +133,7 @@ void Dbus::onNameAcquired(GDBusConnection *connection,
     dbus_obj->gdbus_name_owned_ = true;
 
     // subscribe to required signals
-    // PropertiesChanged signal
+    // PropertiesChanged signal from all active services
     r = g_dbus_connection_signal_subscribe(
         dbus_obj->gdbus_connection_, nullptr,
         adk::dbus::kFreedesktopDBusPropertiesIface, "PropertiesChanged",
@@ -145,7 +144,7 @@ void Dbus::onNameAcquired(GDBusConnection *connection,
         g_print("Dbus::onNameAcquired unable to subscribe for PropertiesChanged \n");
     }
 
-    // InterfacesAdded signal
+    // InterfacesAdded signal from all services
     r = g_dbus_connection_signal_subscribe(
         dbus_obj->gdbus_connection_, nullptr,
         adk::dbus::kFreedesktopDBusObjectManagerIface, "InterfacesAdded",
@@ -156,21 +155,17 @@ void Dbus::onNameAcquired(GDBusConnection *connection,
         g_print("Dbus::onNameAcquired unable to subscribe for InterfacesAdded \n");
     }
 
-    {% for ifname, iface in iface_def.items() -%}
-    {% if iface.type == "signal" %}
-    {% set signal_info = iface.signals[0] %}
-    {% set signal = ifname %}
+    {% for sig, sig_info in user_def["signals"].items() %}
     r = g_dbus_connection_signal_subscribe(
-        dbus_obj->gdbus_connection_, adk::dbus::{{getConstStringDef(svc=signal_info.adk_map.svc)}},
-        adk::dbus::{{getConstStringDef(iface=signal_info.adk_map.iface)}}, "{{signal_info.adk_map.name}}",
-        adk::dbus::{{getConstStringDef(obj_path=signal_info.adk_map.obj_path)}},
+        dbus_obj->gdbus_connection_, adk::dbus::{{get_const_string_def(svc=sig_info.svc)}},
+        adk::dbus::{{get_const_string_def(iface=sig_info.iface)}}, "{{sig_info.name}}",
         nullptr,
-        G_DBUS_SIGNAL_FLAGS_NONE, dbus_obj->{{signal|conv_lower_camel}}Cb,
+        nullptr, G_DBUS_SIGNAL_FLAGS_NONE,
+        dbus_obj->{{sig|lower_camel_case}}Cb,
         user_data, nullptr);
     if (r == 0) {
-        g_print("Dbus::onNameAcquired unable to subscribe to {{signal_info.adk_map.name}}\n");
+        g_print("Dbus::onNameAcquired unable to subscribe for {{sig}} \n");
     }
-    {% endif %}
     {% endfor %}
 
     // wake up application main thread
@@ -180,66 +175,47 @@ void Dbus::onNameAcquired(GDBusConnection *connection,
 void Dbus::getManagedObjects() {
     g_print("Dbus::getManagedObjects \n");
 
-    {% for svc in get_all_dbus_svc(iface_def) %}
+    {% for svc in get_all_dbus_svc(user_def) %}
     // GetManagedObjects call for all required services
-    GVariant *{{getConstStringDef(svc=svc)[1:]|lower_case_snake}}_response = gdbusMethodCall(
-            adk::dbus::{{getConstStringDef(svc=svc)}},
+    GVariant *{{get_const_string_def(svc=svc)[1:]|lower_snake_case}}_response =
+        gdbusMethodCall(adk::dbus::{{get_const_string_def(svc=svc)}},
             adk::dbus::kFreedesktopDBusObjectManagerObjPath,
             adk::dbus::kFreedesktopDBusObjectManagerIface,
             "GetManagedObjects", nullptr);
-    if ({{getConstStringDef(svc=svc)[1:]|lower_case_snake}}_response) {
+    if ({{get_const_string_def(svc=svc)[1:]|lower_snake_case}}_response) {
         GVariantIter *objects_iter;
-        g_variant_get({{getConstStringDef(svc=svc)[1:]|lower_case_snake}}_response, "(a{oa{sa{sv}}})", &objects_iter);
+        g_variant_get({{get_const_string_def(svc=svc)[1:]|lower_snake_case}}_response,
+            "(a{oa{sa{sv}}})", &objects_iter);
         char* obj_path;
         GVariantIter *iface_iter;
         while (g_variant_iter_loop(objects_iter, "{oa{sa{sv}}}", &obj_path,
             &iface_iter)) {
-            parseReceivedObjectPaths(iface_iter);
+            parseReceivedObjectPaths(obj_path, iface_iter);
         }
     }
+
     {% endfor %}
 }
 
-void Dbus::parseReceivedObjectPaths(GVariantIter* iface_iter) {
+void Dbus::parseReceivedObjectPaths(const std::string &obj_path,
+    GVariantIter* iface_iter) {
     g_print("Dbus::parseReceivedObjectPaths \n");
 
     const char* interface_name;
     GVariantIter* properties_iter;
     while (g_variant_iter_loop(iface_iter, "{sa{sv}}", &interface_name, &properties_iter)) {
-        callPropertiesListeners(interface_name, properties_iter);
+        for (auto &f : properties_listeners_) {
+            f(obj_path, interface_name, properties_iter);
+        }
     }
 }
 
-void Dbus::onNameLost(GDBusConnection * /*connection*/, const gchar * /*name*/,
+void Dbus::onNameLost(GDBusConnection * /*connection*/, const gchar * name,
     gpointer user_data) {
-    g_print("Dbus::onNameLost\n");
+    g_print("Dbus::onNameLost %s name \n", name);
     Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
     dbus_obj->cond_.notify_one();
 }
-
-{% for dbus_iface in get_all_dbus_ifaces(iface_def) -%}
-void Dbus::call{{dbus_iface|extract_module_submodule|conv_func_name_partial}}Listeners(GVariantIter *response_iter) {
-    for (auto &f : {{dbus_iface|extract_module_submodule|lower_case_snake}}_listeners_) {
-        f(response_iter);
-    }
-}
-{% endfor %}
-
-{% for ifname, iface in iface_def.items() -%}
-{% if iface.type == "signal" %}
-{% set signal = ifname %}
-void Dbus::{{signal|conv_lower_camel}}Cb(GDBusConnection * /*connection*/,
-    const gchar * /*sender_name*/,
-    const gchar * /*object_path*/,
-    const gchar * /*interface_name*/,
-    const gchar * /*signal_name*/,
-    GVariant *parameters, gpointer user_data) {
-    g_print("Dbus::{{signal|conv_lower_camel}}Cb\n");
-    Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
-    dbus_obj->{{signal|lower_case_snake}}_listener_(parameters);
-}
-{% endif %}
-{% endfor %}
 
 void Dbus::interfacesAddedCb(GDBusConnection * /*connection*/,
     const gchar * /*sender_name*/,
@@ -253,12 +229,28 @@ void Dbus::interfacesAddedCb(GDBusConnection * /*connection*/,
     g_variant_get(parameters, "(oa{sa{sv}})", &obj_path, &iface_iter);
 
     Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
-    dbus_obj->parseReceivedObjectPaths(iface_iter);
+    dbus_obj->parseReceivedObjectPaths(obj_path, iface_iter);
 }
 
+
+{% for sig, sig_info in user_def["signals"].items() %}
+void Dbus::{{sig|lower_camel_case}}Cb(GDBusConnection * /*connection*/,
+    const gchar * /*sender_name*/,
+    const gchar * object_path,
+    const gchar * /*interface_name*/,
+    const gchar * /*signal_name*/,
+    GVariant *parameters, gpointer user_data) {
+    g_print("Dbus::{{sig|lower_camel_case}}Cb \n");
+    Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
+    dbus_obj->{{sig|lower_snake_case}}_listener_(object_path, parameters);
+}
+{% endfor %}
+
+// sender_name of this callback would be useful when the interface names are
+// same in multiple senders.
 void Dbus::propertiesChangedCb(GDBusConnection * /*connection*/,
     const gchar * /*sender_name*/,
-    const gchar * /*object_path*/,
+    const gchar * object_path,
     const gchar * /*interface_name*/,
     const gchar * /*signal_name*/,
     GVariant *parameters, gpointer user_data) {
@@ -268,49 +260,41 @@ void Dbus::propertiesChangedCb(GDBusConnection * /*connection*/,
     GVariantIter *iter_for_dict_sv;
     GVariantIter *iter_for_as;
     g_variant_get(parameters, "(sa{sv}as)", &iface_name, &iter_for_dict_sv, &iter_for_as);
-    dbus_obj->callPropertiesListeners(iface_name, iter_for_dict_sv);
-}
-
-void Dbus::callPropertiesListeners(std::string iface_name, GVariantIter* iter) {
-    {% for dbus_iface in get_all_dbus_ifaces(iface_def) -%}
-    if (iface_name == std::string(adk::dbus::{{getConstStringDef(iface=dbus_iface)}})) {
-        call{{dbus_iface|extract_module_submodule|conv_func_name_partial}}Listeners(iter);
-        return;
+    for (auto &f : dbus_obj->properties_listeners_) {
+        f(object_path, iface_name, iter_for_dict_sv);
     }
-    {% endfor %}
 }
 
-{% for type_name, type_info in adk_types.items() -%}
-{{type_name|conv_class_name}} Dbus::parse{{type_name|conv_class_name}}(
-    GVariantIter iter) {
+{% for type_name, type_info in adk_types.items() %}
+{{type_name|upper_camel_case}} Dbus::parse{{type_name|upper_camel_case}}(GVariantIter iter) {
     GVariant *tmp = nullptr;
     char *key;
-    {{type_name|conv_class_name}} attr;
+    {{type_name|upper_camel_case}} attr;
     GVariantIter sub_iter;
 
     attr.clearChangedValues();
     while (g_variant_iter_loop(&iter, "{sv}", &key, &tmp)) {
-        {% for member, member_info in type_info.members.items() %}
-        if (std::string(key) == "{{member|conv_class_name}}") {
-            {% if member_info.desc.is_array == True %}
+        {% for member in type_info.order %}
+        if (std::string(key) == "{{member}}") {
+            {% if type_info.members[member].is_array == True %}
             g_variant_iter_init(&sub_iter, tmp);
-            {% if not member_info.desc.is_adk_type %}
-            attr.set{{member|conv_func_name}}(
-                parseArrayOf{{member_info.desc.cpp_type.rstrip("_t")|remove_namespace_from_type|conv_func_name_partial}}(sub_iter));
+            {% if is_adk_type(type_info.members[member].cpp_type) %}
+            attr.set{{member|upper_camel_case}}(
+                parseArrayOf{{type_info.members[member].cpp_type|upper_camel_case}}(sub_iter));
             {% else %}
-            attr.set{{member|conv_func_name_partial}}(
-                parseArrayOf{{member_info.desc.cpp_type|conv_func_name_partial}}(sub_iter)));
+            attr.set{{member|upper_camel_case}}(
+                parseArrayOf{{type_info.members[member].cpp_type.rstrip("_t")|remove_namespace_from_type|upper_camel_case}}(sub_iter));
             {% endif %}
             {% else %}
-            {% if member_info.desc.is_adk_type == True %}
-            attr.set{{member|conv_func_name_partial}}(
-                parse{{member_info.desc.cpp_type|conv_func_name_partial}}(tmp)));
-            {% elif "string" in member_info.desc.cpp_type %}
+            {% if is_adk_type(type_info.members[member].cpp_type) %}
+            attr.set{{member|upper_camel_case}}(
+                parse{{type_info.members[member].cpp_type|upper_camel_case}}(sub_iter));
+            {% elif "string" in type_info.members[member].cpp_type %}
             gsize length;
-            attr.set{{member|conv_func_name_partial}}(
-                static_cast<{{member_info.desc.cpp_type}}>(g_variant_get_string(tmp, &length)));
+            attr.set{{member|upper_camel_case}}(
+                static_cast<std::string>(g_variant_get_string(tmp, &length)));
             {% else %}
-            attr.set{{member|conv_func_name_partial}}({{get_g_variant_type_api(member_info.desc.cpp_type)}}(tmp));
+            attr.set{{member|upper_camel_case}}({{get_g_variant_type_api(type_info.members["member"].cpp_type)}}(tmp));
             {% endif %}
             {% endif %}
             continue;
@@ -325,20 +309,17 @@ void Dbus::callPropertiesListeners(std::string iface_name, GVariantIter* iter) {
     return attr;
 }
 
-std::vector<{{type_name|conv_class_name}}>
-Dbus::parseArrayOf{{type_name|conv_class_name}}(GVariantIter iter) {
+std::vector<{{type_name|upper_camel_case}}> parseArrayOf{{type_name|upper_camel_case}} (GVariantIter iter) {
     GVariantIter inner_iter;
-    std::vector<{{type_name|conv_class_name}}> {{type_name|lower_case_snake}}_vector;
+    std::vector<{{type_name|upper_camel_case}}> {{type_name|lower_snake_case}}_vector;
 
     while (g_variant_iter_loop(&iter, "a{sv}", inner_iter)) {
-        {{type_name|lower_case_snake}}_vector.emplace_back(parse{{type_name|conv_class_name}}(inner_iter));
+        {{type_name|lower_snake_case}}_vector.emplace_back(parse{{type_name|upper_camel_case}}(inner_iter));
     }
 
-    return {{type_name|lower_case_snake}}_vector;
+    return {{type_name|lower_snake_case}}_vector;
 }
-
 {% endfor %}
-
 
 std::vector<std::string> Dbus::parseArrayOfString(GVariantIter iter) {
     char *str;

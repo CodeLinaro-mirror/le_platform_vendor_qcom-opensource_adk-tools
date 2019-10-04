@@ -36,24 +36,6 @@
 
 namespace adk {
 
-{% for ifname, iface in iface_def.items() -%}
-{% if iface.type == "property" %}
-using {{ifname|conv_class_name}}HandlerPtr = std::shared_ptr<{{ifname|conv_class_name}}Handler>;
-{% endif %}
-{% endfor %}
-using MethodsHandlerPtr = std::shared_ptr<MethodsHandler>;
-using SignalsHandlerPtr = std::shared_ptr<SignalsHandler>;
-
-struct InterfaceHandlers {
-{% for ifname, iface in iface_def.items() -%}
-{% if iface.type == "property" %}
-    {{ifname|conv_class_name}}HandlerPtr {{ifname|lower_case_snake}}_handler;
-{% endif %}
-{% endfor %}
-    MethodsHandlerPtr methods_handler;
-    SignalsHandlerPtr signals_handler;
-};
-
 class AdkSystemInterface {
  public:
     AdkSystemInterface(const AdkSystemInterface&) = delete;
@@ -66,7 +48,16 @@ class AdkSystemInterface {
 
     bool init(const std::string& application_name);
 
-    InterfaceHandlers getHandlers() { return handlers_; }
+    std::shared_ptr<PropertiesHandler> getPropertiesHandler() {
+        return properties_handler_;
+    }
+
+    std::shared_ptr<MethodsHandler> getMethodsHandler() {
+        return methods_handler_;
+    }
+    std::shared_ptr<SignalsHandler> getSignalsHandler() {
+        return signals_handler_;
+    }
 
  private:
     AdkSystemInterface() {}
@@ -74,9 +65,9 @@ class AdkSystemInterface {
 
  private:
     std::unique_ptr<Dbus> dbus_;
-
-    InterfaceHandlers handlers_;
-
+    std::shared_ptr<PropertiesHandler> properties_handler_;
+    std::shared_ptr<MethodsHandler> methods_handler_;
+    std::shared_ptr<SignalsHandler> signals_handler_;
 };
 }  // namespace adk
 #endif  // AUTOGEN_ADK_SYSTEM_INTERFACE_H_

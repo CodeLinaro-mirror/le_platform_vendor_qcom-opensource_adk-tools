@@ -34,30 +34,13 @@
 #include <functional>
 #include <string>
 #include <unordered_set>
+#include <unordered_map>
 
 #include "autogen/adk_system_interface.h"
 #include "autogen/attribute_classes.h"
 #include "autogen/attribute_strings.h"
 
 using namespace adk;
-
-void streamConfigsNotification(StreamConfigurations attr) {
-    g_print("streamConfigsNotification\n");
-
-    std::unordered_set<std::string> changed_values = attr.getChangedValues();
-    if (changed_values.find(std::string(kDecodedSampleFrequency)) != changed_values.end()) {
-        g_print("streamConfigsNotification: decoded Sample frequency : %d \n",
-            static_cast<int>(attr.getDecodedSampleFrequency()));
-    }
-    if (changed_values.find(std::string(kDecoderChannelConfig)) != changed_values.end()) {
-        g_print("streamConfigsNotification: decoder Channel config : %d\n",
-            static_cast<int>(attr.getDecoderChannelConfig()));
-    }
-}
-
-void detectedFormatSignal(const std::string& detected_format) {
-    g_print("detectedFormatSignal: detected_format : %s\n", detected_format.c_str());
-}
 
 bool startAdkSystemInterface() {
     g_print("startAdkSystemInterface\n");
@@ -85,32 +68,66 @@ bool startAdkSystemInterface() {
         return false;
     }
 
-    InterfaceHandlers handlers = adk_si.getHandlers();
+    std::unordered_map<std::string, std::unordered_set<std::string>>
+        properties_obj_id_map;
+    std::shared_ptr<PropertiesHandler> properties_handler =
+        adk_si.getPropertiesHandler();
 
-    StreamConfigurationsHandlerPtr stream_configs_handler =
-        handlers.stream_configurations_handler;
+    properties_handler->setObjIdMapChangedListener(
+        [&properties_obj_id_map](const std::unordered_map<std::string, std::unordered_set<std::string>> &obj_id_map)  -> void {
+            properties_obj_id_map = obj_id_map;
+            for (auto &prop_it: obj_id_map) {
+                std::string prop_name = prop_it.first;
+                for (auto &obj_id : prop_it.second) {
+                    g_print("ObjIdMapChangedListenerCb: prop_name - %s, "
+                        "obj_path - %s \n", prop_name.c_str(), obj_id.c_str());
+                }
+            }
+        });
 
-    stream_configs_handler->setStreamConfigurationsListener(
-        std::bind(&streamConfigsNotification, std::placeholders::_1));
+    properties_handler->setPropertiesChangedListener(
+        [&properties_handler](const std::unordered_set<std::string> &changed_properties, const std::string &obj_path) -> void {
+            g_print("main::propertiesChangedCb \n");
+            g_print("main::propertiesChangedCb obj_path : %s\n", obj_path.c_str());
 
-    MethodsHandlerPtr stream_methods_handler = handlers.methods_handler;
+            if (changed_properties.find(std::string(adk::kHdmiDecodedSamplFreq)) != changed_properties.end()) {
+                g_print("main::propertiesChangedCb hdmi decoded sample frequency %d \n",
+                    static_cast<int>(properties_handler->readHdmiDecodedSamplFreq()));
+            }
+            if (changed_properties.find(std::string(adk::kHdmiDecoderChConfig)) != changed_properties.end()) {
+                g_print("main::propertiesChangedCb hdmi decoder channel configuration %d \n",
+                    static_cast<int>(properties_handler->readHdmiDecoderChConfig()));
+            }
+        });
 
-    SignalsHandlerPtr stream_signals_handler = handlers.signals_handler;
-    stream_signals_handler->setDetectedFormatListener(
-        std::bind(&detectedFormatSignal, std::placeholders::_1));
+    std::unordered_map<std::string, std::unordered_set<std::string>>
+        methods_obj_id_map;
+    std::shared_ptr<MethodsHandler> methods_handler = adk_si.getMethodsHandler();
 
-    g_print("StartAdkSi: decodedSampleFrequency: %d \n",
-        static_cast<int>(stream_configs_handler->readDecodedSampleFrequency()));
+    methods_handler->setObjIdMapChangedListener(
+        [&methods_obj_id_map](const std::unordered_map<std::string, std::unordered_set<std::string>> &obj_id_map)  -> void {
+            methods_obj_id_map = obj_id_map;
+            for (auto &prop_it: obj_id_map) {
+                std::string prop_name = prop_it.first;
+                for (auto &obj_id : prop_it.second) {
+                    g_print("ObjIdMapChangedListenerCb: prop_name - %s, "
+                        "obj_path - %s \n", prop_name.c_str(), obj_id.c_str());
+                }
+            }
+        });
 
-    g_print("StartAdkSi: DecoderChannelConfig: %d \n",
-        static_cast<int>(stream_configs_handler->readDecoderChannelConfig()));
+    std::shared_ptr<SignalsHandler> signals_handler = adk_si.getSignalsHandler();
 
-    for (uint32_t i = 0; i < 5; i++) {
-        stream_configs_handler->updateDecoderChannelConfig(i);
-        std::this_thread::sleep_for(std::chrono::seconds(1));
-    }
+    signals_handler->setHdmiDetectedFormatListener(
+        [&signals_handler](const std::string& detected_format, const std::string &obj_path) -> void {
+            g_print("Hdmi format detected on %s obj_path \n", obj_path.c_str());
+            g_print("Hdmi Detected Format : %s \n", detected_format.c_str());
+        });
 
-    stream_methods_handler->decodeRestart("DDP");
+    properties_handler->updateHdmiDecoderChConfig(7);
+
+    std::string format = "DDP";
+    methods_handler->hdmiDecoderRestart(format);
 
     // Run mainloop
     siginfo_t sig_info;

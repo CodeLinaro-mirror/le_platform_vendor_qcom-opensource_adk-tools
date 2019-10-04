@@ -31,27 +31,27 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     xmlns:adk="http://adkcodegen/dbus_interface/adk_types" namespace="Bassboost">
     <adk:types>
         <adk:type name="Range"
-            description="Adk type for Range">
+            description="Support type for bassboost Range">
             <adk:attr name="Min" type="q"/>
             <adk:attr name="Max" type="q"/>
         </adk:type>
     </adk:types>
 
-    <object path="/com/qualcomm/qti/adk/audiomanager/effects/743083044550518559381340216521319727">
+    <object path="/com/qualcomm/qti/adk/audiomanager/effects/'uuid'">
         <interface name="com.qualcomm.qti.adk.audiomanager.bassboost">
             <method name="Enable"
-                description="Enable bassboost effect">
+                description="Set status of the bassboost effect on the system">
                 <arg name="Enable" type="q" direction="in"/>
             </method>
             <property name="Enabled" type="b" access="readwrite"
-                description="Bassboost Effect Enabled status">
+                description="Current status of the bassboost effect">
             </property>
             <property name="Range" type="(/adk:types/adk:type[@name='Range'])" access="read"
                 override_fmt="a{sv}"
                 description="Range of bassboost strength">
             </property>
             <property name="Strength" type="q" access="readwrite"
-                description="Strength of bassboost">
+                description="Current strength of bassboost effect">
             </property>
         </interface>
     </object>

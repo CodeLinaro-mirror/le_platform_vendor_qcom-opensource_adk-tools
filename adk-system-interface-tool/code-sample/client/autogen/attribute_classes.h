@@ -30,41 +30,12 @@
 #ifndef AUTOGEN_ATTRIBUTE_CLASSES_H_
 #define AUTOGEN_ATTRIBUTE_CLASSES_H_
 
-#include "attribute_strings.h"
 #include <string>
 #include <unordered_set>
 #include <vector>
+#include "attribute_strings.h"
 
 namespace adk {
 
-class StreamConfigurations {
-
-public:
-  StreamConfigurations() = default;
-  ~StreamConfigurations() = default;
-
-  uint32_t getDecodedSampleFrequency() { return decoded_sample_frequency_; }
-
-  void setDecodedSampleFrequency(const uint32_t &decoded_sample_frequency) {
-    decoded_sample_frequency_ = decoded_sample_frequency;
-    changed_values_.emplace(kDecodedSampleFrequency);
-  }
-  uint32_t getDecoderChannelConfig() { return decoder_channel_config_; }
-
-  void setDecoderChannelConfig(const uint32_t &decoder_channel_config) {
-    decoder_channel_config_ = decoder_channel_config;
-    changed_values_.emplace(kDecoderChannelConfig);
-  }
-
-public:
-  void clearChangedValues() { changed_values_.clear(); }
-  std::unordered_set<std::string> getChangedValues() { return changed_values_; }
-
-private:
-  uint32_t decoded_sample_frequency_;
-  uint32_t decoder_channel_config_;
-  std::unordered_set<std::string> changed_values_;
-};
-
-} // namespace adk
-#endif //  AUTOGEN_ATTRIBUTE_CLASSES_H_
+}  // namespace adk
+#endif  //  AUTOGEN_ATTRIBUTE_CLASSES_H_

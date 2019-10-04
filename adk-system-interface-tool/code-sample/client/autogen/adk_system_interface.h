@@ -36,39 +36,38 @@
 
 namespace adk {
 
-using StreamConfigurationsHandlerPtr =
-    std::shared_ptr<StreamConfigurationsHandler>;
-using MethodsHandlerPtr = std::shared_ptr<MethodsHandler>;
-using SignalsHandlerPtr = std::shared_ptr<SignalsHandler>;
-
-struct InterfaceHandlers {
-  StreamConfigurationsHandlerPtr stream_configurations_handler;
-  MethodsHandlerPtr methods_handler;
-  SignalsHandlerPtr signals_handler;
-};
-
 class AdkSystemInterface {
-public:
-  AdkSystemInterface(const AdkSystemInterface &) = delete;
-  AdkSystemInterface &operator=(const AdkSystemInterface &) = delete;
+ public:
+    AdkSystemInterface(const AdkSystemInterface&) = delete;
+    AdkSystemInterface& operator=(const AdkSystemInterface&) = delete;
 
-  static AdkSystemInterface &getInstance() {
-    static AdkSystemInterface instance;
-    return instance;
-  }
+    static AdkSystemInterface& getInstance() {
+        static AdkSystemInterface instance;
+        return instance;
+    }
 
-  bool init(const std::string &application_name);
+    bool init(const std::string& application_name);
 
-  InterfaceHandlers getHandlers() { return handlers_; }
+    std::shared_ptr<PropertiesHandler> getPropertiesHandler() {
+        return properties_handler_;
+    }
 
-private:
-  AdkSystemInterface() {}
-  ~AdkSystemInterface() {}
+    std::shared_ptr<MethodsHandler> getMethodsHandler() {
+        return methods_handler_;
+    }
+    std::shared_ptr<SignalsHandler> getSignalsHandler() {
+        return signals_handler_;
+    }
 
-private:
-  std::unique_ptr<Dbus> dbus_;
+ private:
+    AdkSystemInterface() {}
+    ~AdkSystemInterface() {}
 
-  InterfaceHandlers handlers_;
+ private:
+    std::unique_ptr<Dbus> dbus_;
+    std::shared_ptr<PropertiesHandler> properties_handler_;
+    std::shared_ptr<MethodsHandler> methods_handler_;
+    std::shared_ptr<SignalsHandler> signals_handler_;
 };
-} // namespace adk
-#endif // AUTOGEN_ADK_SYSTEM_INTERFACE_H_
+}  // namespace adk
+#endif  // AUTOGEN_ADK_SYSTEM_INTERFACE_H_

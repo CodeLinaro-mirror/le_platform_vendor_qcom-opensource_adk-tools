@@ -31,8 +31,10 @@
 #define AUTOGEN_ATTRIBUTE_STRINGS_H_
 
 namespace adk {
-const char kDecoderChannelConfig[] = "decoderChannelConfig";
-const char kDecodedSampleFrequency[] = "decodedSampleFrequency";
-} // namespace adk
+const char kHdmiDecoderChConfig[] = "hdmiDecoderChConfig";
+const char kHdmiDecodedSamplFreq[] = "hdmiDecodedSamplFreq";
+const char kHdmiDecoderRestart[] = "hdmiDecoderRestart";
+const char kHdmiDetectedFormat[] = "hdmiDetectedFormat";
+}  // namespace adk
 
-#endif // AUTOGEN_ATTRIBUTE_STRINGS_H_
+#endif  // AUTOGEN_ATTRIBUTE_STRINGS_H_

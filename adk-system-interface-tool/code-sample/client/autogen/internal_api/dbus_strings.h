@@ -35,21 +35,18 @@ namespace dbus {
 // dbus service destinations
 const char kFreedesktopDBusService[] = "org.freedesktop.DBus";
 const char kHdmiConfigService[] = "com.qti.loopback.stream.HDMI.config";
-const char kSpdifConfigService[] = "com.qti.loopback.stream.SPDIF.config";
 
-// dbus object paths
+// dbus mandatory object paths
 const char kFreedesktopDBusObjPath[] = "/org/freedesktop/DBus";
 const char kFreedesktopDBusObjectManagerObjPath[] = "/";
 const char kStreamConfigObjPath[] = "/com/qti/loopback/stream/config";
 
 // dbus interfaces
 const char kFreedesktopDBusIface[] = "org.freedesktop.DBus";
-const char kFreedesktopDBusPropertiesIface[] =
-    "org.freedesktop.DBus.Properties";
-const char kFreedesktopDBusObjectManagerIface[] =
-    "org.freedesktop.DBus.ObjectManager";
+const char kFreedesktopDBusPropertiesIface[] = "org.freedesktop.DBus.Properties";
+const char kFreedesktopDBusObjectManagerIface[] = "org.freedesktop.DBus.ObjectManager";
 const char kStreamConfigIface[] = "com.qti.loopback.stream.config";
 
-} // namespace dbus
-} // namespace adk
-#endif // AUTOGEN_INTERNAL_API_DBUS_STRINGS_H_
+}  // namespace dbus
+}  // namespace adk
+#endif  // AUTOGEN_INTERNAL_API_DBUS_STRINGS_H_

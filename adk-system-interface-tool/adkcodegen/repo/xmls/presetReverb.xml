@@ -31,19 +31,20 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     xmlns:adk="http://adkcodegen/dbus_interface/adk_types"
     namespace="PresetReverb">
 
-    <object path="/com/qualcomm/qti/adk/audiomanager/effects/28550051741838317939398820216521319727">
+    <object path="/com/qualcomm/qti/adk/audiomanager/effects/'uuid'">
         <interface name="com.qualcomm.qti.adk.audiomanager.presetreverb">
-            <method name="Enable" description="Enable PresetReverb effect">
+            <method name="Enable"
+                description="Set status of the preset reverb effect">
                 <arg name="Enable" type="s" direction="in"/>
             </method>
             <property name="Enabled" type="b" access="readwrite"
-                description="Enabled status of presetReverb effect">
+                description="Status of presetReverb effect on the device">
             </property>
             <property name="CurrentPreset" type="s" access="readwrite"
-                description="Current active preset of presetReverb">
+                description="Current active preset of preset reverb effect">
             </property>
             <property name="Presets" type="as" access="read"
-                description="List of available presets on preset reverb">
+                description="List of the presets supported by preset reverb effect">
             </property>
         </interface>
     </object>

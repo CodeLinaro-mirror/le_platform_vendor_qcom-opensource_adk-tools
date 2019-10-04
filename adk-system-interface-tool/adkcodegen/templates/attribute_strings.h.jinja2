@@ -31,8 +31,8 @@
 #define AUTOGEN_ATTRIBUTE_STRINGS_H_
 
 namespace adk {
-{% for attr_name, attr_id  in attr_strings.items() %}
-const char {{attr_id}}[] = "{{attr_name}}";
+{% for attr_id, attr_name  in attr_strings.items() %}
+const char {{attr_id}}[] = "{{attr_name|lower_camel_case}}";
 {% endfor %}
 }  // namespace adk
 

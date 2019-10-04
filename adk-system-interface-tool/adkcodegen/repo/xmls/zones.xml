@@ -32,7 +32,8 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     namespace="Zone">
 
     <adk:types>
-        <adk:type name="Info">
+        <adk:type name="Info"
+            description="Helper type for zone information">
             <adk:attr name="Id" type="q"/>
             <adk:attr name="ZoneName" type="s"/>
             <adk:attr name="IntraI2SZone" type="b"/>
@@ -41,10 +42,12 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
     <object path="/com/qualcomm/qti/adk/audiomanager/zones">
         <interface name="com.qualcomm.qti.adk.audiomanager.zones">
-            <property name="ZoneCount" type="q" access="read">
+            <property name="ZoneCount" type="q" access="read"
+                description="Indicates the number of zones available to user/application">
                 <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="invalidates"/>
             </property>
-            <property name="Zones" type="a(/adk:types/adk:type[@name='Info'])" access="read">
+            <property name="Zones" type="a(/adk:types/adk:type[@name='Info'])" access="read"
+                description="Details of all the zones">
                 <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="invalidates"/>
             </property>
         </interface>

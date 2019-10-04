@@ -33,10 +33,9 @@ import re
 import os
 import logging
 import itertools
-from copy import deepcopy
+from collections import OrderedDict
 
-from .create_repo import TypeDescriptor, Type, DBusTypes
-
+from .create_repo import TypeDescriptor, AdkType, DBusTypes, ElemType
 
 FORMAT = '%(asctime)-15s %(message)s'
 logging.basicConfig(format=FORMAT)
@@ -45,122 +44,68 @@ logger = logging.getLogger("SearchRepository")
 logger.setLevel(logging.INFO)
 
 
-class UserType(Type):
-    def __repr__(self):
-        repr = {}
-        repr["cpp_type"] = self.cpp_type
-        if self.desc.is_array:
-            repr["cpp_type"] = "std::vector<%s>" % self.cpp_type
-        if len(self.members) > 0:
-            repr["members"] = self.members
-        return pprint.pformat(repr, indent=4)
-
-
 class UserInterfaceCreator:
     def __init__(self, repo_json="repo.json"):
 
         assert os.path.exists(repo_json), "Repo not found"
         with open(repo_json, encoding='utf-8', errors='ignore') as json_data:
             self.repo = json.load(json_data, strict=False)
-        self.ctx = {}
-        self.AdkTypes = {}
-        self.db = {}
-        self.build_types()
-        self.build_db()
 
-    def build_types(self):
-        for tp, tp_info in self.repo["Types"].items():
-            if tp in self.AdkTypes:
-                logger.debug("%s already found .. Ignoring this instance .. check" % tp)
-                continue
-            try:
-                members = {}
-                for m_name, m_info in tp_info["members"].items():
-                    members[m_name] = UserType(desc=TypeDescriptor(**m_info["desc"]),
-                                               cpp_type=m_info["desc"]["cpp_type"],
-                                               description=m_info["description"])
-                self.AdkTypes[tp] = UserType(desc=TypeDescriptor(**tp_info["desc"]),
-                                             cpp_type=tp_info["desc"]["cpp_type"],
-                                             description=tp_info["description"], members=members)
-            except Exception as e:
-                logger.error("Failed to get type %s" % e)
-
-    def build_db(self):
-        for lookup in ["properties", "methods", "signals"]:
-            for key, prop in self.repo["dbus_info"][lookup].items():
-                if prop["svc"] not in self.db:
-                    self.db[prop["svc"]] = {}
-                if prop["iface"] not in self.db[prop["svc"]]:
-                    self.db[prop["svc"]][prop["iface"]] = {"properties": {}, "methods": {}, "signals": {}}
-                if prop["name"] not in self.db[prop["svc"]][prop["iface"]][lookup]:
-                    self.db[prop["svc"]][prop["iface"]][lookup][prop["name"]] = prop
-                    self.db[prop["svc"]][prop["iface"]][lookup][prop["name"]]["adk_map_key"] = key
-
-    def add_iface(self, iface):
-        if iface not in self.ctx:
-            self.ctx[iface] = {}
+        if os.path.exists("user.json"):
+            with open("user.json", encoding='utf-8', errors='ignore') as json_data:
+                self.selected_keys = json.load(json_data, strict=False)
         else:
-            logger.info("%s already present" % iface)
-
-    def commit(self, file):
-        try:
-            json.dumps(self.curr_ctx, file)
-        except Exception as e:
-            logger.error('Failed to commit with exception %s' % str(e))
-
-    def add_property(self, prop, adk_map_key, iface, description=None):
-        if iface not in self.ctx:
-            logger.error("%s not present .. adding" % iface)
-            self.ctx[iface] = {}
-
-        if prop in self.ctx[iface]:
-            logger.error("%s already present in %s" % (prop, iface))
-            return
-
-        if adk_map_key not in self.repo:
-            logger.error("%s not found in repo" % adk_map_key)
-
-        self.ctx[iface][prop] = (adk_map_key, description)
-
-    @staticmethod
-    def property_dump(prop_info):
-        keys = ("adk_map_key", "name", "access", "description", "supported", "svc", "iface", "obj_path")
-        out = dict((k, prop_info[k]) for k in keys)
-        out["type"] = prop_info["type_info"]["cpp_type"]
-        if prop_info["type_info"]["is_array"]:
-            out["type"] = "std::vector<%s>" % out["type"]
-        return out
-
-    @staticmethod
-    def method_dump(method_info):
-        out = deepcopy(method_info)
-        out = {k: out[k] for k in ("name", "svc", "obj_path", "iface", "in_args", "out_args")}
-        for arg_dict in [out["in_args"], out["out_args"]]:
-            for k in arg_dict:
-                if arg_dict[k]["type_info"]["is_array"]:
-                    arg_dict[k]["type_info"]["cpp_type"] = "std::vector<%s>" % arg_dict[k]["type_info"]["cpp_type"]
-                arg_dict[k]["type"] = arg_dict[k]["type_info"]["cpp_type"]
-                arg_dict[k].pop("type_info")
-        return out
-
-    @staticmethod
-    def signal_dump(signal_info):
-        out = deepcopy(signal_info)
-        out = {k: out[k] for k in ("name", "svc", "obj_path", "iface", "args")}
-        for arg, arg_info in out["args"].items():
-            if arg_info["type_info"]["is_array"]:
-                arg_info["type_info"]["cpp_type"] = "std::vector<%s>" % arg_info["type_info"]["cpp_type"]
-            arg_info["type"] = arg_info["type_info"]["cpp_type"]
-            arg_info.pop("type_info")
-        return out
+            self.selected_keys = {"properties": OrderedDict(), "methods": OrderedDict(), "signals": OrderedDict()}
 
     @staticmethod
     def process_lookup_result(dbus_info):
-        out = []
-        for svc, svc_info in dbus_info.items():
-            for obj_path, obj_info in svc_info.items():
-                for iface, iface_info in obj_info.items():
-                    out += list(iface_info.values())
+        out = {}
+        for item_name, item_info in dbus_info.items():
+            out[item_name] = item_info
+
+        return out
+
+    @staticmethod
+    def property_dump(prop_info, prop_key):
+        keys = ("name", "access", "description", "obj_path")
+        out = dict((k, prop_info[k]) for k in keys)
+        out["type"] = prop_info["type_info"]["complete_cpp_type"]
+        if "path_ids" in prop_info:
+            out["dynamic_obj_path_part"] = prop_info["path_ids"]
+        out["adk_map_key"] = prop_key
+        return out
+
+    @staticmethod
+    def method_dump(meth_info, meth_key):
+        keys = ("name", "out_order", "in_order", "description", "obj_path")
+        out = dict((k, meth_info[k]) for k in keys)
+        out["in_args"] = {}
+        out["out_args"] = {}
+        for arg, arg_info in meth_info["in_args"].items():
+            if arg not in out["in_args"]:
+                out["in_args"][arg] = {}
+            out["in_args"][arg]["type"] = arg_info["type_info"]["complete_cpp_type"]
+        for arg, arg_info in meth_info["out_args"].items():
+            if arg not in out["out_args"]:
+                out["out_args"][arg] = {}
+            out["out_args"][arg]["type"] = arg_info["type_info"]["complete_cpp_type"]
+        if "path_ids" in meth_info:
+            out["dynamic_obj_path_part"] = meth_info["path_ids"]
+        out["adk_map_key"] = meth_key
+        return out
+
+    @staticmethod
+    def signal_dump(sig_info, sig_key):
+        keys = ("name", "order", "description", "obj_path")
+        out = dict((k, sig_info[k]) for k in keys)
+        out["args"] = {}
+        for arg, arg_info in sig_info["args"].items():
+            if arg not in out["args"]:
+                out["args"][arg] = {}
+            out["args"][arg]["type"] = arg_info["type_info"]["complete_cpp_type"]
+        if "path_ids" in sig_info:
+            out["dynamic_obj_path_part"] = sig_info["path_ids"]
+        out["adk_map_key"] = sig_key
         return out
 
     def lookup_property(self, prop=None, exact=False):
@@ -169,13 +114,10 @@ class UserInterfaceCreator:
             for repo_k, k_info in self.repo["dbus_info"]["properties"].items():
                 if (not exact and (prop.lower() in k_info["name"].lower())) or (
                         exact and (prop.lower() == k_info["name"].lower())):
-                    if k_info["svc"] not in props_found:
-                        props_found[k_info["svc"]] = {}
-                    if k_info["obj_path"] not in props_found[k_info["svc"]]:
-                        props_found[k_info["svc"]][k_info["obj_path"]] = {}
-                    if k_info["iface"] not in props_found[k_info["svc"]][k_info["obj_path"]]:
-                        props_found[k_info["svc"]][k_info["obj_path"]][k_info["iface"]] = {}
-                    props_found[k_info["svc"]][k_info["obj_path"]][k_info["iface"]][k_info["name"]] = self.property_dump(k_info)
+                    if repo_k not in props_found:
+                        props_found[repo_k] = {}
+                    props_found[repo_k] = self.property_dump(k_info, repo_k)
+
         return self.process_lookup_result(props_found)
 
     def find_property(self, prop):
@@ -187,14 +129,9 @@ class UserInterfaceCreator:
             for repo_k, k_info in self.repo["dbus_info"]["methods"].items():
                 if (not exact and (meth.lower() in k_info["name"].lower())) or (
                         exact and (meth.lower() == k_info["name"].lower())):
-                    if k_info["svc"] not in methods_found:
-                        methods_found[k_info["svc"]] = {}
-                    if k_info["obj_path"] not in methods_found[k_info["svc"]]:
-                        methods_found[k_info["svc"]][k_info["obj_path"]] = {}
-                    if k_info["iface"] not in methods_found[k_info["svc"]][k_info["obj_path"]]:
-                        methods_found[k_info["svc"]][k_info["obj_path"]][k_info["iface"]] = {}
-                    methods_found[k_info["svc"]][k_info["obj_path"]][k_info["iface"]][k_info["name"]] = self.method_dump(k_info)
-                    methods_found[k_info["svc"]][k_info["obj_path"]][k_info["iface"]][k_info["name"]]["adk_map_key"] = repo_k
+                    if repo_k not in methods_found:
+                        methods_found[repo_k] = {}
+                    methods_found[repo_k] = self.method_dump(k_info, repo_k)
         return self.process_lookup_result(methods_found)
 
     def find_method(self, meth):
@@ -206,79 +143,101 @@ class UserInterfaceCreator:
             for repo_k, k_info in self.repo["dbus_info"]["signals"].items():
                 if (not exact and (sig.lower() in k_info["name"].lower())) or (
                         exact and (sig.lower() == k_info["name"].lower())):
-                    if k_info["svc"] not in signals_found:
-                        signals_found[k_info["svc"]] = {}
-                    if k_info["obj_path"] not in signals_found[k_info["svc"]]:
-                        signals_found[k_info["svc"]][k_info["obj_path"]] = {}
-                    if k_info["iface"] not in signals_found[k_info["svc"]][k_info["obj_path"]]:
-                        signals_found[k_info["svc"]][k_info["obj_path"]][k_info["iface"]] = {}
-                    signals_found[k_info["svc"]][k_info["obj_path"]][k_info["iface"]][k_info["name"]] = self.signal_dump(k_info)
-                    signals_found[k_info["svc"]][k_info["obj_path"]][k_info["iface"]][k_info["name"]]["adk_map_key"] = repo_k
+                    if repo_k not in signals_found:
+                        signals_found[repo_k] = {}
+                    signals_found[repo_k] = self.signal_dump(k_info, repo_k)
         return self.process_lookup_result(signals_found)
 
     def find_signal(self, sig):
         return self.lookup_signal(sig, exact=True)
 
-    def list_all_svc(self):
-        return list(self.db.keys())
-
-    def list_all_ifaces(self):
+    def print_type_info(self, type_name=None):
         out = {}
-        for svc, svc_info in self.db.items():
-            out[svc] = list(svc_info.keys())
+        if type_name and type_name in self.repo["Types"]:
+            out = dict((k, self.repo["Types"][type_name][k]) for k in ("resolved", "order", "description", "members"))
+            for mem_name, mem_info in self.repo["Types"][type_name]["members"].items():
+                out["members"][mem_name]["type"] = mem_info["desc"]["complete_cpp_type"]
+
         return out
-
-    def list_interface_props(self, iface):
-        out = {}
-        for svc, svc_info in self.db.items():
-            if iface in svc_info:
-                out[svc] = {prop: self.property_dump(prop_info) for prop, prop_info in
-                            svc_info[iface]["properties"].items()}
-        return list(out.values())
-
-    def list_interface_methods(self, iface):
-        out = {}
-        for svc, svc_info in self.db.items():
-            if iface in svc_info:
-                out[svc] = {prop: self.method_dump(prop_info) for prop, prop_info in
-                            svc_info[iface]["methods"].items()}
-                return list(out.values())
-
-    def list_interface_signals(self, iface):
-        out = {}
-        for svc, svc_info in self.db.items():
-            if iface in svc_info:
-                out[svc] = {prop: self.signal_dump(prop_info) for prop, prop_info in
-                            svc_info[iface]["signals"].items()}
-        return list(out.values())
 
     def list_all_keys(self):
         return {
-            "properties": [self.property_dump(prop_info) for prop, prop_info in self.repo["dbus_info"]["properties"].items()],
-            "methods": [self.method_dump(method_info) for method, method_info in self.repo["dbus_info"]["methods"].items()],
-            "signals": [self.signal_dump(signal_info) for signal, signal_info in self.repo["dbus_info"]["signals"].items()]
+            "properties": [self.property_dump(prop_info, prop) for prop, prop_info in self.repo["dbus_info"]["properties"].items()],
+            "methods": [self.method_dump(method_info, method) for method, method_info in self.repo["dbus_info"]["methods"].items()],
+            "signals": [self.signal_dump(signal_info, signal) for signal, signal_info in self.repo["dbus_info"]["signals"].items()]
                }
 
+    def select_key(self, key=None, name=None):
+        if key and name:
+            if key in self.repo["dbus_info"]["properties"]:
+                if not name in self.selected_keys["properties"]:
+                    self.selected_keys["properties"][name] = key
+                    print("Added key ", self.selected_keys["properties"][name])
+                else:
+                    print(name," already exists")
+            elif key in self.repo["dbus_info"]["methods"]:
+                if not name in self.selected_keys["methods"]:
+                    self.selected_keys["methods"][name] = key
+                    print("Added key ", self.selected_keys["methods"][name])
+                else:
+                    print(name," already exists")
+            elif key in self.repo["dbus_info"]["signals"]:
+                if not name in self.selected_keys["signals"]:
+                    self.selected_keys["signals"][name] = key
+                    print("Added key ", self.selected_keys["signals"][name])
+                else:
+                    print(name," already exists")
+            else:
+                print("Invalid key selected")
+
+    def delete_key(self, name=None, elem=None):
+        if name and elem:
+            if elem.lower() == "properties":
+                if name in self.selected_keys["properties"]:
+                    del self.selected_keys["properties"][name]
+                else:
+                    print(name, "not in selected properties")
+            elif elem.lower() == "methods":
+                if name in self.selected_keys["methods"]:
+                    del self.selected_keys["methods"][name]
+                else:
+                    print(name, "not in selected methods")
+            elif elem.lower() == "signals":
+                if name in self.selected_keys["signals"]:
+                    del self.selected_keys["signals"][name]
+                else:
+                    print(name, "not in selected signals")
+
+    def delete_all_keys(self, choice=None):
+        if choice:
+            if choice.lower() == "y":
+                self.selected_keys["properties"].clear()
+                self.selected_keys["methods"].clear()
+                self.selected_keys["signals"].clear()
+                print("Cleared all selected keys")
+
+    def display_json(self):
+        self.write_output(self.selected_keys)
+
     def write_output(self, out):
-        pprint.pprint(out, indent=4)
+        print(json.dumps(out, indent=4))
         print("\n" + "*" * 150)
 
     def menu(self):
         options = """
         0. Exit
-        1. List services
-        2. List Interfaces
-        3. Find property
-        4. Search Property containing word
-        5. List Properties of Interface
-        6. Find method
-        7. Search method containing word
-        8. List Methods of Interface
-        9. Find Signal
-        10. Search signal containing a word
-        11. List Signals of Interface
-        12. Get type info
-        13. List All keys
+        1. Find property
+        2. Search Property containing substring
+        3. Find method
+        4. Search method containing substring
+        5. Find Signal
+        6. Search signal containing a substring
+        7. Get Complex type info
+        8. List All keys
+        9. Select keys for code generation
+        10. Display JSON with selected keys
+        11. Delete Selected keys
+        12. Delete all Selected keys
         """
 
         while True:
@@ -292,53 +251,57 @@ class UserInterfaceCreator:
             if option == 0:
                 break
             elif option == 1:
-                self.write_output(self.list_all_svc())
-            elif option == 2:
-                self.write_output(self.list_all_ifaces())
-            elif option == 3:
                 prop = input("Enter property to search : ")
                 self.write_output(self.find_property(prop))
-            elif option == 4:
+            elif option == 2:
                 prop = input("Enter word in property to lookup : ")
                 self.write_output(self.lookup_property(prop))
-            elif option == 5:
-                iface = input("Enter dbus interface to get properties for : ")
-                self.write_output(self.list_interface_props(iface))
-            elif option == 6:
+            elif option == 3:
                 method = input("Enter method to search : ")
                 self.write_output(self.find_method(method))
-            elif option == 7:
+            elif option == 4:
                 method = input("Enter word in method to lookup : ")
                 self.write_output(self.lookup_method(method))
-            elif option == 8:
-                iface = input("Enter dbus interface to get methods for : ")
-                self.write_output(self.list_interface_methods(iface))
-            elif option == 9:
+            elif option == 5:
                 sig = input("Enter signal to search : ")
                 self.write_output(self.find_signal(sig))
-            elif option == 10:
+            elif option == 6:
                 sig = input("Enter word in method to lookup : ")
                 self.write_output(self.lookup_signal(sig))
-            elif option == 11:
-                iface = input("Enter dbus interface to get signals for : ")
-                self.write_output(self.list_interface_signals(iface))
-            elif option == 12:
+            elif option == 7:
                 type = input("Enter the type : ")
-                try:
-                    self.write_output(self.AdkTypes[type])
-                except KeyError as e:
-                    self.write_output("Invalid type specified")
-            elif option == 13:
+                self.write_output(self.print_type_info(type))
+            elif option == 8:
                 self.write_output(self.list_all_keys())
+            elif option == 9:
+                print("Editing the existing user.json. Please backup the file if required")
+                key = input("Enter the selected key : ")
+                name = input("Enter the user defined name for the key : ")
+                self.select_key(key, name)
+                self.display_json()
+            elif option == 10:
+                self.display_json()
+            elif option == 11:
+                print("Editing the existing user.json. Please backup the file if required")
+                name = input("Enter the name of the item to be deleted : ")
+                elem = input("Enter the handler in which you want the name to be deleted : ")
+                self.delete_key(name, elem)
+                self.display_json()
+            elif option == 12:
+                print("All selected keys will be deleted in user.json file. Please backup the file if required")
+                choice = input("Continue? Y/N : ")
+                self.delete_all_keys(choice)
+                self.display_json()
             else:
                 print("Invalid choice .. Try again")
-
 
 def main():
     ui = UserInterfaceCreator(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "repo", "repo.json"))
     ui.menu()
+    f = open("user.json", "w")
+    f.write(json.dumps(ui.selected_keys, indent=4))
+    f.close()
 
 
 if __name__ == "__main__":
     main()
-

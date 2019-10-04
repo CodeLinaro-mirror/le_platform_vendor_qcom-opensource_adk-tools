@@ -30,19 +30,12 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     xmlns="http://adkcodegen/dbus_interface"
     xmlns:adk="http://adkcodegen/dbus_interface/adk_types"
     namespace="Effects">
-    <adk:types>
-        <adk:type name="EffectsInfo"
-            description="Adk type for ListEffects return value">
-            <adk:attr name="EffectUuid" type="s"/>
-            <adk:attr name="EffectName" type="s"/>
-        </adk:type>
-    </adk:types>
 
     <object path="/com/qualcomm/qti/adk/audiomanager/effects">
         <interface name="com.qualcomm.qti.adk.audiomanager.effects">
             <method name="ListEffects"
-                description="List all the effects available on the system">
-                <arg name="ListEffects" type="a(/adk:types/adk:type[@name='EffectsInfo'])" direction="out" override_fmt="a{ss}" />
+                description="List all the effects supported on the system">
+                <arg name="ListEffects" type="a{ss}" direction="out"/>
             </method>
         </interface>
     </object>

@@ -32,26 +32,41 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     namespace="ZoneConfig">
 
     <adk:types>
-        <adk:type name="Info">
-            <adk:attr name="Id" type="q"/>
-            <adk:attr name="ProfileName" type="s"/>
-            <adk:attr name="ChannelCount" type="q"/>
-            <adk:attr name="ChannelList" type="as"/>
+        <adk:type name="Info"
+            description="Helper type for profile info in zone configuration">
+            <adk:attr name="Id" type="q" description="Unique id of a profile."/>
+            <adk:attr name="ConfigName" type="s"
+                description="Name of configuration i.e, '7.1.2', '5.1.4' etc"/>
+            <adk:attr name="ChannelCount" type="q"
+                description="Indicates total channel count for a profile"/>
+            <adk:attr name="ChannelList" type="as"
+                description="List of channels for a profile. Eg: front-left, front-right etc."/>
         </adk:type>
     </adk:types>
 
-    <object path="/com/qualcomm/qti/adk/audiomanager/zones/1">
+    <object path="/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'">
         <interface name="com.qualcomm.qti.adk.audiomanager.zone_configuration">
-            <method name="SetProfile">
-                <arg type="q" direction="in"/>
+            <method name="SetProfile"
+                description="Allows application to set the hardware channel profile for a specific zone.">
+                <arg name="ProfileId" type="q" direction="in"/>
             </method>
-            <property name="ProfileCount" type="q" access="read">
+            <method name="EnableIntraI2S"
+                description=" Allow the application to enable/disable Intra I2S Downmix dynamically.">
+                <arg name="Status" type="b" direction="in"/>
+            </method>
+            <property name="ProfileCount" type="q" access="read"
+                description="Indicates the number of profiles available to user/application.">
                 <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="invalidates"/>
             </property>
-            <property name="ActiveProfileId" type="q" access="read">
+            <property name="ActiveProfileId" type="q" access="read"
+                description="Indicates the profile selected by the user/application.">
             </property>
-            <property name="Profiles" type="a(/adk:types/adk:type[@name='Info'])" access="read">
+            <property name="Profiles" type="a(/adk:types/adk:type[@name='Info'])" access="read"
+                description="Details of a specific profile.">
                 <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="invalidates"/>
+            </property>
+            <property name="IntraI2SEnabled" type="b" access="read"
+                description="It represents the status(enabled/disabled) of Intra I2S Downmix">
             </property>
         </interface>
     </object>

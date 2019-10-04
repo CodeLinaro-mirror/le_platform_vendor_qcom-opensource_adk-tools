@@ -33,18 +33,19 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     <object path="/com/qti/loopback/stream/config">
         <interface name="com.qti.loopback.stream.config">
             <property name="DecSamplFreq" type="u" access="read"
-                description="Actual decoded sampling frequency information">
+                description="Actual decoded sampling frequency information on HDMI stream">
             </property>
             <property name="DecChConfig" type="u" access="readwrite"
-                description="Decoded channel configuration recognition">
+                description="Decoded channel configuration recognition 2.0, 3.0, etc of HDMI stream">
             </property>
 
             <method name="DecodeRestart"
-                description="Select the decoder to restart">
+                description="Select the decoder to restart for a HDMI stream">
                 <arg name="Format" type="s" direction="in" />
             </method>
 
-            <signal name="DetectedFormat">
+            <signal name="DetectedFormat"
+                description="Signal for the detected format of a HDMI stream">
                 <arg name="DetectedFormat" type="s" />
             </signal>
         </interface>

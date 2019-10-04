@@ -31,104 +31,156 @@
 
 namespace adk {
 
-StreamConfigurationsHandler::StreamConfigurationsHandler(Dbus *dbus)
+PropertiesHandler::PropertiesHandler(Dbus *dbus)
     : dbus_(dbus) {
+    dbus_->setPropertiesChangedListener(
+        std::bind(&PropertiesHandler::propertiesChangedCb, this,
+            std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
+    readProperties();
+}
 
-  dbus_->setStreamConfigListener([this](GVariantIter *response_iter) -> void {
-    StreamConfigurations attr =
-        processHdmiConfigStreamConfigResponse(response_iter);
-    for (auto &f : listeners_) {
-      f(attr);
+void PropertiesHandler::propertiesChangedCb(const std::string &obj_path,
+    const std::string &iface_name, GVariantIter *iter) {
+    g_print("PropertiesHandler::propertiesChangedCb \n");
+    if (iface_name == std::string(adk::dbus::kStreamConfigIface)) {
+        processStreamConfigIfaceResponse(obj_path, iter);
+        return;
     }
-  });
-  readProperties();
 }
 
-void StreamConfigurationsHandler::readProperties() {
-  GVariant *hdmi_configstream_config_response = dbus_->propertiesGetAll(
-      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(s)", adk::dbus::kStreamConfigIface));
-  if (hdmi_configstream_config_response) {
-    GVariantIter *iter;
-    g_variant_get(hdmi_configstream_config_response, "(a{sv})", &iter);
-    processHdmiConfigStreamConfigResponse(iter);
-  }
-}
+void PropertiesHandler::readProperties() {
+    g_print("PropertiesHandler::readProperties\n");
+    GVariant *hdmi_config_stream_config_response = dbus_->propertiesGetAll(
+        adk::dbus::kHdmiConfigService,
+        adk::dbus::kStreamConfigObjPath,
+        g_variant_new("(s)", adk::dbus::kStreamConfigIface));
 
-StreamConfigurations
-StreamConfigurationsHandler::processHdmiConfigStreamConfigResponse(
-    GVariantIter *response_iter) {
-  g_print(
-      "StreamConfigurationsHandler::processHdmiConfigStreamConfigResponse \n");
-  char *key;
-  GVariant *tmp = nullptr;
-
-  std::lock_guard<std::mutex> lock(mutex_);
-  attr_.clearChangedValues();
-
-  while (g_variant_iter_loop(response_iter, "{sv}", &key, &tmp)) {
-    if (std::string(key) == "DecSamplFreq") {
-      attr_.setDecodedSampleFrequency(g_variant_get_uint32(tmp));
+    if (hdmi_config_stream_config_response) {
+        GVariantIter *iter;
+        g_variant_get(hdmi_config_stream_config_response, "(a{sv})", &iter);
+        processStreamConfigIfaceResponse("/com/qti/loopback/stream/config", iter);
     }
-    if (std::string(key) == "DecChConfig") {
-      attr_.setDecoderChannelConfig(g_variant_get_uint32(tmp));
+}
+
+void PropertiesHandler::processStreamConfigIfaceResponse(
+    const std::string &obj_path, GVariantIter *iter) {
+    g_print("PropertiesHandler::processKStreamConfigIfaceResponse obj_path: %s \n", obj_path.c_str());
+    char *key;
+    GVariant *tmp = nullptr;
+    std::unordered_set<std::string> changed_properties;
+    bool obj_id_map_changed = false;
+
+    std::lock_guard<std::mutex> lock(mutex_);
+
+    while (g_variant_iter_loop(iter, "{sv}", &key, &tmp)) {
+        if (std::string(key) == "DecChConfig") {
+            std::unordered_set<std::string> obj_paths = obj_id_map_[std::string(adk::kHdmiDecoderChConfig)];
+            if (obj_paths.find(obj_path) == obj_paths.end()) {
+                obj_paths.emplace(obj_path);
+                obj_id_map_[std::string(adk::kHdmiDecoderChConfig)] == obj_paths;
+                obj_id_map_changed = true;
+            }
+            hdmi_decoder_ch_config_ = g_variant_get_uint32(tmp);
+            changed_properties.emplace(adk::kHdmiDecoderChConfig);
+        }
+        if (std::string(key) == "DecSamplFreq") {
+            std::unordered_set<std::string> obj_paths = obj_id_map_[std::string(adk::kHdmiDecodedSamplFreq)];
+            if (obj_paths.find(obj_path) == obj_paths.end()) {
+                obj_paths.emplace(obj_path);
+                obj_id_map_[std::string(adk::kHdmiDecodedSamplFreq)] == obj_paths;
+                obj_id_map_changed = true;
+            }
+            hdmi_decoded_sampl_freq_ = g_variant_get_uint32(tmp);
+            changed_properties.emplace(adk::kHdmiDecodedSamplFreq);
+        }
     }
-  }
-  if (tmp) {
-    g_variant_unref(tmp);
-  }
 
-  return attr_;
+    if (tmp) {
+        g_variant_unref(tmp);
+    }
+    for (auto &f : properties_changed_listeners_) {
+        f(changed_properties, obj_path);
+    }
+
+    if (obj_id_map_changed) {
+        for (auto &f : obj_id_map_changed_listeners_) {
+            f(obj_id_map_);
+        }
+    }
 }
 
-void StreamConfigurationsHandler::updateDecoderChannelConfig(
-    const uint32_t &decoder_channel_config) {
-  dbus_->propertySet(
-      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ssv)", adk::dbus::kStreamConfigIface, "DecChConfig",
-                    g_variant_new("u", decoder_channel_config)));
+void PropertiesHandler::updateHdmiDecoderChConfig(
+    uint32_t hdmi_decoder_ch_config) {
+    dbus_->propertySet(
+        adk::dbus::kHdmiConfigService,
+        adk::dbus::kStreamConfigObjPath,
+        g_variant_new("(ssv)",
+            adk::dbus::kStreamConfigIface,
+            "DecChConfig",
+            g_variant_new("u", hdmi_decoder_ch_config)));
 }
 
-void MethodsHandler::decodeRestart(const std::string &format) {
-  GVariantBuilder input_builder;
-  g_variant_builder_init(&input_builder, G_VARIANT_TYPE("(s)"));
-
-  g_variant_builder_add(&input_builder, "s", format.c_str());
-
-  dbus_->gdbusMethodCall(adk::dbus::kHdmiConfigService,
-                         adk::dbus::kStreamConfigObjPath,
-                         adk::dbus::kStreamConfigIface, "DecodeRestart",
-                         g_variant_builder_end(&input_builder));
+MethodsHandler::MethodsHandler(Dbus *dbus)
+    : dbus_(dbus) {
+    dbus_->setPropertiesChangedListener(
+        std::bind(&MethodsHandler::interfacesAddedCb, this,
+            std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
 }
 
-SignalsHandler::SignalsHandler(Dbus *dbus) : dbus_{dbus} {
-  dbus_->setDetectedFormatListener([this](GVariant *response) -> void {
-    callDetectedFormatListeners(response);
-  });
-  dbus_->setSpdifDetectedFormatListener([this](GVariant *response) -> void {
-    callSpdifDetectedFormatListeners(response);
-  });
+void MethodsHandler::interfacesAddedCb(const std::string &obj_path,
+    const std::string &iface_name, GVariantIter * /*iter*/) {
+    g_print("MethodsHandler::interfacesAddedCb \n");
+
+    bool obj_id_map_changed = false;
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (iface_name == std::string(adk::dbus::kStreamConfigIface)) {
+        std::unordered_set<std::string> obj_paths = obj_id_map_[std::string(adk::kHdmiDecoderRestart)];
+        if (obj_paths.find(obj_path) == obj_paths.end()) {
+            obj_paths.emplace(obj_path);
+            obj_id_map_[std::string(adk::kHdmiDecoderRestart)] = obj_paths;
+            obj_id_map_changed = true;
+        }
+    }
+
+    if (obj_id_map_changed) {
+        for (auto &f : obj_id_map_changed_listeners_) {
+            f(obj_id_map_);
+        }
+    }
 }
 
-void SignalsHandler::callDetectedFormatListeners(GVariant *response) {
-  g_print("SignalsHandler::callDetectedFormatListeners \n");
+void MethodsHandler::hdmiDecoderRestart(
+    std::string
+        &in_arg) {
+    GVariantBuilder input_builder;
+    g_variant_builder_init(&input_builder, G_VARIANT_TYPE("(s)"));
 
-  char *detected_format_out;
-  g_variant_get(response, "(s)", &detected_format_out);
+    g_variant_builder_add(&input_builder, "s", in_arg.c_str());
 
-  for (auto &f : detected_format_listeners_) {
-    f(std::string(detected_format_out));
-  }
-}
-void SignalsHandler::callSpdifDetectedFormatListeners(GVariant *response) {
-  g_print("SignalsHandler::callSpdifDetectedFormatListeners \n");
-
-  char *spdif_detected_format_out;
-  g_variant_get(response, "(s)", &spdif_detected_format_out);
-
-  for (auto &f : spdif_detected_format_listeners_) {
-    f(std::string(spdif_detected_format_out));
-  }
+    dbus_->gdbusMethodCall(adk::dbus::kHdmiConfigService,
+        adk::dbus::kStreamConfigObjPath,
+        adk::dbus::kStreamConfigIface,
+        "DecodeRestart",
+        g_variant_builder_end(&input_builder));
 }
 
-} // namespace adk
+SignalsHandler::SignalsHandler(Dbus *dbus)
+    : dbus_(dbus) {
+    dbus_->setHdmiDetectedFormatListener(
+        std::bind(&SignalsHandler::callHdmiDetectedFormatListeners, this,
+            std::placeholders::_1, std::placeholders::_2));
+}
+
+void SignalsHandler::callHdmiDetectedFormatListeners(const std::string &obj_path, GVariant *response) {
+    g_print("SignalsHandler::callHdmiDetectedFormatListeners \n");
+    if (!g_variant_is_of_type(response, (const GVariantType *)"(s)")) {
+        return;
+    }
+
+    char *hdmi_detected_format_out;
+    g_variant_get(response, "(s)", &hdmi_detected_format_out);
+    for (auto &f : hdmi_detected_format_listeners_) {
+        f(hdmi_detected_format_out, obj_path);
+    }
+}
+}  // namespace adk
