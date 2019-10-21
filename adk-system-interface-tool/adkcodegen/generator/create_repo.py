@@ -102,7 +102,7 @@ class TypeDescriptor:
     """
 
     def __init__(self, cpp_type, dbus_fmt=None,
-                 is_array=False, is_dict=False, key_type=None):
+                 is_array=False, is_dict=False, key_type=None, is_struct=None):
         # cpp_type should be some basic type or adk type without any vector or unordered_map
         # if complete cpp_type is required, use complete_cpp_type function
         # cpp_type resolution usually happens in ElemType parse_dbus_fmt function
@@ -115,6 +115,7 @@ class TypeDescriptor:
         self.is_array = is_array
         self.is_dict = is_dict
         self.key_type = key_type
+        self.is_struct = is_struct
 
     def complete_cpp_type(self):
         logger.debug("TypeDescriptor: complete_cpp_type")
@@ -129,7 +130,7 @@ class TypeDescriptor:
 
     def __repr__(self):
         repr = {}
-        for k in ["is_array", "is_dict", "key_type", "cpp_type", "dbus_fmt"]:
+        for k in ["is_array", "is_dict", "key_type", "cpp_type", "dbus_fmt", "is_struct"]:
             if k.startswith("__") or hasattr(k, "__call__"):
                 continue
             repr[k] = getattr(self, k)
@@ -138,7 +139,8 @@ class TypeDescriptor:
     def dump(self):
         return {"cpp_type": self.cpp_type, "dbus_fmt": self.dbus_fmt,
                "is_array": self.is_array, "is_dict": self.is_dict,
-               "key_type": self.key_type, "complete_cpp_type": self.complete_cpp_type()
+               "key_type": self.key_type, "is_struct": self.is_struct,
+               "complete_cpp_type": self.complete_cpp_type()
                }
 
 
@@ -174,7 +176,7 @@ class BaseType:
             logger.debug("compute_dbus_fmt member_name %s" % key)
             logger.debug("compute_dbus_fmt of mem_info cpp_type %s" % mem_info.type_descriptor.cpp_type)
             if ElemType.is_adk_type(mem_info):
-                fmt += + "("+ BaseType.compute_dbus_fmt(AdkTypes[mem_info.type_descriptor.cpp_type]) + ")"
+                fmt += + "#"+ BaseType.compute_dbus_fmt(AdkTypes[mem_info.type_descriptor.cpp_type]) + "#"
             else:
                 fmt += mem_info.type_descriptor.dbus_fmt
         return fmt
@@ -343,7 +345,7 @@ class AdkType(BaseType):
                             AdkTypes[member_type.type_descriptor.cpp_type].add_dependent(new_type)
                             resolved = False
                         else:
-                            fmt += "(" + member_type.type_descriptor.dbus_fmt + ")"
+                            fmt += "#" + member_type.type_descriptor.dbus_fmt + "#"
                             resolved = True
                     else:
                         if member_type.type_descriptor.cpp_type not in DBusTypes.CPP_NATIVE_TYPES:
@@ -402,14 +404,20 @@ class ElemType(BaseType):
         is_dict = False
         key_type = None
         cpp_type = None
+        is_struct = None
 
         if dbus_fmt.startswith("{") or dbus_fmt.startswith("a{"):
             is_dict = True
             idx = dbus_fmt.index("{")
             key_type = DBusTypes.FMT_MAP[dbus_fmt[idx + 1]]
             if dbus_fmt[idx + 2] == "(":
-                cpp_type = dbus_fmt[idx + 3:-2]
-                assert dbus_fmt[-2] == ")" and dbus_fmt[-1] == "}", "Invalid format"
+                is_struct = True
+                if dbus_fmt[idx + 3] == "#":
+                    cpp_type = dbus_fmt[idx + 4:-3]
+                    assert dbus_fmt[-3] == "#" and dbus_fmt[-2] == ")" and dbus_fmt[-1] == "}" "Invalid format"
+                else:
+                    cpp_type = dbus_fmt[idx + 3:-2]
+                    assert dbus_fmt[-2] == ")" and dbus_fmt[-1] == "}", "Invalid format"
             else:
                 cpp_type = DBusTypes.FMT_MAP[dbus_fmt[idx + 2]]
                 assert dbus_fmt[idx + 3] == "}", "Invalid format"
@@ -417,20 +425,34 @@ class ElemType(BaseType):
                 is_array = True
 
         elif dbus_fmt.startswith("("):
-            cpp_type = dbus_fmt[1:-1]
-            assert dbus_fmt[-1] == ")", "Invalid format"
+            is_struct = True
+            if dbus_fmt[1] == "#":
+                cpp_type = dbus_fmt[2:-2]
+                assert dbus_fmt[-2] == "#" and dbus_fmt[-1] == ")" , "Invalid format"
+            else:
+                cpp_type = dbus_fmt[1:-1]
+                assert dbus_fmt[-1] == ")", "Invalid format"
 
         elif dbus_fmt.startswith("/"):
             cpp_type = dbus_fmt
 
         elif dbus_fmt.startswith("a("):
-            cpp_type = dbus_fmt[2:-1]
+            is_struct = True
+            if dbus_fmt[2] == "#":
+                cpp_type = dbus_fmt[3:-2]
+                assert dbus_fmt[-2] == "#" and dbus_fmt[-1] == ")" , "Invalid format"
+            else:
+                cpp_type = dbus_fmt[2:-1]
+                assert dbus_fmt[-1] == ")", "Invalid format"
             is_array = True
-            assert dbus_fmt[-1] == ")", "Invalid format"
 
         elif dbus_fmt.startswith("a"):
             cpp_type = DBusTypes.FMT_MAP[dbus_fmt[1:]]
             is_array = True
+
+        elif dbus_fmt.startswith("#"):
+            cpp_type = dbus_fmt[1:-1]
+            assert dbus_fmt[-1] == "#", "Invalid format"
 
         elif dbus_fmt not in DBusTypes.FMT_MAP:
             cpp_type = dbus_fmt
@@ -439,7 +461,7 @@ class ElemType(BaseType):
 
         return TypeDescriptor(cpp_type=cpp_type, dbus_fmt=dbus_fmt,
                               is_array=is_array, is_dict=is_dict,
-                              key_type=key_type)
+                              key_type=key_type, is_struct=is_struct)
 
     @staticmethod
     def Create(dbus_fmt=None, description="", prefix=""):
@@ -455,6 +477,7 @@ class ElemType(BaseType):
             type_desc = ElemType.parse_dbus_fmt(dbus_fmt)
             if type_desc.cpp_type not in DBusTypes.CPP_NATIVE_TYPES:
                 type_desc.cpp_type = prefix + type_desc.cpp_type
+                logger.debug("New type : %s" % type_desc.cpp_type)
             new_type = ElemType(type_desc, description)
             if new_type.type_descriptor.cpp_type in DBusTypes.CPP_NATIVE_TYPES:
                 new_type.resolved = True
@@ -694,7 +717,6 @@ class DBusService:
                 self.out_args_dbus_fmt = out_args_dbus_fmt
 
             if in_args:
-                logger.info("type of in_args: %s" % type(in_args))
                 for arg in in_args:
                     assert isinstance(list(arg.values())[0], TypeDescriptor), "Invalid Argument type"
                     self.in_args.update(arg)
@@ -874,21 +896,22 @@ class DbusXmlParser:
 
         _fulltype = ""
         start_pos = 0
-        for xpath in re.finditer(r'\([\.]?/.*?\)', _type):
+        for xpath in re.finditer(r'#[\.]?/.*?#', _type):
             _fulltype += _type[start_pos:xpath.start()]
             logger.debug("Search for %s " % xpath.group().strip("(").strip(")"))
             try:
-                if xpath.group().startswith("(."):
+                if xpath.group().startswith("#."):
                     # Use relative path
-                    _fulltype += "(" + self.ctx.namespace + attr_elem.find(xpath.group().strip("(").strip(")"), namespace).get("name") + ")"
+                    _fulltype += "#" + self.ctx.namespace + attr_elem.find(xpath.group().strip("#").strip("#"), namespace).get("name") + "#"
                 else:
-                    _fulltype += "(" + self.ctx.namespace + self.ctx.root.find("./" + xpath.group().strip("(").strip(")"), namespace).get("name") + ")"
+                    _fulltype += "#" + self.ctx.namespace + self.ctx.root.find("./" + xpath.group().strip("#").strip("#"), namespace).get("name") + "#"
             except Exception as e:
                 _fulltype = re.search(r'@name=[\'"](.*?)[\'"]', _type).group(1)
                 logger.debug("Using %s as unresolved type for now" % _fulltype)
                 return _name, _fulltype
             start_pos = xpath.end()
         if start_pos > 0:
+            logger.debug("fulltype %s" %_fulltype)
             return _name, _fulltype + _type[start_pos:]
         else:
             return _name, _type

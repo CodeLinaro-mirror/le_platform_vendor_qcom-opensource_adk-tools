@@ -238,7 +238,7 @@ class Renderer:
     def __init__(self, **data):
         self.data = data
 
-    def render(self, in_file=None, out_dir="."):
+    def render(self, in_file=None, out_file=None, out_dir="."):
         """
         Jinja renderer
         :param in_file: Template file
@@ -267,7 +267,10 @@ class Renderer:
         env.globals["has_path_ids"] = has_path_ids
         env.globals["get_ipc_ifaces"] = get_ipc_ifaces
 
-        out_f = os.path.join(out_dir, os.path.basename(in_file).rstrip(".jinja2"))
+        if out_file:
+            out_f = os.path.join(out_dir, os.path.basename(out_file))
+        else:
+            out_f = os.path.join(out_dir, os.path.basename(in_file).rstrip(".jinja2"))
         tmp = env.get_template(os.path.basename(in_file))
         f = open(out_f, "w")
         f.write(tmp.render(**self.data))

@@ -1,3 +1,4 @@
+
 /*
  * Copyright (c) 2019, The Linux Foundation. All rights reserved.
  *
@@ -30,9 +31,9 @@
 #ifndef AUTOGEN_INTERNAL_API_INTERFACE_HANDLERS_H_
 #define AUTOGEN_INTERNAL_API_INTERFACE_HANDLERS_H_
 
+#include <functional>
 #include <gio/gio.h>
 #include <glib.h>
-#include <functional>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -45,108 +46,107 @@
 
 namespace adk {
 class PropertiesHandler {
- public:
-    explicit PropertiesHandler(Dbus *dbus);
-    ~PropertiesHandler() = default;
+public:
+  explicit PropertiesHandler(Dbus *dbus);
+  ~PropertiesHandler() = default;
 
-    uint32_t readHdmiDecoderChConfig() {
-        return hdmi_decoder_ch_config_;
-    }
+  uint32_t readHdmiDDPCustomChMap();
 
-    void updateHdmiDecoderChConfig(
-        uint32_t hdmi_decoder_ch_config);
+  int32_t readHdmiDDPDualMono();
 
-    uint32_t readHdmiDecodedSamplFreq() {
-        return hdmi_decoded_sampl_freq_;
-    }
+  int32_t readHdmiDDPLfe();
 
-    // obj_path and set of strings that suggest the changed properties.
-    void setPropertiesChangedListener(
-        const std::function<void(const std::unordered_set<std::string> &, const std::string &)> &listener) {
-        properties_changed_listeners_.emplace_back(listener);
-    }
+  // obj_path and set of strings that suggest the changed properties.
+  void setPropertiesChangedListener(
+      const std::function<void(PropertiesAttr, const std::string &)>
+          &listener) {
+    properties_changed_listeners_.emplace_back(listener);
+  }
 
-    void setObjIdMapChangedListener(
-        const std::function<void(const std::unordered_map<std::string, std::unordered_set<std::string>>)> &listener) {
-        obj_id_map_changed_listeners_.emplace_back(listener);
-    }
+  void setObjIdMapChangedListener(
+      const std::function<void(const std::unordered_map<
+                               std::string, std::unordered_set<std::string>>)>
+          &listener) {
+    obj_id_map_changed_listeners_.emplace_back(listener);
+  }
 
- private:
-    void propertiesChangedCb(const std::string &obj_path,
-        const std::string &iface_name, GVariantIter *iter);
+private:
+  void propertiesChangedCb(const std::string &obj_path,
+                           const std::string &iface_name, GVariantIter *iter);
 
-    void readProperties();
+  PropertiesAttr processDdpConfigIfaceResponse(const std::string &obj_path,
+                                               GVariantIter *iter);
 
-    void processStreamConfigIfaceResponse(
-        const std::string &obj_path, GVariantIter *iter);
+private:
+  Dbus *dbus_;
+  std::mutex mutex_;
 
- private:
-    Dbus *dbus_;
-    std::mutex mutex_;
+  std::vector<std::function<void(PropertiesAttr, const std::string &)>>
+      properties_changed_listeners_;
+  std::vector<std::function<void(
+      const std::unordered_map<std::string, std::unordered_set<std::string>>)>>
+      obj_id_map_changed_listeners_;
 
-    std::vector<std::function<void(const std::unordered_set<std::string> &, const std::string &)>> properties_changed_listeners_;
-    std::vector<std::function<void(const std::unordered_map<std::string, std::unordered_set<std::string>>)>>
-        obj_id_map_changed_listeners_;
-
-    std::unordered_map<std::string, std::unordered_set<std::string>> obj_id_map_;
-
-    uint32_t hdmi_decoder_ch_config_;
-    uint32_t hdmi_decoded_sampl_freq_;
+  std::unordered_map<std::string, std::unordered_set<std::string>> obj_id_map_;
 };
 
 class MethodsHandler {
- public:
-    explicit MethodsHandler(Dbus *dbus);
-    ~MethodsHandler() = default;
+public:
+  explicit MethodsHandler(Dbus *dbus);
+  ~MethodsHandler() = default;
 
-    void setObjIdMapChangedListener(
-        const std::function<void(const std::unordered_map<std::string, std::unordered_set<std::string>>)> &listener) {
-        obj_id_map_changed_listeners_.emplace_back(listener);
-    }
-    void
-    hdmiDecoderRestart(
-        std::string
-            &in_arg);
+  void setObjIdMapChangedListener(
+      const std::function<void(const std::unordered_map<
+                               std::string, std::unordered_set<std::string>>)>
+          &listener) {
+    obj_id_map_changed_listeners_.emplace_back(listener);
+  }
+  void hdmiDecodeRestart(std::string &in_arg);
 
- private:
-    void interfacesAddedCb(const std::string &obj_path,
-        const std::string &iface_name, GVariantIter *iter);
+private:
+  void interfacesAddedCb(const std::string &obj_path,
+                         const std::string &iface_name, GVariantIter *iter);
 
- private:
-    Dbus *dbus_;
-    std::mutex mutex_;
+private:
+  Dbus *dbus_;
+  std::mutex mutex_;
 
-    std::vector<std::function<void(const std::unordered_map<std::string, std::unordered_set<std::string>>)>>
-        obj_id_map_changed_listeners_;
+  std::vector<std::function<void(
+      const std::unordered_map<std::string, std::unordered_set<std::string>>)>>
+      obj_id_map_changed_listeners_;
 
-    std::unordered_map<std::string, std::unordered_set<std::string>> obj_id_map_;
+  std::unordered_map<std::string, std::unordered_set<std::string>> obj_id_map_;
 };
 
 class SignalsHandler {
- public:
-    explicit SignalsHandler(Dbus *dbus);
-    ~SignalsHandler() = default;
+public:
+  explicit SignalsHandler(Dbus *dbus);
+  ~SignalsHandler() = default;
 
-    void setHdmiDetectedFormatListener(
-        std::function<void(
-            const std::string &,
-            const std::string &)>
-            listener) {
-        hdmi_detected_format_listeners_.emplace_back(listener);
-    }
+  void setHdmiDetectedFormatListener(
+      std::function<void(const std::string &, const std::string &)> listener) {
+    hdmi_detected_format_listeners_.emplace_back(listener);
+  }
+  void setSpdifDetectedFormatListener(
+      std::function<void(const std::string &, const std::string &)> listener) {
+    spdif_detected_format_listeners_.emplace_back(listener);
+  }
 
- private:
-    void callHdmiDetectedFormatListeners(const std::string &obj_path, GVariant *response);
+private:
+  void callHdmiDetectedFormatListeners(const std::string &obj_path,
+                                       GVariant *response);
+  void callSpdifDetectedFormatListeners(const std::string &obj_path,
+                                        GVariant *response);
 
- private:
-    Dbus *dbus_;
-    std::mutex mutex_;
+private:
+  Dbus *dbus_;
+  std::mutex mutex_;
 
-    std::vector<std::function<void(
-        const std::string &,
-        const std::string &)>>
-        hdmi_detected_format_listeners_;
+  std::vector<std::function<void(const std::string &, const std::string &)>>
+      hdmi_detected_format_listeners_;
+  std::vector<std::function<void(const std::string &, const std::string &)>>
+      spdif_detected_format_listeners_;
 };
-}  // namespace adk
+} // namespace adk
 
-#endif  // AUTOGEN_INTERNAL_API_INTERFACE_HANDLERS_H_
+#endif // AUTOGEN_INTERNAL_API_INTERFACE_HANDLERS_H_

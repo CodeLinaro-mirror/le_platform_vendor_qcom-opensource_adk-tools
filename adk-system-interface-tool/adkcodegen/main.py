@@ -76,7 +76,7 @@ def generate_attr_strings(out, types, user_def):
         if sig not in out.values():
             out[getConstStringAttr(sig)] = sig
 
-def generate(user_json="user.json", out_dir="out"):
+def generate(user_json="user.json", out_dir="out", cache_enabled="OFF"):
     """
     Generate interface handlers and attribute classes
     :param user_json: Location of user json files
@@ -106,16 +106,44 @@ def generate(user_json="user.json", out_dir="out"):
 
         renderer = Renderer(user_def=user_def, adk_types=sorted_types, attr_strings=attr_strings)
 
-        for in_f in ["interface_handlers.cc.jinja2", "interface_handlers.h.jinja2",
-                     "attribute_classes.h.jinja2",
-                     "adk_system_interface.cc.jinja2",
-                     "adk_system_interface.h.jinja2",
-                     "attribute_strings.h.jinja2"]:
+        if cache_enabled=="ON":
+            for in_f in ["interface_handlers.cc.jinja2", "interface_handlers.h.jinja2",
+                         "attribute_classes.h.jinja2",
+                         "adk_system_interface.cc.jinja2",
+                         "adk_system_interface.h.jinja2",
+                         "attribute_strings.h.jinja2"]:
+                try:
+                    logger.debug("Rendering %s ... " % in_f)
+                    renderer.render(in_file=os.path.join(template_dir, in_f), out_dir=out_dir)
+                except Exception as e:
+                    logger.error("Failed to process %s with exception %s" % (in_f, str(e)))
+                    import traceback
+                    traceback.print_exc()
+        else:
+            for in_f in ["attribute_classes.h.jinja2",
+                         "adk_system_interface.cc.jinja2",
+                         "adk_system_interface.h.jinja2",
+                         "attribute_strings.h.jinja2"]:
+                try:
+                    logger.debug("Rendering %s ... " % in_f)
+                    renderer.render(in_file=os.path.join(template_dir, in_f), out_dir=out_dir)
+                except Exception as e:
+                    logger.error("Failed to process %s with exception %s" % (in_f, str(e)))
+                    import traceback
+                    traceback.print_exc()
             try:
-                logger.debug("Rendering %s ... " % in_f)
-                renderer.render(os.path.join(template_dir, in_f), out_dir)
+                logger.debug("Rendering interface_handlers.cc ...")
+                renderer.render(os.path.join(template_dir, "interface_handlers_no_cache.cc.jinja2"), "interface_handlers.cc", out_dir)
             except Exception as e:
-                logger.error("Failed to process %s with exception %s" % (in_f, str(e)))
+                logger.error("Failed to process %s with exception %s" % ("interface_handlers_no_cache.cc.jinja2", str(e)))
+                import traceback
+                traceback.print_exc()
+
+            try:
+                logger.debug("Rendering interface_handlers.h ...")
+                renderer.render(os.path.join(template_dir, "interface_handlers_no_cache.h.jinja2"), "interface_handlers.h", out_dir)
+            except Exception as e:
+                logger.error("Failed to process %s with exception %s" % ("interface_handlers_no_cache.h.jinja2", str(e)))
                 import traceback
                 traceback.print_exc()
 
@@ -129,9 +157,11 @@ def generate(user_json="user.json", out_dir="out"):
                 if not os.path.exists(os.path.join(out_dir, "internal_api")):
                     os.mkdir(os.path.join(out_dir, "internal_api"))
                 logger.debug("Rendering %s ... " % in_f)
-                renderer.render(os.path.join(template_dir, in_f), os.path.join(out_dir, "internal_api"))
+                renderer.render(in_file=os.path.join(template_dir, in_f), out_dir=os.path.join(out_dir, "internal_api"))
             except Exception as e:
                 logger.error("Failed to process %s with exception %s" % (in_f, str(e)))
+                import traceback
+                traceback.print_exc()
 
         try:
             shutil.copyfile(os.path.join(template_dir, "CMakeLists_internal_api.txt"),
@@ -163,11 +193,17 @@ def main():
                         default=False,
                         help="Enable debug logs")
 
+    parser.add_argument("--cache",
+                        dest="cache_enabled",
+                        action="store",
+                        default="OFF",
+                        help="ON/OFF Select if the generated code needs to cache the properties read from ipc connections.")
+
     args = parser.parse_args()
     if args.debug:
         logger.setLevel(logging.DEBUG)
 
-    generate(user_json=args.user_json, out_dir=args.out_dir)
+    generate(user_json=args.user_json, out_dir=args.out_dir, cache_enabled=args.cache_enabled)
 
 
 if __name__ == "__main__":

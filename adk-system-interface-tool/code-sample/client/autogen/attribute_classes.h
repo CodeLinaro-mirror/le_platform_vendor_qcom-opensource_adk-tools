@@ -30,12 +30,46 @@
 #ifndef AUTOGEN_ATTRIBUTE_CLASSES_H_
 #define AUTOGEN_ATTRIBUTE_CLASSES_H_
 
+#include "attribute_strings.h"
 #include <string>
 #include <unordered_set>
 #include <vector>
-#include "attribute_strings.h"
 
 namespace adk {
 
-}  // namespace adk
-#endif  //  AUTOGEN_ATTRIBUTE_CLASSES_H_
+class PropertiesAttr {
+public:
+  PropertiesAttr() = default;
+  ~PropertiesAttr() = default;
+
+  uint32_t getHdmiDDPCustomChMap() { return hdmi_ddpcustom_ch_map_; }
+  void setHdmiDDPCustomChMap(uint32_t hdmi_ddpcustom_ch_map) {
+    hdmi_ddpcustom_ch_map_ = hdmi_ddpcustom_ch_map;
+    changed_properties_.emplace();
+  }
+  int32_t getHdmiDDPDualMono() { return hdmi_ddpdual_mono_; }
+  void setHdmiDDPDualMono(int32_t hdmi_ddpdual_mono) {
+    hdmi_ddpdual_mono_ = hdmi_ddpdual_mono;
+    changed_properties_.emplace();
+  }
+  int32_t getHdmiDDPLfe() { return hdmi_ddplfe_; }
+  void setHdmiDDPLfe(int32_t hdmi_ddplfe) {
+    hdmi_ddplfe_ = hdmi_ddplfe;
+    changed_properties_.emplace();
+  }
+
+  void clearChangedProperties() { changed_properties_.clear(); }
+  std::unordered_set<std::string> getChangedProperties() {
+    return changed_properties_;
+  }
+
+private:
+  uint32_t hdmi_ddpcustom_ch_map_;
+  int32_t hdmi_ddpdual_mono_;
+  int32_t hdmi_ddplfe_;
+
+  std::unordered_set<std::string> changed_properties_;
+};
+
+} // namespace adk
+#endif //  AUTOGEN_ATTRIBUTE_CLASSES_H_

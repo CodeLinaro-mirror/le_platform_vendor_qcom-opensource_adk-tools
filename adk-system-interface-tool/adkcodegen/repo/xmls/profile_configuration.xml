@@ -57,7 +57,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             <property name="ActiveConfigId" type="q" access="read"
                 description="Indicates id of active channel configuration">
             </property>
-            <property name="UserConfigs" type="a(/adk:types/adk:type[@name='UserConfig'])" access="read"
+            <property name="UserConfigs" type="a(#/adk:types/adk:type[@name='UserConfig']#)" access="read"
                 description="Details of a specific user configuration.">
                 <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="invalidates"/>
             </property>

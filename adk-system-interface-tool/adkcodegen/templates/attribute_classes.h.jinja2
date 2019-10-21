@@ -55,24 +55,49 @@ class {{type_name|upper_camel_case}} {
 
     void set{{member|upper_camel_case}}(const {{member_info.type_descriptor.complete_cpp_type()}} &{{member|lower_snake_case}}) {
         {{member|lower_snake_case}}_ = {{member|lower_snake_case}};
-        changed_values_.emplace({{attr_strings[member]}});
+        changed_properties_.emplace({{attr_strings[member]}});
     }
     {% endfor %}
 
  public:
-    void clearChangedValues() { changed_values_.clear(); }
-    std::unordered_set<std::string> getChangedValues() { return changed_values_; }
+    void clearChangedProperties() { changed_properties_.clear(); }
+    std::unordered_set<std::string> getChangedProperties() { return changed_properties_; }
 
  private:
     {% for member, member_info in type_info.members.items() %}
     {{member_info.type_descriptor.complete_cpp_type()}} {{member|lower_snake_case}}_;
     {% endfor %}
 
-    std::unordered_set<std::string> changed_values_;
+    std::unordered_set<std::string> changed_properties_;
 };
 
 {% endfor %}
 
+class PropertiesAttr {
+ public:
+    PropertiesAttr() = default;
+    ~PropertiesAttr() = default;
+
+    {% for prop_name, prop_info in user_def["properties"].items() %}
+    {{prop_info.type_desc.complete_cpp_type()}} get{{prop_name|upper_camel_case}}() {
+        return {{prop_name|lower_snake_case}}_;
+    }
+    void set{{prop_name|upper_camel_case}}({{prop_info.type_desc.complete_cpp_type()}} {{prop_name|lower_snake_case}}) {
+        {{prop_name|lower_snake_case}}_ = {{prop_name|lower_snake_case}};
+        changed_properties_.emplace({{attr_strings[member]}});
+    }
+    {% endfor %}
+
+    void clearChangedProperties() { changed_properties_.clear(); }
+    std::unordered_set<std::string> getChangedProperties() { return changed_properties_; }
+
+ private:
+    {% for prop_name, prop_info in user_def["properties"].items() %}
+    {{prop_info.type_desc.complete_cpp_type()}} {{prop_name|lower_snake_case}}_;
+    {% endfor %}
+
+    std::unordered_set<std::string> changed_properties_;
+};
 
 {% for method, method_info in user_def["methods"].items() %}
 {% if method_info.in_args.len() > 1 %}

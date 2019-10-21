@@ -46,7 +46,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             <property name="Enabled" type="b" access="readwrite"
                 description="Current status of the bassboost effect">
             </property>
-            <property name="Range" type="(/adk:types/adk:type[@name='Range'])" access="read"
+            <property name="Range" type="#/adk:types/adk:type[@name='Range']#" access="read"
                 override_fmt="a{sv}"
                 description="Range of bassboost strength">
             </property>

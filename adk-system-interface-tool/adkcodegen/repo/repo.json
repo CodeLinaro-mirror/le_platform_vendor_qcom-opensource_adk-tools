@@ -1,64 +1,203 @@
 {
     "Types": {
+        "ZoneInfo": {
+            "dependent_types": [],
+            "desc": {
+                "is_array": false,
+                "is_struct": null,
+                "complete_cpp_type": "ZoneInfo",
+                "key_type": null,
+                "is_dict": false,
+                "cpp_type": "ZoneInfo",
+                "dbus_fmt": "qsb"
+            },
+            "description": "Helper type for zone information",
+            "members": {
+                "intraI2SZone": {
+                    "description": null,
+                    "desc": {
+                        "is_array": false,
+                        "is_struct": null,
+                        "complete_cpp_type": "bool",
+                        "key_type": null,
+                        "is_dict": false,
+                        "cpp_type": "bool",
+                        "dbus_fmt": "b"
+                    },
+                    "resolved": true
+                },
+                "zoneName": {
+                    "description": null,
+                    "desc": {
+                        "is_array": false,
+                        "is_struct": null,
+                        "complete_cpp_type": "std::string",
+                        "key_type": null,
+                        "is_dict": false,
+                        "cpp_type": "std::string",
+                        "dbus_fmt": "s"
+                    },
+                    "resolved": true
+                },
+                "id": {
+                    "description": null,
+                    "desc": {
+                        "is_array": false,
+                        "is_struct": null,
+                        "complete_cpp_type": "uint16_t",
+                        "key_type": null,
+                        "is_dict": false,
+                        "cpp_type": "uint16_t",
+                        "dbus_fmt": "q"
+                    },
+                    "resolved": true
+                }
+            },
+            "order": [
+                "id",
+                "zoneName",
+                "intraI2SZone"
+            ],
+            "resolved": true
+        },
+        "ZoneConfigInfo": {
+            "dependent_types": [],
+            "desc": {
+                "is_array": false,
+                "is_struct": null,
+                "complete_cpp_type": "ZoneConfigInfo",
+                "key_type": null,
+                "is_dict": false,
+                "cpp_type": "ZoneConfigInfo",
+                "dbus_fmt": "qsqas"
+            },
+            "description": "Helper type for profile info in zone configuration",
+            "members": {
+                "channelCount": {
+                    "description": "Indicates total channel count for a profile",
+                    "desc": {
+                        "is_array": false,
+                        "is_struct": null,
+                        "complete_cpp_type": "uint16_t",
+                        "key_type": null,
+                        "is_dict": false,
+                        "cpp_type": "uint16_t",
+                        "dbus_fmt": "q"
+                    },
+                    "resolved": true
+                },
+                "channelList": {
+                    "description": "List of channels for a profile. Eg: front-left, front-right etc.",
+                    "desc": {
+                        "is_array": true,
+                        "is_struct": null,
+                        "complete_cpp_type": "std::vector<std::string>",
+                        "key_type": null,
+                        "is_dict": false,
+                        "cpp_type": "std::string",
+                        "dbus_fmt": "as"
+                    },
+                    "resolved": true
+                },
+                "configName": {
+                    "description": "Name of configuration i.e, '7.1.2', '5.1.4' etc",
+                    "desc": {
+                        "is_array": false,
+                        "is_struct": null,
+                        "complete_cpp_type": "std::string",
+                        "key_type": null,
+                        "is_dict": false,
+                        "cpp_type": "std::string",
+                        "dbus_fmt": "s"
+                    },
+                    "resolved": true
+                },
+                "id": {
+                    "description": "Unique id of a profile.",
+                    "desc": {
+                        "is_array": false,
+                        "is_struct": null,
+                        "complete_cpp_type": "uint16_t",
+                        "key_type": null,
+                        "is_dict": false,
+                        "cpp_type": "uint16_t",
+                        "dbus_fmt": "q"
+                    },
+                    "resolved": true
+                }
+            },
+            "order": [
+                "id",
+                "configName",
+                "channelCount",
+                "channelList"
+            ],
+            "resolved": true
+        },
         "ProfileConfigUserConfig": {
             "dependent_types": [],
             "desc": {
                 "is_array": false,
+                "is_struct": null,
                 "complete_cpp_type": "ProfileConfigUserConfig",
-                "dbus_fmt": "qsqas",
                 "key_type": null,
                 "is_dict": false,
-                "cpp_type": "ProfileConfigUserConfig"
+                "cpp_type": "ProfileConfigUserConfig",
+                "dbus_fmt": "qsqas"
             },
-            "description": "Support type for user configs in each zone profile",
+            "description": "Helper type for user configs in each zone profile",
             "members": {
-                "id": {
-                    "resolved": true,
-                    "description": null,
+                "channelCount": {
+                    "description": "Indicates total channel count for a user configuration",
                     "desc": {
                         "is_array": false,
+                        "is_struct": null,
                         "complete_cpp_type": "uint16_t",
-                        "dbus_fmt": "q",
                         "key_type": null,
                         "is_dict": false,
-                        "cpp_type": "uint16_t"
-                    }
+                        "cpp_type": "uint16_t",
+                        "dbus_fmt": "q"
+                    },
+                    "resolved": true
                 },
                 "channelList": {
-                    "resolved": true,
-                    "description": null,
+                    "description": "List of channels for a user configuration. Eg: front-left, front-right etc.",
                     "desc": {
                         "is_array": true,
+                        "is_struct": null,
                         "complete_cpp_type": "std::vector<std::string>",
-                        "dbus_fmt": "as",
                         "key_type": null,
                         "is_dict": false,
-                        "cpp_type": "std::string"
-                    }
+                        "cpp_type": "std::string",
+                        "dbus_fmt": "as"
+                    },
+                    "resolved": true
                 },
                 "configName": {
-                    "resolved": true,
-                    "description": null,
+                    "description": "Name of configuration i.e, 'stereo','5.1' etc.",
                     "desc": {
                         "is_array": false,
+                        "is_struct": null,
                         "complete_cpp_type": "std::string",
-                        "dbus_fmt": "s",
                         "key_type": null,
                         "is_dict": false,
-                        "cpp_type": "std::string"
-                    }
+                        "cpp_type": "std::string",
+                        "dbus_fmt": "s"
+                    },
+                    "resolved": true
                 },
-                "channelCount": {
-                    "resolved": true,
-                    "description": null,
+                "id": {
+                    "description": "Unique Id of a configuration",
                     "desc": {
                         "is_array": false,
+                        "is_struct": null,
                         "complete_cpp_type": "uint16_t",
-                        "dbus_fmt": "q",
                         "key_type": null,
                         "is_dict": false,
-                        "cpp_type": "uint16_t"
-                    }
+                        "cpp_type": "uint16_t",
+                        "dbus_fmt": "q"
+                    },
+                    "resolved": true
                 }
             },
             "order": [
@@ -73,37 +212,40 @@
             "dependent_types": [],
             "desc": {
                 "is_array": false,
+                "is_struct": null,
                 "complete_cpp_type": "BassboostRange",
-                "dbus_fmt": "qq",
                 "key_type": null,
                 "is_dict": false,
-                "cpp_type": "BassboostRange"
+                "cpp_type": "BassboostRange",
+                "dbus_fmt": "qq"
             },
-            "description": "Adk type for Range",
+            "description": "Support type for bassboost Range",
             "members": {
                 "max": {
-                    "resolved": true,
                     "description": null,
                     "desc": {
                         "is_array": false,
+                        "is_struct": null,
                         "complete_cpp_type": "uint16_t",
-                        "dbus_fmt": "q",
                         "key_type": null,
                         "is_dict": false,
-                        "cpp_type": "uint16_t"
-                    }
+                        "cpp_type": "uint16_t",
+                        "dbus_fmt": "q"
+                    },
+                    "resolved": true
                 },
                 "min": {
-                    "resolved": true,
                     "description": null,
                     "desc": {
                         "is_array": false,
+                        "is_struct": null,
                         "complete_cpp_type": "uint16_t",
-                        "dbus_fmt": "q",
                         "key_type": null,
                         "is_dict": false,
-                        "cpp_type": "uint16_t"
-                    }
+                        "cpp_type": "uint16_t",
+                        "dbus_fmt": "q"
+                    },
+                    "resolved": true
                 }
             },
             "order": [
@@ -116,73 +258,79 @@
             "dependent_types": [],
             "desc": {
                 "is_array": false,
+                "is_struct": null,
                 "complete_cpp_type": "EqualizerProperty",
-                "dbus_fmt": "qnnaian",
                 "key_type": null,
                 "is_dict": false,
-                "cpp_type": "EqualizerProperty"
+                "cpp_type": "EqualizerProperty",
+                "dbus_fmt": "qnnaian"
             },
-            "description": "Support type to describe the property details of each equalizer preset",
+            "description": "Helper type to describe the property details of each equalizer preset",
             "members": {
-                "noOfBands": {
-                    "resolved": true,
-                    "description": null,
-                    "desc": {
-                        "is_array": false,
-                        "complete_cpp_type": "uint16_t",
-                        "dbus_fmt": "q",
-                        "key_type": null,
-                        "is_dict": false,
-                        "cpp_type": "uint16_t"
-                    }
-                },
-                "maxBandLevel": {
-                    "resolved": true,
-                    "description": null,
-                    "desc": {
-                        "is_array": false,
-                        "complete_cpp_type": "int16_t",
-                        "dbus_fmt": "n",
-                        "key_type": null,
-                        "is_dict": false,
-                        "cpp_type": "int16_t"
-                    }
-                },
-                "centerFrq": {
-                    "resolved": true,
-                    "description": null,
-                    "desc": {
-                        "is_array": true,
-                        "complete_cpp_type": "std::vector<int32_t>",
-                        "dbus_fmt": "ai",
-                        "key_type": null,
-                        "is_dict": false,
-                        "cpp_type": "int32_t"
-                    }
-                },
                 "curBand": {
-                    "resolved": true,
                     "description": null,
                     "desc": {
                         "is_array": true,
+                        "is_struct": null,
                         "complete_cpp_type": "std::vector<int16_t>",
-                        "dbus_fmt": "an",
                         "key_type": null,
                         "is_dict": false,
-                        "cpp_type": "int16_t"
-                    }
+                        "cpp_type": "int16_t",
+                        "dbus_fmt": "an"
+                    },
+                    "resolved": true
                 },
                 "minBandLevel": {
-                    "resolved": true,
                     "description": null,
                     "desc": {
                         "is_array": false,
+                        "is_struct": null,
                         "complete_cpp_type": "int16_t",
-                        "dbus_fmt": "n",
                         "key_type": null,
                         "is_dict": false,
-                        "cpp_type": "int16_t"
-                    }
+                        "cpp_type": "int16_t",
+                        "dbus_fmt": "n"
+                    },
+                    "resolved": true
+                },
+                "noOfBands": {
+                    "description": null,
+                    "desc": {
+                        "is_array": false,
+                        "is_struct": null,
+                        "complete_cpp_type": "uint16_t",
+                        "key_type": null,
+                        "is_dict": false,
+                        "cpp_type": "uint16_t",
+                        "dbus_fmt": "q"
+                    },
+                    "resolved": true
+                },
+                "maxBandLevel": {
+                    "description": null,
+                    "desc": {
+                        "is_array": false,
+                        "is_struct": null,
+                        "complete_cpp_type": "int16_t",
+                        "key_type": null,
+                        "is_dict": false,
+                        "cpp_type": "int16_t",
+                        "dbus_fmt": "n"
+                    },
+                    "resolved": true
+                },
+                "centerFrq": {
+                    "description": null,
+                    "desc": {
+                        "is_array": true,
+                        "is_struct": null,
+                        "complete_cpp_type": "std::vector<int32_t>",
+                        "key_type": null,
+                        "is_dict": false,
+                        "cpp_type": "int32_t",
+                        "dbus_fmt": "ai"
+                    },
+                    "resolved": true
                 }
             },
             "order": [
@@ -193,142 +341,15 @@
                 "curBand"
             ],
             "resolved": true
-        },
-        "ZoneInfo": {
-            "dependent_types": [],
-            "desc": {
-                "is_array": false,
-                "complete_cpp_type": "ZoneInfo",
-                "dbus_fmt": "qsb",
-                "key_type": null,
-                "is_dict": false,
-                "cpp_type": "ZoneInfo"
-            },
-            "description": null,
-            "members": {
-                "id": {
-                    "resolved": true,
-                    "description": null,
-                    "desc": {
-                        "is_array": false,
-                        "complete_cpp_type": "uint16_t",
-                        "dbus_fmt": "q",
-                        "key_type": null,
-                        "is_dict": false,
-                        "cpp_type": "uint16_t"
-                    }
-                },
-                "intraI2SZone": {
-                    "resolved": true,
-                    "description": null,
-                    "desc": {
-                        "is_array": false,
-                        "complete_cpp_type": "bool",
-                        "dbus_fmt": "b",
-                        "key_type": null,
-                        "is_dict": false,
-                        "cpp_type": "bool"
-                    }
-                },
-                "zoneName": {
-                    "resolved": true,
-                    "description": null,
-                    "desc": {
-                        "is_array": false,
-                        "complete_cpp_type": "std::string",
-                        "dbus_fmt": "s",
-                        "key_type": null,
-                        "is_dict": false,
-                        "cpp_type": "std::string"
-                    }
-                }
-            },
-            "order": [
-                "id",
-                "zoneName",
-                "intraI2SZone"
-            ],
-            "resolved": true
-        },
-        "ZoneConfigInfo": {
-            "dependent_types": [],
-            "desc": {
-                "is_array": false,
-                "complete_cpp_type": "ZoneConfigInfo",
-                "dbus_fmt": "qsqas",
-                "key_type": null,
-                "is_dict": false,
-                "cpp_type": "ZoneConfigInfo"
-            },
-            "description": null,
-            "members": {
-                "profileName": {
-                    "resolved": true,
-                    "description": null,
-                    "desc": {
-                        "is_array": false,
-                        "complete_cpp_type": "std::string",
-                        "dbus_fmt": "s",
-                        "key_type": null,
-                        "is_dict": false,
-                        "cpp_type": "std::string"
-                    }
-                },
-                "id": {
-                    "resolved": true,
-                    "description": null,
-                    "desc": {
-                        "is_array": false,
-                        "complete_cpp_type": "uint16_t",
-                        "dbus_fmt": "q",
-                        "key_type": null,
-                        "is_dict": false,
-                        "cpp_type": "uint16_t"
-                    }
-                },
-                "channelList": {
-                    "resolved": true,
-                    "description": null,
-                    "desc": {
-                        "is_array": true,
-                        "complete_cpp_type": "std::vector<std::string>",
-                        "dbus_fmt": "as",
-                        "key_type": null,
-                        "is_dict": false,
-                        "cpp_type": "std::string"
-                    }
-                },
-                "channelCount": {
-                    "resolved": true,
-                    "description": null,
-                    "desc": {
-                        "is_array": false,
-                        "complete_cpp_type": "uint16_t",
-                        "dbus_fmt": "q",
-                        "key_type": null,
-                        "is_dict": false,
-                        "cpp_type": "uint16_t"
-                    }
-                }
-            },
-            "order": [
-                "id",
-                "profileName",
-                "channelCount",
-                "channelList"
-            ],
-            "resolved": true
         }
     },
     "dbus_info": {
         "methods": {
             "#S@AdkAudiomanager#@@#I@AudiomanagerEqualizer#M#Enable#": {
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
-                "in_order": [
-                    "Enable"
+                "out_args": {},
+                "path_ids": [
+                    "uuid"
                 ],
-                "name": "Enable",
-                "out_order": [],
                 "in_args": {
                     "Enable": {
                         "type_info": {
@@ -337,26 +358,37 @@
                             "dbus_fmt": "s",
                             "is_array": false,
                             "is_dict": false,
+                            "is_struct": null,
+                            "key_type": null
+                        }
+                    }
+                },
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "out_order": [],
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer",
+                "description": "Set status of equalizer effect on the device",
+                "in_order": [
+                    "Enable"
+                ],
+                "name": "Enable"
+            },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerEqualizer#M#GetPresetDetails#": {
+                "out_args": {
+                    "Property": {
+                        "type_info": {
+                            "complete_cpp_type": "EqualizerProperty",
+                            "cpp_type": "EqualizerProperty",
+                            "dbus_fmt": "#EqualizerProperty#",
+                            "is_array": false,
+                            "is_dict": false,
+                            "is_struct": null,
                             "key_type": null
                         }
                     }
                 },
                 "path_ids": [
                     "uuid"
-                ],
-                "description": "Enable Equalizer effect on system",
-                "out_args": {},
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer"
-            },
-            "#S@AdkAudiomanager#@@#I@AudiomanagerEqualizer#M#GetPresetDetails#": {
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
-                "in_order": [
-                    "Preset"
-                ],
-                "name": "GetPresetDetails",
-                "out_order": [
-                    "Property"
                 ],
                 "in_args": {
                     "Preset": {
@@ -366,36 +398,28 @@
                             "dbus_fmt": "s",
                             "is_array": false,
                             "is_dict": false,
+                            "is_struct": null,
                             "key_type": null
                         }
                     }
                 },
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "out_order": [
+                    "Property"
+                ],
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer",
+                "description": "Get the Preset details of equalizer effect",
+                "in_order": [
+                    "Preset"
+                ],
+                "name": "GetPresetDetails"
+            },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerEqualizer#M#SetCustomProperty#": {
+                "out_args": {},
                 "path_ids": [
                     "uuid"
                 ],
-                "description": null,
-                "out_args": {
-                    "Property": {
-                        "type_info": {
-                            "complete_cpp_type": "EqualizerProperty",
-                            "cpp_type": "EqualizerProperty",
-                            "dbus_fmt": "(EqualizerProperty)",
-                            "is_array": false,
-                            "is_dict": false,
-                            "key_type": null
-                        }
-                    }
-                },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer"
-            },
-            "#S@AdkAudiomanager#@@#I@AudiomanagerEqualizer#M#SetCustomProperty#": {
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
-                "in_order": [
-                    "CustomProperty"
-                ],
-                "name": "SetCustomProperty",
-                "out_order": [],
                 "in_args": {
                     "CustomProperty": {
                         "type_info": {
@@ -404,25 +428,26 @@
                             "dbus_fmt": "an",
                             "is_array": true,
                             "is_dict": false,
+                            "is_struct": null,
                             "key_type": null
                         }
                     }
                 },
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "out_order": [],
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer",
+                "description": "set custom frequencies in equalizer effect",
+                "in_order": [
+                    "CustomProperty"
+                ],
+                "name": "SetCustomProperty"
+            },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerPresetreverb#M#Enable#": {
+                "out_args": {},
                 "path_ids": [
                     "uuid"
                 ],
-                "description": null,
-                "out_args": {},
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer"
-            },
-            "#S@AdkAudiomanager#@@#I@AudiomanagerPresetreverb#M#Enable#": {
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
-                "in_order": [
-                    "Enable"
-                ],
-                "name": "Enable",
-                "out_order": [],
                 "in_args": {
                     "Enable": {
                         "type_info": {
@@ -431,25 +456,26 @@
                             "dbus_fmt": "s",
                             "is_array": false,
                             "is_dict": false,
+                            "is_struct": null,
                             "key_type": null
                         }
                     }
                 },
-                "path_ids": [
-                    "uuid"
-                ],
-                "description": "Enable PresetReverb effect",
-                "out_args": {},
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "out_order": [],
                 "svc": "com.qualcomm.qti.adk.audiomanager",
-                "iface": "com.qualcomm.qti.adk.audiomanager.presetreverb"
+                "iface": "com.qualcomm.qti.adk.audiomanager.presetreverb",
+                "description": "Set status of the preset reverb effect",
+                "in_order": [
+                    "Enable"
+                ],
+                "name": "Enable"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerZoneConfiguration#M#SetProfile#": {
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'",
-                "in_order": [
-                    "ProfileId"
+                "out_args": {},
+                "path_ids": [
+                    "zone_id"
                 ],
-                "name": "SetProfile",
-                "out_order": [],
                 "in_args": {
                     "ProfileId": {
                         "type_info": {
@@ -458,25 +484,51 @@
                             "dbus_fmt": "q",
                             "is_array": false,
                             "is_dict": false,
+                            "is_struct": null,
                             "key_type": null
                         }
                     }
                 },
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'",
+                "out_order": [],
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "iface": "com.qualcomm.qti.adk.audiomanager.zone_configuration",
+                "description": "Allows application to set the hardware channel profile for a specific zone.",
+                "in_order": [
+                    "ProfileId"
+                ],
+                "name": "SetProfile"
+            },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerZoneConfiguration#M#EnableIntraI2S#": {
+                "out_args": {},
                 "path_ids": [
                     "zone_id"
                 ],
-                "description": null,
-                "out_args": {},
+                "in_args": {
+                    "Status": {
+                        "type_info": {
+                            "complete_cpp_type": "bool",
+                            "cpp_type": "bool",
+                            "dbus_fmt": "b",
+                            "is_array": false,
+                            "is_dict": false,
+                            "is_struct": null,
+                            "key_type": null
+                        }
+                    }
+                },
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'",
+                "out_order": [],
                 "svc": "com.qualcomm.qti.adk.audiomanager",
-                "iface": "com.qualcomm.qti.adk.audiomanager.zone_configuration"
+                "iface": "com.qualcomm.qti.adk.audiomanager.zone_configuration",
+                "description": " Allow the application to enable/disable Intra I2S Downmix dynamically.",
+                "in_order": [
+                    "Status"
+                ],
+                "name": "EnableIntraI2S"
             },
             "#S@HdmiConfig#@@#I@StreamConfig#M#DecodeRestart#": {
-                "obj_path": "/com/qti/loopback/stream/config",
-                "in_order": [
-                    "Format"
-                ],
-                "name": "DecodeRestart",
-                "out_order": [],
+                "out_args": {},
                 "in_args": {
                     "Format": {
                         "type_info": {
@@ -485,24 +537,22 @@
                             "dbus_fmt": "s",
                             "is_array": false,
                             "is_dict": false,
+                            "is_struct": null,
                             "key_type": null
                         }
                     }
                 },
-                "description": "Select the decoder to restart for a HDMI stream",
-                "out_args": {},
+                "obj_path": "/com/qti/loopback/stream/config",
+                "out_order": [],
                 "svc": "com.qti.loopback.stream.HDMI.config",
-                "iface": "com.qti.loopback.stream.config"
+                "iface": "com.qti.loopback.stream.config",
+                "description": "Select the decoder to restart for a HDMI stream",
+                "in_order": [
+                    "Format"
+                ],
+                "name": "DecodeRestart"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerEffects#M#ListEffects#": {
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects",
-                "in_order": [],
-                "name": "ListEffects",
-                "out_order": [
-                    "ListEffects"
-                ],
-                "in_args": {},
-                "description": "List all the effects available on the system",
                 "out_args": {
                     "ListEffects": {
                         "type_info": {
@@ -511,20 +561,28 @@
                             "dbus_fmt": "a{ss}",
                             "is_array": true,
                             "is_dict": true,
+                            "is_struct": null,
                             "key_type": "std::string"
                         }
                     }
                 },
+                "in_args": {},
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects",
+                "out_order": [
+                    "ListEffects"
+                ],
                 "svc": "com.qualcomm.qti.adk.audiomanager",
-                "iface": "com.qualcomm.qti.adk.audiomanager.effects"
+                "iface": "com.qualcomm.qti.adk.audiomanager.effects",
+                "description": "List all the effects supported on the system",
+                "in_order": [],
+                "name": "ListEffects"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerProfileConfiguration#M#SetConfig#": {
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'/'profile_id'",
-                "in_order": [
-                    "ConfigId"
+                "out_args": {},
+                "path_ids": [
+                    "zone_id",
+                    "profile_id"
                 ],
-                "name": "SetConfig",
-                "out_order": [],
                 "in_args": {
                     "ConfigId": {
                         "type_info": {
@@ -533,26 +591,26 @@
                             "dbus_fmt": "q",
                             "is_array": false,
                             "is_dict": false,
+                            "is_struct": null,
                             "key_type": null
                         }
                     }
                 },
-                "path_ids": [
-                    "zone_id",
-                    "profile_id"
-                ],
-                "description": null,
-                "out_args": {},
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'/'profile_id'",
+                "out_order": [],
                 "svc": "com.qualcomm.qti.adk.audiomanager",
-                "iface": "com.qualcomm.qti.adk.audiomanager.profile_configuration"
+                "iface": "com.qualcomm.qti.adk.audiomanager.profile_configuration",
+                "description": "Sets the config to given channel configuration id.",
+                "in_order": [
+                    "ConfigId"
+                ],
+                "name": "SetConfig"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerBassboost#M#Enable#": {
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
-                "in_order": [
-                    "Enable"
+                "out_args": {},
+                "path_ids": [
+                    "uuid"
                 ],
-                "name": "Enable",
-                "out_order": [],
                 "in_args": {
                     "Enable": {
                         "type_info": {
@@ -561,25 +619,23 @@
                             "dbus_fmt": "q",
                             "is_array": false,
                             "is_dict": false,
+                            "is_struct": null,
                             "key_type": null
                         }
                     }
                 },
-                "path_ids": [
-                    "uuid"
-                ],
-                "description": "Enable bassboost effect",
-                "out_args": {},
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "out_order": [],
                 "svc": "com.qualcomm.qti.adk.audiomanager",
-                "iface": "com.qualcomm.qti.adk.audiomanager.bassboost"
+                "iface": "com.qualcomm.qti.adk.audiomanager.bassboost",
+                "description": "Set status of the bassboost effect on the system",
+                "in_order": [
+                    "Enable"
+                ],
+                "name": "Enable"
             },
             "#S@SpdifConfig#@@#I@StreamConfig#M#DecodeRestart#": {
-                "obj_path": "/com/qti/loopback/stream/config",
-                "in_order": [
-                    "Format"
-                ],
-                "name": "DecodeRestart",
-                "out_order": [],
+                "out_args": {},
                 "in_args": {
                     "Format": {
                         "type_info": {
@@ -588,22 +644,23 @@
                             "dbus_fmt": "s",
                             "is_array": false,
                             "is_dict": false,
+                            "is_struct": null,
                             "key_type": null
                         }
                     }
                 },
-                "description": "Select the decoder to restart",
-                "out_args": {},
+                "obj_path": "/com/qti/loopback/stream/config",
+                "out_order": [],
                 "svc": "com.qti.loopback.stream.SPDIF.config",
-                "iface": "com.qti.loopback.stream.config"
+                "iface": "com.qti.loopback.stream.config",
+                "description": "Select the decoder to restart",
+                "in_order": [
+                    "Format"
+                ],
+                "name": "DecodeRestart"
             },
             "#S@LineinConfig#@@#I@StreamConfig#M#DecodeRestart#": {
-                "obj_path": "/com/qti/loopback/stream/config",
-                "in_order": [
-                    "Format"
-                ],
-                "name": "DecodeRestart",
-                "out_order": [],
+                "out_args": {},
                 "in_args": {
                     "Format": {
                         "type_info": {
@@ -612,14 +669,20 @@
                             "dbus_fmt": "s",
                             "is_array": false,
                             "is_dict": false,
+                            "is_struct": null,
                             "key_type": null
                         }
                     }
                 },
-                "description": "Select the decoder to restart",
-                "out_args": {},
+                "obj_path": "/com/qti/loopback/stream/config",
+                "out_order": [],
                 "svc": "com.qti.loopback.stream.LINEIN.config",
-                "iface": "com.qti.loopback.stream.config"
+                "iface": "com.qti.loopback.stream.config",
+                "description": "Select the decoder to restart",
+                "in_order": [
+                    "Format"
+                ],
+                "name": "DecodeRestart"
             }
         },
         "properties": {
@@ -630,14 +693,15 @@
                     "dbus_fmt": "s",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "CurrentSource",
-                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
+                "access": "readwrite",
                 "description": "Current active source",
-                "access": "readwrite"
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
+                "name": "CurrentSource"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#P#Currentsinks#": {
                 "type_info": {
@@ -646,14 +710,15 @@
                     "dbus_fmt": "as",
                     "is_array": true,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "CurrentSinks",
-                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
+                "access": "readwrite",
+                "description": "Current active sinks",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
-                "description": "Current active strings",
-                "access": "readwrite"
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
+                "name": "CurrentSinks"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#P#Availablesources#": {
                 "type_info": {
@@ -662,14 +727,15 @@
                     "dbus_fmt": "as",
                     "is_array": true,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "AvailableSources",
-                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
+                "access": "read",
                 "description": "All available sources on the system",
-                "access": "read"
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
+                "name": "AvailableSources"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#P#Availablesinks#": {
                 "type_info": {
@@ -678,14 +744,15 @@
                     "dbus_fmt": "as",
                     "is_array": true,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "AvailableSinks",
-                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
+                "access": "read",
                 "description": "All available sinks on the system",
-                "access": "read"
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
+                "name": "AvailableSinks"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerEqualizer#P#Enabled#": {
                 "type_info": {
@@ -694,17 +761,18 @@
                     "dbus_fmt": "b",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "Enabled",
-                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer",
+                "access": "readwrite",
+                "description": "Current status of the equalizer effect",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
                 "path_ids": [
                     "uuid"
                 ],
-                "description": "Enabled status of equalizer effect",
-                "access": "readwrite"
+                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer",
+                "name": "Enabled"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerEqualizer#P#Currentpreset#": {
                 "type_info": {
@@ -713,17 +781,18 @@
                     "dbus_fmt": "s",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "CurrentPreset",
-                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer",
+                "access": "readwrite",
+                "description": "Current active preset of the equalizer effect",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
                 "path_ids": [
                     "uuid"
                 ],
-                "description": null,
-                "access": "readwrite"
+                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer",
+                "name": "CurrentPreset"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerEqualizer#P#Presets#": {
                 "type_info": {
@@ -732,36 +801,38 @@
                     "dbus_fmt": "as",
                     "is_array": true,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "Presets",
-                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer",
+                "access": "read",
+                "description": "List of presets available on the equalizer",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
                 "path_ids": [
                     "uuid"
                 ],
-                "description": "List of presets available on the equalizer",
-                "access": "read"
+                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer",
+                "name": "Presets"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerEqualizer#P#Property#": {
                 "type_info": {
                     "complete_cpp_type": "EqualizerProperty",
                     "cpp_type": "EqualizerProperty",
-                    "dbus_fmt": "(EqualizerProperty)",
+                    "dbus_fmt": "#EqualizerProperty#",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "Property",
-                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer",
+                "access": "read",
+                "description": "Details of the current active equalizer preset",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
                 "path_ids": [
                     "uuid"
                 ],
-                "description": "Details of the current active equalizer preset",
-                "access": "read"
+                "iface": "com.qualcomm.qti.adk.audiomanager.equalizer",
+                "name": "Property"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerPresetreverb#P#Enabled#": {
                 "type_info": {
@@ -770,17 +841,18 @@
                     "dbus_fmt": "b",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "Enabled",
-                "iface": "com.qualcomm.qti.adk.audiomanager.presetreverb",
+                "access": "readwrite",
+                "description": "Status of presetReverb effect on the device",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
                 "path_ids": [
                     "uuid"
                 ],
-                "description": "Enabled status of presetReverb effect",
-                "access": "readwrite"
+                "iface": "com.qualcomm.qti.adk.audiomanager.presetreverb",
+                "name": "Enabled"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerPresetreverb#P#Currentpreset#": {
                 "type_info": {
@@ -789,17 +861,18 @@
                     "dbus_fmt": "s",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "CurrentPreset",
-                "iface": "com.qualcomm.qti.adk.audiomanager.presetreverb",
+                "access": "readwrite",
+                "description": "Current active preset of preset reverb effect",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
                 "path_ids": [
                     "uuid"
                 ],
-                "description": "Current active preset of presetReverb",
-                "access": "readwrite"
+                "iface": "com.qualcomm.qti.adk.audiomanager.presetreverb",
+                "name": "CurrentPreset"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerPresetreverb#P#Presets#": {
                 "type_info": {
@@ -808,17 +881,18 @@
                     "dbus_fmt": "as",
                     "is_array": true,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "Presets",
-                "iface": "com.qualcomm.qti.adk.audiomanager.presetreverb",
+                "access": "read",
+                "description": "List of the presets supported by preset reverb effect",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
                 "path_ids": [
                     "uuid"
                 ],
-                "description": "List of available presets on preset reverb",
-                "access": "read"
+                "iface": "com.qualcomm.qti.adk.audiomanager.presetreverb",
+                "name": "Presets"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerZoneConfiguration#P#Profilecount#": {
                 "type_info": {
@@ -827,17 +901,18 @@
                     "dbus_fmt": "q",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "ProfileCount",
-                "iface": "com.qualcomm.qti.adk.audiomanager.zone_configuration",
+                "access": "read",
+                "description": "Indicates the number of profiles available to user/application.",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
                 "path_ids": [
                     "zone_id"
                 ],
-                "description": null,
-                "access": "read"
+                "iface": "com.qualcomm.qti.adk.audiomanager.zone_configuration",
+                "name": "ProfileCount"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerZoneConfiguration#P#Activeprofileid#": {
                 "type_info": {
@@ -846,36 +921,58 @@
                     "dbus_fmt": "q",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "ActiveProfileId",
-                "iface": "com.qualcomm.qti.adk.audiomanager.zone_configuration",
+                "access": "read",
+                "description": "Indicates the profile selected by the user/application.",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
                 "path_ids": [
                     "zone_id"
                 ],
-                "description": null,
-                "access": "read"
+                "iface": "com.qualcomm.qti.adk.audiomanager.zone_configuration",
+                "name": "ActiveProfileId"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerZoneConfiguration#P#Profiles#": {
                 "type_info": {
                     "complete_cpp_type": "std::vector<ZoneConfigInfo>",
                     "cpp_type": "ZoneConfigInfo",
-                    "dbus_fmt": "a(ZoneConfigInfo)",
+                    "dbus_fmt": "a(#ZoneConfigInfo#)",
                     "is_array": true,
                     "is_dict": false,
+                    "is_struct": true,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "Profiles",
-                "iface": "com.qualcomm.qti.adk.audiomanager.zone_configuration",
+                "access": "read",
+                "description": "Details of a specific profile.",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
                 "path_ids": [
                     "zone_id"
                 ],
-                "description": null,
-                "access": "read"
+                "iface": "com.qualcomm.qti.adk.audiomanager.zone_configuration",
+                "name": "Profiles"
+            },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerZoneConfiguration#P#Intrai2Senabled#": {
+                "type_info": {
+                    "complete_cpp_type": "bool",
+                    "cpp_type": "bool",
+                    "dbus_fmt": "b",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                },
+                "access": "read",
+                "description": "It represents the status(enabled/disabled) of Intra I2S Downmix",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "path_ids": [
+                    "zone_id"
+                ],
+                "iface": "com.qualcomm.qti.adk.audiomanager.zone_configuration",
+                "name": "IntraI2SEnabled"
             },
             "#S@HdmiConfig#@@#I@StreamConfig#P#Decsamplfreq#": {
                 "type_info": {
@@ -884,14 +981,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "DecSamplFreq",
-                "iface": "com.qti.loopback.stream.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Actual decoded sampling frequency information on HDMI stream",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.config",
+                "name": "DecSamplFreq"
             },
             "#S@HdmiConfig#@@#I@StreamConfig#P#Decchconfig#": {
                 "type_info": {
@@ -900,14 +998,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "DecChConfig",
-                "iface": "com.qti.loopback.stream.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "readwrite",
                 "description": "Decoded channel configuration recognition 2.0, 3.0, etc of HDMI stream",
-                "access": "readwrite"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.config",
+                "name": "DecChConfig"
             },
             "#S@HdmiConfig#@@#I@DdpConfig#P#Streamtype#": {
                 "type_info": {
@@ -916,14 +1015,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "StreamType",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Detail type of Dolby stream",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "StreamType"
             },
             "#S@HdmiConfig#@@#I@DdpConfig#P#Dualmono#": {
                 "type_info": {
@@ -932,14 +1032,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "DualMono",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Dual mono stream recognition",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "DualMono"
             },
             "#S@HdmiConfig#@@#I@DdpConfig#P#Audiocodingmode#": {
                 "type_info": {
@@ -948,14 +1049,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "AudioCodingMode",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": null,
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "AudioCodingMode"
             },
             "#S@HdmiConfig#@@#I@DdpConfig#P#Lfeon#": {
                 "type_info": {
@@ -964,14 +1066,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "LfeOn",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Stream basic channel configuration for LFE",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "LfeOn"
             },
             "#S@HdmiConfig#@@#I@DdpConfig#P#Customchmap#": {
                 "type_info": {
@@ -980,14 +1083,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "CustomChMap",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Custom channel map",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "CustomChMap"
             },
             "#S@HdmiConfig#@@#I@DdpConfig#P#Drcmode#": {
                 "type_info": {
@@ -996,14 +1100,15 @@
                     "dbus_fmt": "ai",
                     "is_array": true,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "DrcMode",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "write",
                 "description": "Dynamic Range Control",
-                "access": "write"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "DrcMode"
             },
             "#S@HdmiConfig#@@#I@DtsxConfig#P#Drcpercent#": {
                 "type_info": {
@@ -1012,14 +1117,15 @@
                     "dbus_fmt": "ai",
                     "is_array": true,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "DrcPercent",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "readwrite",
                 "description": "Dynamic Range Control",
-                "access": "readwrite"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "DrcPercent"
             },
             "#S@HdmiConfig#@@#I@DtsxConfig#P#Samplerate#": {
                 "type_info": {
@@ -1028,14 +1134,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "SampleRate",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Stream sample rate recognition",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "SampleRate"
             },
             "#S@HdmiConfig#@@#I@DtsxConfig#P#Streamtype#": {
                 "type_info": {
@@ -1044,14 +1151,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "StreamType",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Detail type of DTS stream",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "StreamType"
             },
             "#S@HdmiConfig#@@#I@DtsxConfig#P#Progchmask#": {
                 "type_info": {
@@ -1060,14 +1168,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "ProgChMask",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Channel setting for DTSX decoder and post processing",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "ProgChMask"
             },
             "#S@HdmiConfig#@@#I@DtsxConfig#P#Setdialogcontrol#": {
                 "type_info": {
@@ -1076,14 +1185,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "SetDialogControl",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Dialog control availability - Available or not available",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "SetDialogControl"
             },
             "#S@HdmiConfig#@@#I@DtshdConfig#P#Extensionmask#": {
                 "type_info": {
@@ -1092,14 +1202,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "ExtensionMask",
-                "iface": "com.qti.loopback.stream.DTSHD.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Extension mask - Detail type of DTS stream",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.DTSHD.config",
+                "name": "ExtensionMask"
             },
             "#S@HdmiConfig#@@#I@DtshdConfig#P#Progchmask#": {
                 "type_info": {
@@ -1108,14 +1219,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "ProgChMask",
-                "iface": "com.qti.loopback.stream.DTSHD.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Channel setting for DTS decoder and post processing",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.DTSHD.config",
+                "name": "ProgChMask"
             },
             "#S@HdmiConfig#@@#I@MatConfig#P#Streamtype#": {
                 "type_info": {
@@ -1124,14 +1236,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "StreamType",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Detail type of MAT stream",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "StreamType"
             },
             "#S@HdmiConfig#@@#I@MatConfig#P#Fbbch#": {
                 "type_info": {
@@ -1140,14 +1253,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "FbbCh",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "FBB channel summary",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "FbbCh"
             },
             "#S@HdmiConfig#@@#I@MatConfig#P#Fbach#": {
                 "type_info": {
@@ -1156,14 +1270,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "FbaCh",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Fba Channel summary",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "FbaCh"
             },
             "#S@HdmiConfig#@@#I@MatConfig#P#Truehdsync#": {
                 "type_info": {
@@ -1172,14 +1287,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "TrueHdSync",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "True HD stream type recognition",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "TrueHdSync"
             },
             "#S@HdmiConfig#@@#I@PcmConfig#P#Chconfig#": {
                 "type_info": {
@@ -1188,14 +1304,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "ChConfig",
-                "iface": "com.qti.loopback.stream.PCM.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Contents channel configuration",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.PCM.config",
+                "name": "ChConfig"
             },
             "#S@HdmiConfig#@@#I@PcmConfig#P#Samplingrate#": {
                 "type_info": {
@@ -1204,14 +1321,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "SamplingRate",
-                "iface": "com.qti.loopback.stream.PCM.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Decode sampling frequency",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.PCM.config",
+                "name": "SamplingRate"
             },
             "#S@HdmiConfig#@@#I@DsdConfig#P#Chconfig#": {
                 "type_info": {
@@ -1220,14 +1338,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "ChConfig",
-                "iface": "com.qti.loopback.stream.DSD.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Contents channel configuration",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.DSD.config",
+                "name": "ChConfig"
             },
             "#S@HdmiConfig#@@#I@DsdConfig#P#Samplingrate#": {
                 "type_info": {
@@ -1236,14 +1355,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "SamplingRate",
-                "iface": "com.qti.loopback.stream.DSD.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Decode sampling frequency",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "iface": "com.qti.loopback.stream.DSD.config",
+                "name": "SamplingRate"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerProfileConfiguration#P#Userconfigcount#": {
                 "type_info": {
@@ -1252,18 +1372,19 @@
                     "dbus_fmt": "q",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "UserConfigCount",
-                "iface": "com.qualcomm.qti.adk.audiomanager.profile_configuration",
+                "access": "read",
+                "description": "Indicates available user channel configuration count.",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'/'profile_id'",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
                 "path_ids": [
                     "zone_id",
                     "profile_id"
                 ],
-                "description": null,
-                "access": "read"
+                "iface": "com.qualcomm.qti.adk.audiomanager.profile_configuration",
+                "name": "UserConfigCount"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerProfileConfiguration#P#Activeconfigid#": {
                 "type_info": {
@@ -1272,38 +1393,40 @@
                     "dbus_fmt": "q",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "ActiveConfigId",
-                "iface": "com.qualcomm.qti.adk.audiomanager.profile_configuration",
+                "access": "read",
+                "description": "Indicates id of active channel configuration",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'/'profile_id'",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
                 "path_ids": [
                     "zone_id",
                     "profile_id"
                 ],
-                "description": null,
-                "access": "read"
+                "iface": "com.qualcomm.qti.adk.audiomanager.profile_configuration",
+                "name": "ActiveConfigId"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerProfileConfiguration#P#Userconfigs#": {
                 "type_info": {
                     "complete_cpp_type": "std::vector<ProfileConfigUserConfig>",
                     "cpp_type": "ProfileConfigUserConfig",
-                    "dbus_fmt": "a(ProfileConfigUserConfig)",
+                    "dbus_fmt": "a(#ProfileConfigUserConfig#)",
                     "is_array": true,
                     "is_dict": false,
+                    "is_struct": true,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "UserConfigs",
-                "iface": "com.qualcomm.qti.adk.audiomanager.profile_configuration",
+                "access": "read",
+                "description": "Details of a specific user configuration.",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'/'profile_id'",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
                 "path_ids": [
                     "zone_id",
                     "profile_id"
                 ],
-                "description": null,
-                "access": "read"
+                "iface": "com.qualcomm.qti.adk.audiomanager.profile_configuration",
+                "name": "UserConfigs"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerZones#P#Zonecount#": {
                 "type_info": {
@@ -1312,30 +1435,32 @@
                     "dbus_fmt": "q",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "ZoneCount",
-                "iface": "com.qualcomm.qti.adk.audiomanager.zones",
+                "access": "read",
+                "description": "Indicates the number of zones available to user/application",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones",
-                "description": null,
-                "access": "read"
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "iface": "com.qualcomm.qti.adk.audiomanager.zones",
+                "name": "ZoneCount"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerZones#P#Zones#": {
                 "type_info": {
                     "complete_cpp_type": "std::vector<ZoneInfo>",
                     "cpp_type": "ZoneInfo",
-                    "dbus_fmt": "a(ZoneInfo)",
+                    "dbus_fmt": "a(#ZoneInfo#)",
                     "is_array": true,
                     "is_dict": false,
+                    "is_struct": true,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "Zones",
-                "iface": "com.qualcomm.qti.adk.audiomanager.zones",
+                "access": "read",
+                "description": "Details of all the zones",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones",
-                "description": null,
-                "access": "read"
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "iface": "com.qualcomm.qti.adk.audiomanager.zones",
+                "name": "Zones"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerBassboost#P#Enabled#": {
                 "type_info": {
@@ -1344,17 +1469,18 @@
                     "dbus_fmt": "b",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "Enabled",
-                "iface": "com.qualcomm.qti.adk.audiomanager.bassboost",
+                "access": "readwrite",
+                "description": "Current status of the bassboost effect",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
                 "path_ids": [
                     "uuid"
                 ],
-                "description": "Bassboost Effect Enabled status",
-                "access": "readwrite"
+                "iface": "com.qualcomm.qti.adk.audiomanager.bassboost",
+                "name": "Enabled"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerBassboost#P#Range#": {
                 "type_info": {
@@ -1363,17 +1489,18 @@
                     "dbus_fmt": "a{sv}",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "Range",
-                "iface": "com.qualcomm.qti.adk.audiomanager.bassboost",
+                "access": "read",
+                "description": "Range of bassboost strength",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
                 "path_ids": [
                     "uuid"
                 ],
-                "description": "Range of bassboost strength",
-                "access": "read"
+                "iface": "com.qualcomm.qti.adk.audiomanager.bassboost",
+                "name": "Range"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerBassboost#P#Strength#": {
                 "type_info": {
@@ -1382,17 +1509,18 @@
                     "dbus_fmt": "q",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "name": "Strength",
-                "iface": "com.qualcomm.qti.adk.audiomanager.bassboost",
+                "access": "readwrite",
+                "description": "Current strength of bassboost effect",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
                 "path_ids": [
                     "uuid"
                 ],
-                "description": "Strength of bassboost",
-                "access": "readwrite"
+                "iface": "com.qualcomm.qti.adk.audiomanager.bassboost",
+                "name": "Strength"
             },
             "#S@SpdifConfig#@@#I@StreamConfig#P#Decsamplfreq#": {
                 "type_info": {
@@ -1401,14 +1529,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "DecSamplFreq",
-                "iface": "com.qti.loopback.stream.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Actual decoded sampling frequency information",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.config",
+                "name": "DecSamplFreq"
             },
             "#S@SpdifConfig#@@#I@StreamConfig#P#Decchconfig#": {
                 "type_info": {
@@ -1417,14 +1546,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "DecChConfig",
-                "iface": "com.qti.loopback.stream.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "readwrite",
                 "description": "Decoded channel configuration recognition",
-                "access": "readwrite"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.config",
+                "name": "DecChConfig"
             },
             "#S@SpdifConfig#@@#I@DdpConfig#P#Streamtype#": {
                 "type_info": {
@@ -1433,14 +1563,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "StreamType",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Detail type of Dolby stream",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "StreamType"
             },
             "#S@SpdifConfig#@@#I@DdpConfig#P#Dualmono#": {
                 "type_info": {
@@ -1449,14 +1580,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "DualMono",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Dual mono stream recognition",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "DualMono"
             },
             "#S@SpdifConfig#@@#I@DdpConfig#P#Audiocodingmode#": {
                 "type_info": {
@@ -1465,14 +1597,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "AudioCodingMode",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": null,
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "AudioCodingMode"
             },
             "#S@SpdifConfig#@@#I@DdpConfig#P#Lfeon#": {
                 "type_info": {
@@ -1481,14 +1614,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "LfeOn",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Stream basic channel configuration for LFE",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "LfeOn"
             },
             "#S@SpdifConfig#@@#I@DdpConfig#P#Customchmap#": {
                 "type_info": {
@@ -1497,14 +1631,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "CustomChMap",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Custom channel map",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "CustomChMap"
             },
             "#S@SpdifConfig#@@#I@DdpConfig#P#Drcmode#": {
                 "type_info": {
@@ -1513,14 +1648,15 @@
                     "dbus_fmt": "ai",
                     "is_array": true,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "DrcMode",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "write",
                 "description": "Dynamic Range Control",
-                "access": "write"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "DrcMode"
             },
             "#S@SpdifConfig#@@#I@DtsxConfig#P#Drcpercent#": {
                 "type_info": {
@@ -1529,14 +1665,15 @@
                     "dbus_fmt": "ai",
                     "is_array": true,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "DrcPercent",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "readwrite",
                 "description": "Dynamic Range Control",
-                "access": "readwrite"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "DrcPercent"
             },
             "#S@SpdifConfig#@@#I@DtsxConfig#P#Samplerate#": {
                 "type_info": {
@@ -1545,14 +1682,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "SampleRate",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Stream sample rate recognition",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "SampleRate"
             },
             "#S@SpdifConfig#@@#I@DtsxConfig#P#Streamtype#": {
                 "type_info": {
@@ -1561,14 +1699,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "StreamType",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Detail type of DTS stream",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "StreamType"
             },
             "#S@SpdifConfig#@@#I@DtsxConfig#P#Progchmask#": {
                 "type_info": {
@@ -1577,14 +1716,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "ProgChMask",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Channel setting for DTSX decoder and post processing",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "ProgChMask"
             },
             "#S@SpdifConfig#@@#I@DtsxConfig#P#Setdialogcontrol#": {
                 "type_info": {
@@ -1593,14 +1733,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "SetDialogControl",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Dialog control availability - Available or not available",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "SetDialogControl"
             },
             "#S@SpdifConfig#@@#I@DtshdConfig#P#Extensionmask#": {
                 "type_info": {
@@ -1609,14 +1750,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "ExtensionMask",
-                "iface": "com.qti.loopback.stream.DTSHD.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Extension mask - Detail type of DTS stream",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.DTSHD.config",
+                "name": "ExtensionMask"
             },
             "#S@SpdifConfig#@@#I@DtshdConfig#P#Progchmask#": {
                 "type_info": {
@@ -1625,14 +1767,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "ProgChMask",
-                "iface": "com.qti.loopback.stream.DTSHD.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Channel setting for DTS decoder and post processing",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.DTSHD.config",
+                "name": "ProgChMask"
             },
             "#S@SpdifConfig#@@#I@MatConfig#P#Streamtype#": {
                 "type_info": {
@@ -1641,14 +1784,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "StreamType",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Detail type of MAT stream",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "StreamType"
             },
             "#S@SpdifConfig#@@#I@MatConfig#P#Fbbch#": {
                 "type_info": {
@@ -1657,14 +1801,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "FbbCh",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "FBB channel summary",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "FbbCh"
             },
             "#S@SpdifConfig#@@#I@MatConfig#P#Fbach#": {
                 "type_info": {
@@ -1673,14 +1818,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "FbaCh",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Fba Channel summary",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "FbaCh"
             },
             "#S@SpdifConfig#@@#I@MatConfig#P#Truehdsync#": {
                 "type_info": {
@@ -1689,14 +1835,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "TrueHdSync",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "True HD stream type recognition",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "TrueHdSync"
             },
             "#S@SpdifConfig#@@#I@PcmConfig#P#Chconfig#": {
                 "type_info": {
@@ -1705,14 +1852,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "ChConfig",
-                "iface": "com.qti.loopback.stream.PCM.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Contents channel configuration",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.PCM.config",
+                "name": "ChConfig"
             },
             "#S@SpdifConfig#@@#I@PcmConfig#P#Samplingrate#": {
                 "type_info": {
@@ -1721,14 +1869,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "SamplingRate",
-                "iface": "com.qti.loopback.stream.PCM.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Decode sampling frequency",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.PCM.config",
+                "name": "SamplingRate"
             },
             "#S@SpdifConfig#@@#I@DsdConfig#P#Chconfig#": {
                 "type_info": {
@@ -1737,14 +1886,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "ChConfig",
-                "iface": "com.qti.loopback.stream.DSD.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Contents channel configuration",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.DSD.config",
+                "name": "ChConfig"
             },
             "#S@SpdifConfig#@@#I@DsdConfig#P#Samplingrate#": {
                 "type_info": {
@@ -1753,14 +1903,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "SamplingRate",
-                "iface": "com.qti.loopback.stream.DSD.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Decode sampling frequency",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "iface": "com.qti.loopback.stream.DSD.config",
+                "name": "SamplingRate"
             },
             "#S@LineinConfig#@@#I@StreamConfig#P#Decsamplfreq#": {
                 "type_info": {
@@ -1769,14 +1920,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "DecSamplFreq",
-                "iface": "com.qti.loopback.stream.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Actual decoded sampling frequency information",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.config",
+                "name": "DecSamplFreq"
             },
             "#S@LineinConfig#@@#I@StreamConfig#P#Decchconfig#": {
                 "type_info": {
@@ -1785,14 +1937,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "DecChConfig",
-                "iface": "com.qti.loopback.stream.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "readwrite",
                 "description": "Decoded channel configuration recognition",
-                "access": "readwrite"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.config",
+                "name": "DecChConfig"
             },
             "#S@LineinConfig#@@#I@DdpConfig#P#Streamtype#": {
                 "type_info": {
@@ -1801,14 +1954,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "StreamType",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Detail type of Dolby stream",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "StreamType"
             },
             "#S@LineinConfig#@@#I@DdpConfig#P#Dualmono#": {
                 "type_info": {
@@ -1817,14 +1971,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "DualMono",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Dual mono stream recognition",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "DualMono"
             },
             "#S@LineinConfig#@@#I@DdpConfig#P#Audiocodingmode#": {
                 "type_info": {
@@ -1833,14 +1988,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "AudioCodingMode",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": null,
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "AudioCodingMode"
             },
             "#S@LineinConfig#@@#I@DdpConfig#P#Lfeon#": {
                 "type_info": {
@@ -1849,14 +2005,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "LfeOn",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Stream basic channel configuration for LFE",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "LfeOn"
             },
             "#S@LineinConfig#@@#I@DdpConfig#P#Customchmap#": {
                 "type_info": {
@@ -1865,14 +2022,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "CustomChMap",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Custom channel map",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "CustomChMap"
             },
             "#S@LineinConfig#@@#I@DdpConfig#P#Drcmode#": {
                 "type_info": {
@@ -1881,14 +2039,15 @@
                     "dbus_fmt": "ai",
                     "is_array": true,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "DrcMode",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "write",
                 "description": "Dynamic Range Control",
-                "access": "write"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "DrcMode"
             },
             "#S@LineinConfig#@@#I@DtsxConfig#P#Drcpercent#": {
                 "type_info": {
@@ -1897,14 +2056,15 @@
                     "dbus_fmt": "ai",
                     "is_array": true,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "DrcPercent",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "readwrite",
                 "description": "Dynamic Range Control",
-                "access": "readwrite"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "DrcPercent"
             },
             "#S@LineinConfig#@@#I@DtsxConfig#P#Samplerate#": {
                 "type_info": {
@@ -1913,14 +2073,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "SampleRate",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Stream sample rate recognition",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "SampleRate"
             },
             "#S@LineinConfig#@@#I@DtsxConfig#P#Streamtype#": {
                 "type_info": {
@@ -1929,14 +2090,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "StreamType",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Detail type of DTS stream",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "StreamType"
             },
             "#S@LineinConfig#@@#I@DtsxConfig#P#Progchmask#": {
                 "type_info": {
@@ -1945,14 +2107,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "ProgChMask",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Channel setting for DTSX decoder and post processing",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "ProgChMask"
             },
             "#S@LineinConfig#@@#I@DtsxConfig#P#Setdialogcontrol#": {
                 "type_info": {
@@ -1961,14 +2124,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "SetDialogControl",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Dialog control availability - Available or not available",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "SetDialogControl"
             },
             "#S@LineinConfig#@@#I@DtshdConfig#P#Extensionmask#": {
                 "type_info": {
@@ -1977,14 +2141,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "ExtensionMask",
-                "iface": "com.qti.loopback.stream.DTSHD.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Extension mask - Detail type of DTS stream",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.DTSHD.config",
+                "name": "ExtensionMask"
             },
             "#S@LineinConfig#@@#I@DtshdConfig#P#Progchmask#": {
                 "type_info": {
@@ -1993,14 +2158,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "ProgChMask",
-                "iface": "com.qti.loopback.stream.DTSHD.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Channel setting for DTS decoder and post processing",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.DTSHD.config",
+                "name": "ProgChMask"
             },
             "#S@LineinConfig#@@#I@MatConfig#P#Streamtype#": {
                 "type_info": {
@@ -2009,14 +2175,15 @@
                     "dbus_fmt": "i",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "StreamType",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Detail type of MAT stream",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "StreamType"
             },
             "#S@LineinConfig#@@#I@MatConfig#P#Fbbch#": {
                 "type_info": {
@@ -2025,14 +2192,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "FbbCh",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "FBB channel summary",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "FbbCh"
             },
             "#S@LineinConfig#@@#I@MatConfig#P#Fbach#": {
                 "type_info": {
@@ -2041,14 +2209,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "FbaCh",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Fba Channel summary",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "FbaCh"
             },
             "#S@LineinConfig#@@#I@MatConfig#P#Truehdsync#": {
                 "type_info": {
@@ -2057,14 +2226,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "TrueHdSync",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "True HD stream type recognition",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "TrueHdSync"
             },
             "#S@LineinConfig#@@#I@PcmConfig#P#Chconfig#": {
                 "type_info": {
@@ -2073,14 +2243,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "ChConfig",
-                "iface": "com.qti.loopback.stream.PCM.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Contents channel configuration",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.PCM.config",
+                "name": "ChConfig"
             },
             "#S@LineinConfig#@@#I@PcmConfig#P#Samplingrate#": {
                 "type_info": {
@@ -2089,14 +2260,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "SamplingRate",
-                "iface": "com.qti.loopback.stream.PCM.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Decode sampling frequency",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.PCM.config",
+                "name": "SamplingRate"
             },
             "#S@LineinConfig#@@#I@DsdConfig#P#Chconfig#": {
                 "type_info": {
@@ -2105,14 +2277,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "ChConfig",
-                "iface": "com.qti.loopback.stream.DSD.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Contents channel configuration",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.DSD.config",
+                "name": "ChConfig"
             },
             "#S@LineinConfig#@@#I@DsdConfig#P#Samplingrate#": {
                 "type_info": {
@@ -2121,14 +2294,15 @@
                     "dbus_fmt": "u",
                     "is_array": false,
                     "is_dict": false,
+                    "is_struct": null,
                     "key_type": null
                 },
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "SamplingRate",
-                "iface": "com.qti.loopback.stream.DSD.config",
-                "obj_path": "/com/qti/loopback/stream/config",
+                "access": "read",
                 "description": "Decode sampling frequency",
-                "access": "read"
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "iface": "com.qti.loopback.stream.DSD.config",
+                "name": "SamplingRate"
             }
         },
         "signals": {
@@ -2136,11 +2310,9 @@
                 "order": [
                     "DetectedFormat"
                 ],
-                "svc": "com.qti.loopback.stream.HDMI.config",
-                "name": "DetectedFormat",
-                "iface": "com.qti.loopback.stream.config",
-                "obj_path": "/com/qti/loopback/stream/config",
                 "description": "Signal for the detected format of a HDMI stream",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
                 "args": {
                     "DetectedFormat": {
                         "type_info": {
@@ -2149,20 +2321,21 @@
                             "dbus_fmt": "s",
                             "is_array": false,
                             "is_dict": false,
+                            "is_struct": null,
                             "key_type": null
                         }
                     }
-                }
+                },
+                "iface": "com.qti.loopback.stream.config",
+                "name": "DetectedFormat"
             },
             "#S@SpdifConfig#@@#I@StreamConfig#S#DetectedFormat#": {
                 "order": [
                     "DetectedFormat"
                 ],
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "name": "DetectedFormat",
-                "iface": "com.qti.loopback.stream.config",
-                "obj_path": "/com/qti/loopback/stream/config",
                 "description": null,
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
                 "args": {
                     "DetectedFormat": {
                         "type_info": {
@@ -2171,20 +2344,21 @@
                             "dbus_fmt": "s",
                             "is_array": false,
                             "is_dict": false,
+                            "is_struct": null,
                             "key_type": null
                         }
                     }
-                }
+                },
+                "iface": "com.qti.loopback.stream.config",
+                "name": "DetectedFormat"
             },
             "#S@LineinConfig#@@#I@StreamConfig#S#DetectedFormat#": {
                 "order": [
                     "DetectedFormat"
                 ],
-                "svc": "com.qti.loopback.stream.LINEIN.config",
-                "name": "DetectedFormat",
-                "iface": "com.qti.loopback.stream.config",
-                "obj_path": "/com/qti/loopback/stream/config",
                 "description": null,
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
                 "args": {
                     "DetectedFormat": {
                         "type_info": {
@@ -2193,10 +2367,13 @@
                             "dbus_fmt": "s",
                             "is_array": false,
                             "is_dict": false,
+                            "is_struct": null,
                             "key_type": null
                         }
                     }
-                }
+                },
+                "iface": "com.qti.loopback.stream.config",
+                "name": "DetectedFormat"
             }
         }
     }

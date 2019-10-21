@@ -61,7 +61,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             <property name="ActiveProfileId" type="q" access="read"
                 description="Indicates the profile selected by the user/application.">
             </property>
-            <property name="Profiles" type="a(/adk:types/adk:type[@name='Info'])" access="read"
+            <property name="Profiles" type="a(#/adk:types/adk:type[@name='Info']#)" access="read"
                 description="Details of a specific profile.">
                 <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="invalidates"/>
             </property>

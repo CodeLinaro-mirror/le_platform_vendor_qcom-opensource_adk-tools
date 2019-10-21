@@ -44,7 +44,10 @@ void PropertiesHandler::propertiesChangedCb(const std::string &obj_path,
     g_print("PropertiesHandler::propertiesChangedCb \n");
     {% for iface in get_ifaces(user_def["properties"]) %}
     if (iface_name == std::string(adk::dbus::{{get_const_string_def(iface=iface)}})) {
-        process{{get_const_string_def(iface=iface)[1:]|upper_camel_case}}Response(obj_path, iter);
+        PropertiesAttr changed_properties = process{{get_const_string_def(iface=iface)[1:]|upper_camel_case}}Response(obj_path, iter);
+        for (auto &f : properties_changed_listeners_) {
+            f(changed_properties, obj_path);
+        }
         return;
     }
     {% endfor %}
@@ -67,16 +70,16 @@ void PropertiesHandler::readProperties() {
 }
 
 {% for iface in get_ifaces(user_def["properties"]) %}
-void PropertiesHandler::process{{get_const_string_def(iface=iface)[1:]|upper_camel_case}}Response(
+PropertiesAttr PropertiesHandler::process{{get_const_string_def(iface=iface)[1:]|upper_camel_case}}Response(
     const std::string &obj_path, GVariantIter *iter) {
     g_print("PropertiesHandler::process{{get_const_string_def(iface=iface)|upper_camel_case}}Response obj_path: %s \n", obj_path.c_str());
     char *key;
     GVariant *tmp = nullptr;
-    std::unordered_set<std::string> changed_properties;
+    PropertiesAttr changed_properties;
     bool obj_id_map_changed = false;
 
     std::lock_guard<std::mutex> lock(mutex_);
-
+    changed_properties.clearChangedProperties();
     while (g_variant_iter_loop(iter, "{sv}", &key, &tmp)) {
         {% for prop_name, prop_info in user_def["properties"].items() %}
         {% if prop_info.iface == iface %}
@@ -110,6 +113,7 @@ void PropertiesHandler::process{{get_const_string_def(iface=iface)[1:]|upper_cam
             {% endif %}
             {% endif %}
             {% endif %}
+            changed_properties.set{{prop_name|upper_camel_case}}({{prop_name|lower_snake_case}}_[obj_path]);
             {% else %}
             {% if is_adk_type(adk_types, prop_info.type_desc.cpp_type) %}
             GVariantIter property_iter;
@@ -133,8 +137,9 @@ void PropertiesHandler::process{{get_const_string_def(iface=iface)[1:]|upper_cam
             {% endif %}
             {% endif %}
             {% endif %}
+            changed_properties.set{{prop_name|upper_camel_case}}({{prop_name|lower_snake_case}}_);
             {% endif %}
-            changed_properties.emplace(adk::{{get_const_string_attr(prop_name)}});
+            continue;
         }
         {% endif %}
         {% endfor %}
@@ -143,15 +148,13 @@ void PropertiesHandler::process{{get_const_string_def(iface=iface)[1:]|upper_cam
     if (tmp) {
         g_variant_unref(tmp);
     }
-    for (auto &f : properties_changed_listeners_) {
-        f(changed_properties, obj_path);
-    }
 
     if (obj_id_map_changed) {
         for (auto &f : obj_id_map_changed_listeners_) {
             f(obj_id_map_);
         }
     }
+    return changed_properties;
 }
 {% endfor %}
 

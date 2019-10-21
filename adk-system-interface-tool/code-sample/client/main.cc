@@ -33,8 +33,8 @@
 #include <cstring>
 #include <functional>
 #include <string>
-#include <unordered_set>
 #include <unordered_map>
+#include <unordered_set>
 
 #include "autogen/adk_system_interface.h"
 #include "autogen/attribute_classes.h"
@@ -62,7 +62,7 @@ bool startAdkSystemInterface() {
     sigaddset(&sig_set, SIGTERM);
     pthread_sigmask(SIG_BLOCK, &sig_set, nullptr);
 
-    AdkSystemInterface& adk_si = AdkSystemInterface::getInstance();
+    AdkSystemInterface &adk_si = AdkSystemInterface::getInstance();
 
     if (!adk_si.init("adk_system_interface_sample")) {
         return false;
@@ -74,29 +74,36 @@ bool startAdkSystemInterface() {
         adk_si.getPropertiesHandler();
 
     properties_handler->setObjIdMapChangedListener(
-        [&properties_obj_id_map](const std::unordered_map<std::string, std::unordered_set<std::string>> &obj_id_map)  -> void {
+        [&properties_obj_id_map](const std::unordered_map<std::string, std::unordered_set<std::string>> &obj_id_map) -> void {
             properties_obj_id_map = obj_id_map;
-            for (auto &prop_it: obj_id_map) {
+            for (auto &prop_it : obj_id_map) {
                 std::string prop_name = prop_it.first;
                 for (auto &obj_id : prop_it.second) {
-                    g_print("ObjIdMapChangedListenerCb: prop_name - %s, "
-                        "obj_path - %s \n", prop_name.c_str(), obj_id.c_str());
+                    g_print(
+                        "ObjIdMapChangedListenerCb: prop_name - %s, "
+                        "obj_path - %s \n",
+                        prop_name.c_str(), obj_id.c_str());
                 }
             }
         });
 
     properties_handler->setPropertiesChangedListener(
-        [&properties_handler](const std::unordered_set<std::string> &changed_properties, const std::string &obj_path) -> void {
+        [&properties_handler](PropertiesAttr prop_attr, const std::string &obj_path) -> void {
             g_print("main::propertiesChangedCb \n");
             g_print("main::propertiesChangedCb obj_path : %s\n", obj_path.c_str());
 
-            if (changed_properties.find(std::string(adk::kHdmiDecodedSamplFreq)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb hdmi decoded sample frequency %d \n",
-                    static_cast<int>(properties_handler->readHdmiDecodedSamplFreq()));
+            std::unordered_set<std::string> changed_properties = prop_attr.getChangedProperties();
+            if (changed_properties.find(std::string(adk::kHdmiDDPDualMono)) != changed_properties.end()) {
+                g_print("main::propertiesChangedCb hdmi ddp dual mono %d \n",
+                    static_cast<int>(prop_attr.getHdmiDDPDualMono()));
             }
-            if (changed_properties.find(std::string(adk::kHdmiDecoderChConfig)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb hdmi decoder channel configuration %d \n",
-                    static_cast<int>(properties_handler->readHdmiDecoderChConfig()));
+            if (changed_properties.find(std::string(adk::kHdmiDDPCustomChMap)) != changed_properties.end()) {
+                g_print("main::propertiesChangedCb hdmi ddp custom channel map %d \n",
+                    static_cast<int>(prop_attr.getHdmiDDPCustomChMap()));
+            }
+            if (changed_properties.find(std::string(adk::kHdmiDDPLfe)) != changed_properties.end()) {
+                g_print("main::propertiesChangedCb hdmi ddp lfe status %d \n",
+                    static_cast<int>(prop_attr.getHdmiDDPLfe()));
             }
         });
 
@@ -105,13 +112,15 @@ bool startAdkSystemInterface() {
     std::shared_ptr<MethodsHandler> methods_handler = adk_si.getMethodsHandler();
 
     methods_handler->setObjIdMapChangedListener(
-        [&methods_obj_id_map](const std::unordered_map<std::string, std::unordered_set<std::string>> &obj_id_map)  -> void {
+        [&methods_obj_id_map](const std::unordered_map<std::string, std::unordered_set<std::string>> &obj_id_map) -> void {
             methods_obj_id_map = obj_id_map;
-            for (auto &prop_it: obj_id_map) {
+            for (auto &prop_it : obj_id_map) {
                 std::string prop_name = prop_it.first;
                 for (auto &obj_id : prop_it.second) {
-                    g_print("ObjIdMapChangedListenerCb: prop_name - %s, "
-                        "obj_path - %s \n", prop_name.c_str(), obj_id.c_str());
+                    g_print(
+                        "ObjIdMapChangedListenerCb: prop_name - %s, "
+                        "obj_path - %s \n",
+                        prop_name.c_str(), obj_id.c_str());
                 }
             }
         });
@@ -119,16 +128,29 @@ bool startAdkSystemInterface() {
     std::shared_ptr<SignalsHandler> signals_handler = adk_si.getSignalsHandler();
 
     signals_handler->setHdmiDetectedFormatListener(
-        [&signals_handler](const std::string& detected_format, const std::string &obj_path) -> void {
+        [&signals_handler, &properties_handler](const std::string &detected_format, const std::string &obj_path) -> void {
             g_print("Hdmi format detected on %s obj_path \n", obj_path.c_str());
             g_print("Hdmi Detected Format : %s \n", detected_format.c_str());
+
+            if (detected_format == "DDP") {
+                g_print("Signal Hdmi ddp custom channel map %d \n", static_cast<int>(properties_handler->readHdmiDDPCustomChMap()));
+                g_print("Signal Hdmi ddp lfe status %d \n", static_cast<int>(properties_handler->readHdmiDDPLfe()));
+                g_print("Signal Hdmi ddp dual mono %d \n", static_cast<int>(properties_handler->readHdmiDDPDualMono()));
+            }
         });
 
-    properties_handler->updateHdmiDecoderChConfig(7);
+    signals_handler->setSpdifDetectedFormatListener(
+        [&signals_handler](const std::string &detected_format, const std::string &obj_path) -> void {
+            g_print("Spdif format detected on %s obj_path \n", obj_path.c_str());
+            g_print("Spdif detected format : %s \n", detected_format.c_str());
+        });
+
+    g_print("Hdmi ddp custom channel map %d \n", static_cast<int>(properties_handler->readHdmiDDPCustomChMap()));
+    g_print("Hdmi ddp lfe status %d \n", static_cast<int>(properties_handler->readHdmiDDPLfe()));
+    g_print("Hdmi ddp dual mono %d \n", static_cast<int>(properties_handler->readHdmiDDPDualMono()));
 
     std::string format = "DDP";
-    methods_handler->hdmiDecoderRestart(format);
-
+    methods_handler->hdmiDecodeRestart(format);
     // Run mainloop
     siginfo_t sig_info;
     int sig;
