@@ -138,6 +138,21 @@ def get_ifaces(context, iface_def):
     return ifaces
 
 @contextfunction
+def get_services(context, svc_def):
+    """
+    get service names for each element in svc_def
+    :param context: Jinja caller context
+    :param svc_def: dictionary with service
+    :return: List of services
+    """
+    svcs = []
+    for svc, svc_info in svc_def.items():
+        if svc_info.svc not in svcs:
+            svcs.append(svc_info.svc)
+
+    return svcs
+
+@contextfunction
 def get_ipc_ifaces(context, iface_def):
     """
     get the interface hierarchy from the iface definition items
@@ -222,7 +237,7 @@ def get_garbage_value(context, type_name):
         "int64_t": "0",
         "uint64_t": "0",
         "double": "0",
-        "std::string": "{}",
+        "std::string": "\"\"",
         "bool": "false"
     }
 
@@ -266,6 +281,7 @@ class Renderer:
         env.globals["get_static_dbus_obj_paths"] = get_static_dbus_obj_paths
         env.globals["has_path_ids"] = has_path_ids
         env.globals["get_ipc_ifaces"] = get_ipc_ifaces
+        env.globals["get_services"] = get_services
 
         if out_file:
             out_f = os.path.join(out_dir, os.path.basename(out_file))

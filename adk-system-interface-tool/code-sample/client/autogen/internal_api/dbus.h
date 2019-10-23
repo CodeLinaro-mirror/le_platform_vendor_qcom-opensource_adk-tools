@@ -37,6 +37,7 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <tuple>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -64,49 +65,61 @@ public:
     properties_listeners_.emplace_back(std::move(listener));
   }
 
-  void setHdmiDetectedFormatListener(
-      std::function<void(const std::string &, GVariant *)> listener) {
-    hdmi_detected_format_listener_ = std::move(listener);
-  }
   void setSpdifDetectedFormatListener(
       std::function<void(const std::string &, GVariant *)> listener) {
     spdif_detected_format_listener_ = std::move(listener);
   }
+  void setHdmiDetectedFormatListener(
+      std::function<void(const std::string &, GVariant *)> listener) {
+    hdmi_detected_format_listener_ = std::move(listener);
+  }
 
   // convenience call for method calls
-  GVariant *gdbusMethodCall(std::string service_name, std::string obj_path,
-                            std::string interface_name, std::string method_name,
-                            GVariant *parameters) {
+  std::tuple<ErrorCode, GVariant *> gdbusMethodCall(std::string service_name,
+                                                    std::string obj_path,
+                                                    std::string interface_name,
+                                                    std::string method_name,
+                                                    GVariant *parameters) {
     GError *error = nullptr;
-    GVariant *response = g_dbus_connection_call_sync(
+    GVariant *response = nullptr;
+    response = g_dbus_connection_call_sync(
         gdbus_connection_, service_name.c_str(), obj_path.c_str(),
         interface_name.c_str(), method_name.c_str(), parameters, nullptr,
         G_DBUS_CALL_FLAGS_NONE, -1, nullptr, &error);
     if (error) {
-      return nullptr;
+      g_print("Received Error : %s for method : %s \n",
+              g_dbus_error_get_remote_error(error), method_name.c_str());
+      if (std::string(g_dbus_error_get_remote_error(error)) ==
+          "org.freedesktop.DBus.Error.ServiceUnknown") {
+        return std::make_tuple(ADK_SI_ERROR_NO_SERVICE, response);
+      }
+      return std::make_tuple(ADK_SI_ERROR_FAILED, response);
     }
-    return response;
+    return std::make_tuple(ADK_SI_OK, response);
   }
 
   // convenience call for properties GetAll
-  GVariant *propertiesGetAll(std::string service_name, std::string obj_path,
-                             GVariant *parameters) {
+  std::tuple<ErrorCode, GVariant *> propertiesGetAll(std::string service_name,
+                                                     std::string obj_path,
+                                                     GVariant *parameters) {
     return gdbusMethodCall(service_name, obj_path,
                            adk::dbus::kFreedesktopDBusPropertiesIface, "GetAll",
                            parameters);
   }
 
   // convenience call for Properties Get
-  GVariant *propertyGet(std::string service_name, std::string obj_path,
-                        GVariant *parameters) {
+  std::tuple<ErrorCode, GVariant *> propertyGet(std::string service_name,
+                                                std::string obj_path,
+                                                GVariant *parameters) {
     return gdbusMethodCall(service_name, obj_path,
                            adk::dbus::kFreedesktopDBusPropertiesIface, "Get",
                            parameters);
   }
 
   // convenience call for Properties Set
-  GVariant *propertySet(std::string service_name, std::string obj_path,
-                        GVariant *parameters) {
+  std::tuple<ErrorCode, GVariant *> propertySet(std::string service_name,
+                                                std::string obj_path,
+                                                GVariant *parameters) {
     return gdbusMethodCall(service_name, obj_path,
                            adk::dbus::kFreedesktopDBusPropertiesIface, "Set",
                            parameters);
@@ -126,6 +139,7 @@ public:
 private:
   void runMainloop();
   static gboolean gdbusInit(gpointer user_data);
+  void watchServiceNames();
 
   // callback functions
   static void onBusAcquired(GDBusConnection *connection, const gchar *name,
@@ -148,19 +162,24 @@ private:
                                 const gchar *interface_name,
                                 const gchar *signal_name, GVariant *parameters,
                                 gpointer user_data);
-  static void nameOwnerChangedCb(GDBusConnection *connection,
-                                 const gchar *sender_name,
-                                 const gchar *object_path,
-                                 const gchar *interface_name,
-                                 const gchar *signal_name, GVariant *parameters,
-                                 gpointer user_data);
 
-  static void hdmiDetectedFormatCb(GDBusConnection *connection,
-                                   const gchar *sender_name,
-                                   const gchar *object_path,
-                                   const gchar *interface_name,
-                                   const gchar *signal_name,
-                                   GVariant *parameters, gpointer user_data);
+  static void spdifConfigServiceAppearedCb(GDBusConnection *connection,
+                                           const gchar *name,
+                                           const gchar *name_owner,
+                                           gpointer user_data);
+
+  static void spdifConfigServiceVanishedCb(GDBusConnection *connection,
+                                           const gchar *name,
+                                           gpointer user_data);
+
+  static void hdmiConfigServiceAppearedCb(GDBusConnection *connection,
+                                          const gchar *name,
+                                          const gchar *name_owner,
+                                          gpointer user_data);
+
+  static void hdmiConfigServiceVanishedCb(GDBusConnection *connection,
+                                          const gchar *name,
+                                          gpointer user_data);
 
   static void spdifDetectedFormatCb(GDBusConnection *connection,
                                     const gchar *sender_name,
@@ -168,6 +187,13 @@ private:
                                     const gchar *interface_name,
                                     const gchar *signal_name,
                                     GVariant *parameters, gpointer user_data);
+
+  static void hdmiDetectedFormatCb(GDBusConnection *connection,
+                                   const gchar *sender_name,
+                                   const gchar *object_path,
+                                   const gchar *interface_name,
+                                   const gchar *signal_name,
+                                   GVariant *parameters, gpointer user_data);
 
   void parseReceivedObjectPaths(const std::string &obj_path,
                                 GVariantIter *iface_iter);
@@ -190,9 +216,12 @@ private:
       properties_listeners_;
 
   std::function<void(const std::string &, GVariant *)>
-      hdmi_detected_format_listener_;
-  std::function<void(const std::string &, GVariant *)>
       spdif_detected_format_listener_;
+  std::function<void(const std::string &, GVariant *)>
+      hdmi_detected_format_listener_;
+
+  guint spdif_detected_format_sig_id_ = 0;
+  guint hdmi_detected_format_sig_id_ = 0;
 };
 } // namespace adk
 

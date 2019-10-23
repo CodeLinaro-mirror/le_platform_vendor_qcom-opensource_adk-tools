@@ -58,7 +58,8 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
                 description="Indicates id of active channel configuration">
             </property>
             <property name="UserConfigs" type="a(#/adk:types/adk:type[@name='UserConfig']#)" access="read"
-                description="Details of a specific user configuration.">
+                description="Details of a specific user configuration."
+                override_fmt="a{sv}">
                 <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="invalidates"/>
             </property>
         </interface>

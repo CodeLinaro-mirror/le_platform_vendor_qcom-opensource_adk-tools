@@ -37,6 +37,14 @@
 
 namespace adk {
 
+enum ErrorCode {
+    ADK_SI_OK,
+    ADK_SI_ERROR_FAILED,
+    ADK_SI_ERROR_NO_SERVICE,
+    ADK_SI_ERROR_NO_OBJECT,
+    ADK_SI_ERROR_TIMEOUT
+};
+
 {% for type_name, type_info in adk_types.items() -%}
 
 class {{type_name|upper_camel_case}} {

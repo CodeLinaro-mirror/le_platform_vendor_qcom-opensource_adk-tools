@@ -36,6 +36,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <tuple>
 #include <unordered_map>
 #include <vector>
 
@@ -66,7 +67,7 @@ class PropertiesHandler {
     }
 
     {% if prop_info.is_writable == 1 %}
-    void update{{prop|upper_camel_case}}(
+    ErrorCode update{{prop|upper_camel_case}}(
         {{prop_info.type_desc.complete_cpp_type()}} {{prop|lower_snake_case}}{% if has_path_ids(prop_info) %},
         const std::string & obj_id{% endif %});
 
@@ -126,11 +127,11 @@ class MethodsHandler {
     }
     {% for method, method_info in user_def["methods"].items() %}
     {% if method_info.out_args.len() == 1 %}
-    {{method_info.out_args.at(0).complete_cpp_type()}}
+    std::tuple<ErrorCode, {{method_info.out_args.at(0).complete_cpp_type()}}>
     {% elif method_info.out_args.len() > 1 %}
-    {{method|upper_camel_case}}Out
+    std::tuple<ErrorCode, {{method|upper_camel_case}}Out>
     {% else %}
-    void
+    ErrorCode
     {% endif %}
     {{method|lower_camel_case}}(
         {% if method_info.in_args.len() == 1 %}

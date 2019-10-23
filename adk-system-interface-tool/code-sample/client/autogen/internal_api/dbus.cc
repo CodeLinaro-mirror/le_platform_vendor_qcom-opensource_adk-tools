@@ -152,31 +152,97 @@ void Dbus::onNameAcquired(GDBusConnection *connection, const gchar *name,
   if (r == 0) {
     g_print("Dbus::onNameAcquired unable to subscribe for InterfacesAdded \n");
   }
-
-  // NameOwnerChanged signal subscribe
-  r = g_dbus_connection_signal_subscribe(
-      dbus_obj->gdbus_connection_, adk::dbus::kFreedesktopDBusService,
-      adk::dbus::kFreedesktopDBusIface, "NameOwnerChanged",
-      adk::dbus::kFreedesktopDBusObjPath, nullptr, G_DBUS_SIGNAL_FLAGS_NONE,
-      dbus_obj->nameOwnerChangedCb, user_data, nullptr);
-  if (r == 0) {
-    g_print("Dbus::onNameAcquired unable to subscribe to NameOwnerChanged \n");
-  }
+  dbus_obj->watchServiceNames();
 
   // wake up application main thread
   dbus_obj->cond_.notify_one();
 }
 
+void Dbus::watchServiceNames() {
+  g_print("Dbus::watchServiceNames\n");
+  int r = 0;
+
+  r = g_bus_watch_name(G_BUS_TYPE_SESSION, adk::dbus::kSpdifConfigService,
+                       G_BUS_NAME_WATCHER_FLAGS_NONE,
+                       Dbus::spdifConfigServiceAppearedCb,
+                       Dbus::spdifConfigServiceVanishedCb, this, nullptr);
+  if (r == 0) {
+    g_print("Unable to watch name com.qti.loopback.stream.SPDIF.config\n");
+  }
+  r = g_bus_watch_name(G_BUS_TYPE_SESSION, adk::dbus::kHdmiConfigService,
+                       G_BUS_NAME_WATCHER_FLAGS_NONE,
+                       Dbus::hdmiConfigServiceAppearedCb,
+                       Dbus::hdmiConfigServiceVanishedCb, this, nullptr);
+  if (r == 0) {
+    g_print("Unable to watch name com.qti.loopback.stream.HDMI.config\n");
+  }
+}
+
+void Dbus::spdifConfigServiceAppearedCb(GDBusConnection * /*connection*/,
+                                        const gchar * /*name*/,
+                                        const gchar *name_owner,
+                                        gpointer user_data) {
+  g_print("Dbus::spdifConfigServiceAppearedCb\n");
+
+  Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
+  dbus_obj->spdif_detected_format_sig_id_ = g_dbus_connection_signal_subscribe(
+      dbus_obj->gdbus_connection_, name_owner, adk::dbus::kStreamConfigIface,
+      "DetectedFormat", nullptr, nullptr, G_DBUS_SIGNAL_FLAGS_NONE,
+      dbus_obj->spdifDetectedFormatCb, user_data, nullptr);
+  if (dbus_obj->spdif_detected_format_sig_id_ == 0) {
+    g_print(
+        "Dbus::onNameAcquired unable to subscribe for SpdifDetectedFormat \n");
+  }
+}
+
+void Dbus::spdifConfigServiceVanishedCb(GDBusConnection * /*connection*/,
+                                        const gchar * /*name*/,
+                                        gpointer user_data) {
+  g_print("Dbus::spdifConfigServiceVanishedCb\n");
+
+  Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
+  g_dbus_connection_signal_unsubscribe(dbus_obj->gdbus_connection_,
+                                       dbus_obj->spdif_detected_format_sig_id_);
+}
+void Dbus::hdmiConfigServiceAppearedCb(GDBusConnection * /*connection*/,
+                                       const gchar * /*name*/,
+                                       const gchar *name_owner,
+                                       gpointer user_data) {
+  g_print("Dbus::hdmiConfigServiceAppearedCb\n");
+
+  Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
+  dbus_obj->hdmi_detected_format_sig_id_ = g_dbus_connection_signal_subscribe(
+      dbus_obj->gdbus_connection_, name_owner, adk::dbus::kStreamConfigIface,
+      "DetectedFormat", nullptr, nullptr, G_DBUS_SIGNAL_FLAGS_NONE,
+      dbus_obj->hdmiDetectedFormatCb, user_data, nullptr);
+  if (dbus_obj->hdmi_detected_format_sig_id_ == 0) {
+    g_print(
+        "Dbus::onNameAcquired unable to subscribe for HdmiDetectedFormat \n");
+  }
+}
+
+void Dbus::hdmiConfigServiceVanishedCb(GDBusConnection * /*connection*/,
+                                       const gchar * /*name*/,
+                                       gpointer user_data) {
+  g_print("Dbus::hdmiConfigServiceVanishedCb\n");
+
+  Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
+  g_dbus_connection_signal_unsubscribe(dbus_obj->gdbus_connection_,
+                                       dbus_obj->hdmi_detected_format_sig_id_);
+}
+
 void Dbus::getManagedObjects() {
   g_print("Dbus::getManagedObjects \n");
 
+  ErrorCode result = ADK_SI_OK;
   // GetManagedObjects call for all required services
-  GVariant *hdmi_config_service_response =
+  GVariant *hdmi_config_service_response = nullptr;
+  std::tie(result, hdmi_config_service_response) =
       gdbusMethodCall(adk::dbus::kHdmiConfigService,
                       adk::dbus::kFreedesktopDBusObjectManagerObjPath,
                       adk::dbus::kFreedesktopDBusObjectManagerIface,
                       "GetManagedObjects", nullptr);
-  if (hdmi_config_service_response) {
+  if (result == ADK_SI_OK && hdmi_config_service_response) {
     GVariantIter *objects_iter;
     g_variant_get(hdmi_config_service_response, "(a{oa{sa{sv}}})",
                   &objects_iter);
@@ -189,12 +255,13 @@ void Dbus::getManagedObjects() {
   }
 
   // GetManagedObjects call for all required services
-  GVariant *spdif_config_service_response =
+  GVariant *spdif_config_service_response = nullptr;
+  std::tie(result, spdif_config_service_response) =
       gdbusMethodCall(adk::dbus::kSpdifConfigService,
                       adk::dbus::kFreedesktopDBusObjectManagerObjPath,
                       adk::dbus::kFreedesktopDBusObjectManagerIface,
                       "GetManagedObjects", nullptr);
-  if (spdif_config_service_response) {
+  if (result == ADK_SI_OK && spdif_config_service_response) {
     GVariantIter *objects_iter;
     g_variant_get(spdif_config_service_response, "(a{oa{sa{sv}}})",
                   &objects_iter);
@@ -243,64 +310,6 @@ void Dbus::interfacesAddedCb(GDBusConnection * /*connection*/,
   dbus_obj->parseReceivedObjectPaths(obj_path, iface_iter);
 }
 
-void Dbus::nameOwnerChangedCb(GDBusConnection * /*connection*/,
-                              const gchar * /*sender_name*/,
-                              const gchar * /*object_path*/,
-                              const gchar * /*interface_name*/,
-                              const gchar * /*signal_name*/,
-                              GVariant *parameters, gpointer user_data) {
-  g_print("Dbus::nameOwnerChangedCb \n");
-
-  Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
-
-  char *name;
-  char *old_owner;
-  char *new_owner;
-  int r = 0;
-
-  g_variant_get(parameters, "(sss)", &name, &old_owner, &new_owner);
-
-  if (std::string(name) == std::string(adk::dbus::kHdmiConfigService)) {
-    if (std::strlen(new_owner)) {
-      r = g_dbus_connection_signal_subscribe(
-          dbus_obj->gdbus_connection_, adk::dbus::kHdmiConfigService,
-          adk::dbus::kStreamConfigIface, "DetectedFormat", nullptr, nullptr,
-          G_DBUS_SIGNAL_FLAGS_NONE, dbus_obj->hdmiDetectedFormatCb, user_data,
-          nullptr);
-      if (r == 0) {
-        g_print("Dbus::onNameAcquired unable to subscribe for "
-                "HdmiDetectedFormat \n");
-      }
-    }
-    return;
-  }
-
-  if (std::string(name) == std::string(adk::dbus::kSpdifConfigService)) {
-    if (std::strlen(new_owner)) {
-      r = g_dbus_connection_signal_subscribe(
-          dbus_obj->gdbus_connection_, adk::dbus::kSpdifConfigService,
-          adk::dbus::kStreamConfigIface, "DetectedFormat", nullptr, nullptr,
-          G_DBUS_SIGNAL_FLAGS_NONE, dbus_obj->spdifDetectedFormatCb, user_data,
-          nullptr);
-      if (r == 0) {
-        g_print("Dbus::onNameAcquired unable to subscribe for "
-                "SpdifDetectedFormat \n");
-      }
-    }
-    return;
-  }
-}
-
-void Dbus::hdmiDetectedFormatCb(GDBusConnection * /*connection*/,
-                                const gchar * /*sender_name*/,
-                                const gchar *object_path,
-                                const gchar * /*interface_name*/,
-                                const gchar * /*signal_name*/,
-                                GVariant *parameters, gpointer user_data) {
-  g_print("Dbus::hdmiDetectedFormatCb \n");
-  Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
-  dbus_obj->hdmi_detected_format_listener_(object_path, parameters);
-}
 void Dbus::spdifDetectedFormatCb(GDBusConnection * /*connection*/,
                                  const gchar * /*sender_name*/,
                                  const gchar *object_path,
@@ -310,6 +319,16 @@ void Dbus::spdifDetectedFormatCb(GDBusConnection * /*connection*/,
   g_print("Dbus::spdifDetectedFormatCb \n");
   Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
   dbus_obj->spdif_detected_format_listener_(object_path, parameters);
+}
+void Dbus::hdmiDetectedFormatCb(GDBusConnection * /*connection*/,
+                                const gchar * /*sender_name*/,
+                                const gchar *object_path,
+                                const gchar * /*interface_name*/,
+                                const gchar * /*signal_name*/,
+                                GVariant *parameters, gpointer user_data) {
+  g_print("Dbus::hdmiDetectedFormatCb \n");
+  Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
+  dbus_obj->hdmi_detected_format_listener_(object_path, parameters);
 }
 
 // sender_name of this callback would be useful when the interface names are

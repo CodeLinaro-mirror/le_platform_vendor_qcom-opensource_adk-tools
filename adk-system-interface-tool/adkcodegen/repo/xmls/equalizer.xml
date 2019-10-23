@@ -50,8 +50,8 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             <method name="GetPresetDetails"
                 description="Get the Preset details of equalizer effect">
                 <arg name="Preset" type="s" direction="in"/>
-                <arg name="Property" type='#/adk:types/adk:type[@name="Property"]#' direction="out"/>
-                <adk:override fmt="a{sv}"/>
+                <arg name="Property" type='#/adk:types/adk:type[@name="Property"]#' direction="out"
+                override_fmt="a{sv}"/>
             </method>
             <method name="SetCustomProperty"
                 description="set custom frequencies in equalizer effect">
@@ -67,8 +67,8 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
                 description="List of presets available on the equalizer">
             </property>
             <property name="Property" type='#/adk:types/adk:type[@name="Property"]#' access="read"
-                description="Details of the current active equalizer preset">
-            <adk:override fmt="a{sv}"/>
+                description="Details of the current active equalizer preset"
+                override_fmt="a{sv}">
             </property>
         </interface>
     </object>

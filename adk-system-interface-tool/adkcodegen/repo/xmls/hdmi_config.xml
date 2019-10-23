@@ -36,7 +36,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
                 description="Actual decoded sampling frequency information on HDMI stream">
             </property>
             <property name="DecChConfig" type="u" access="readwrite"
-                description="Decoded channel configuration recognition 2.0, 3.0, etc of HDMI stream">
+                description="Decoded channel configuration recognition. check gst-inspect of decoder plugin for ch config">
             </property>
 
             <method name="DecodeRestart"
@@ -71,35 +71,8 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             </property>
         </interface>
 
-        <interface name="com.qti.loopback.stream.DTSX.config">
-            <property name="DrcPercent" type="ai" access="readwrite"
-                description="Dynamic Range Control">
-            </property>
-            <property name="SampleRate" type="u" access="read"
-                description="Stream sample rate recognition">
-            </property>
-            <property name="StreamType" type="i" access="read"
-                description="Detail type of DTS stream">
-            </property>
-            <property name="ProgChMask" type="u" access="read"
-                description="Channel setting for DTSX decoder and post processing">
-            </property>
-            <property name="SetDialogControl" type="i" access="read"
-                description="Dialog control availability - Available or not available">
-            </property>
-        </interface>
-
-        <interface name="com.qti.loopback.stream.DTSHD.config">
-            <property name="ExtensionMask" type="u" access="read"
-                description="Extension mask - Detail type of DTS stream">
-            </property>
-            <property name="ProgChMask" type="u" access="read"
-                description="Channel setting for DTS decoder and post processing">
-            </property>
-        </interface>
-
         <interface name="com.qti.loopback.stream.MAT.config">
-            <property name="StreamType" type="i" access="read"
+            <property name="StreamType" type="s" access="read"
                 description="Detail type of MAT stream">
             </property>
             <property name="FbbCh" type="u" access="read"
@@ -114,7 +87,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
         </interface>
 
         <interface name="com.qti.loopback.stream.PCM.config">
-            <property name="ChConfig" type="u" access="read"
+            <property name="ChConfig" type="s" access="read"
                 description="Contents channel configuration">
             </property>
             <property name="SamplingRate" type="u" access="read"
@@ -122,13 +95,5 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             </property>
         </interface>
 
-        <interface name="com.qti.loopback.stream.DSD.config">
-            <property name="ChConfig" type="u" access="read"
-                description="Contents channel configuration">
-            </property>
-            <property name="SamplingRate" type="u" access="read"
-                description="Decode sampling frequency">
-            </property>
-        </interface>
     </object>
 </node>

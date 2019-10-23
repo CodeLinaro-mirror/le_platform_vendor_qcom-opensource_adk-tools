@@ -47,7 +47,8 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
                 <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="invalidates"/>
             </property>
             <property name="Zones" type="a(#/adk:types/adk:type[@name='Info']#)" access="read"
-                description="Details of all the zones">
+                description="Details of all the zones"
+                override_fmt="a{sv}">
                 <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="invalidates"/>
             </property>
         </interface>

@@ -53,6 +53,7 @@ ch.setLevel(logging.INFO)
 ch.setFormatter(formatter)
 logger.addHandler(ch)
 
+
 def generate_attr_strings(out, types, user_def):
     """
     Generate string var names for only member types
@@ -81,11 +82,14 @@ def generate(user_json="user.json", out_dir="out", cache_enabled="OFF"):
     Generate interface handlers and attribute classes
     :param user_json: Location of user json files
     :param out_dir: The output directory
+    :return: success status of the generation
     """
+    success = True
     try:
         if not os.path.exists(user_json):
             logger.error("Invalid file specified")
-            return
+            success &= False
+            return success
 
         if not os.path.exists(out_dir):
             os.mkdir(os.path.realpath(out_dir))
@@ -94,7 +98,8 @@ def generate(user_json="user.json", out_dir="out", cache_enabled="OFF"):
 
         if not os.path.exists(template_dir):
             logger.error("Templates not found")
-            return
+            success &= False
+            return success
 
         p = JsonParser(user_json=user_json, repo_json=os.path.join(os.path.dirname(os.path.abspath(__file__)), "repo", "repo.json"))
         user_def = p.parse()
@@ -117,8 +122,10 @@ def generate(user_json="user.json", out_dir="out", cache_enabled="OFF"):
                     renderer.render(in_file=os.path.join(template_dir, in_f), out_dir=out_dir)
                 except Exception as e:
                     logger.error("Failed to process %s with exception %s" % (in_f, str(e)))
+                    success &= False
                     import traceback
                     traceback.print_exc()
+                    return success
         else:
             for in_f in ["attribute_classes.h.jinja2",
                          "adk_system_interface.cc.jinja2",
@@ -129,28 +136,36 @@ def generate(user_json="user.json", out_dir="out", cache_enabled="OFF"):
                     renderer.render(in_file=os.path.join(template_dir, in_f), out_dir=out_dir)
                 except Exception as e:
                     logger.error("Failed to process %s with exception %s" % (in_f, str(e)))
+                    success &= False
                     import traceback
                     traceback.print_exc()
+                    return success
             try:
                 logger.debug("Rendering interface_handlers.cc ...")
                 renderer.render(os.path.join(template_dir, "interface_handlers_no_cache.cc.jinja2"), "interface_handlers.cc", out_dir)
             except Exception as e:
                 logger.error("Failed to process %s with exception %s" % ("interface_handlers_no_cache.cc.jinja2", str(e)))
+                success &= False
                 import traceback
                 traceback.print_exc()
+                return success
 
             try:
                 logger.debug("Rendering interface_handlers.h ...")
                 renderer.render(os.path.join(template_dir, "interface_handlers_no_cache.h.jinja2"), "interface_handlers.h", out_dir)
             except Exception as e:
                 logger.error("Failed to process %s with exception %s" % ("interface_handlers_no_cache.h.jinja2", str(e)))
+                success &= False
                 import traceback
                 traceback.print_exc()
+                return success
 
         try:
             shutil.copy2(os.path.join(template_dir, "CMakeLists.txt"), out_dir)
         except Exception as e:
+            success &= False
             logger.error("Failed to copy CMakeLists.txt to out dir with ex %s" % str(e))
+            return success
 
         for in_f in ["dbus.h.jinja2", "dbus.cc.jinja2", "dbus_strings.h.jinja2"]:
             try:
@@ -160,17 +175,24 @@ def generate(user_json="user.json", out_dir="out", cache_enabled="OFF"):
                 renderer.render(in_file=os.path.join(template_dir, in_f), out_dir=os.path.join(out_dir, "internal_api"))
             except Exception as e:
                 logger.error("Failed to process %s with exception %s" % (in_f, str(e)))
+                success &= False
                 import traceback
                 traceback.print_exc()
+                return success
 
         try:
             shutil.copyfile(os.path.join(template_dir, "CMakeLists_internal_api.txt"),
                             os.path.join(out_dir, "internal_api", "CMakeLists.txt"))
         except Exception as e:
+            success &= False
             logger.error("Failed to copy CMakeLists.txt to out dir with ex %s" % str(e))
+            return success
 
     except Exception as ex:
         logger.error("Error occured %s" % str(ex))
+        success &= False
+        return success
+    return success
 
 def main():
     import argparse
@@ -203,8 +225,15 @@ def main():
     if args.debug:
         logger.setLevel(logging.DEBUG)
 
-    generate(user_json=args.user_json, out_dir=args.out_dir, cache_enabled=args.cache_enabled)
-
+    success = generate(user_json=args.user_json, out_dir=args.out_dir, cache_enabled=args.cache_enabled)
+    if not success:
+        logger.info("*********Failed to generate code **********")
+        logger.info("deleting out directory %s" %args.out_dir)
+        import shutil
+        shutil.rmtree(args.out_dir)
+    else:
+        logger.info("*********Code generation successful**********")
+        logger.info("code generated in %s" % args.out_dir)
 
 if __name__ == "__main__":
     main()

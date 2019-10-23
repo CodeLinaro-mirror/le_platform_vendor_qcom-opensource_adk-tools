@@ -133,9 +133,21 @@ bool startAdkSystemInterface() {
             g_print("Hdmi Detected Format : %s \n", detected_format.c_str());
 
             if (detected_format == "DDP") {
-                g_print("Signal Hdmi ddp custom channel map %d \n", static_cast<int>(properties_handler->readHdmiDDPCustomChMap()));
-                g_print("Signal Hdmi ddp lfe status %d \n", static_cast<int>(properties_handler->readHdmiDDPLfe()));
-                g_print("Signal Hdmi ddp dual mono %d \n", static_cast<int>(properties_handler->readHdmiDDPDualMono()));
+                ErrorCode result = ADK_SI_OK;
+                uint32_t prop_value;
+                std::tie(result, prop_value) = properties_handler->readHdmiDDPCustomChMap();
+                if (result == ADK_SI_OK) {
+                    g_print("Signal Hdmi ddp custom channel map %lu \n", static_cast<unsigned long>(prop_value));
+                }
+                int32_t value;
+                std::tie(result, value) = properties_handler->readHdmiDDPLfe();
+                if (result == ADK_SI_OK) {
+                    g_print("Signal Hdmi ddp lfe status %d \n", static_cast<int>(value));
+                }
+                std::tie(result, value) = properties_handler->readHdmiDDPDualMono();
+                if (result == ADK_SI_OK) {
+                    g_print("Signal Hdmi ddp dual mono %d \n", static_cast<int>(value));
+                }
             }
         });
 
@@ -145,9 +157,21 @@ bool startAdkSystemInterface() {
             g_print("Spdif detected format : %s \n", detected_format.c_str());
         });
 
-    g_print("Hdmi ddp custom channel map %d \n", static_cast<int>(properties_handler->readHdmiDDPCustomChMap()));
-    g_print("Hdmi ddp lfe status %d \n", static_cast<int>(properties_handler->readHdmiDDPLfe()));
-    g_print("Hdmi ddp dual mono %d \n", static_cast<int>(properties_handler->readHdmiDDPDualMono()));
+    ErrorCode result = ADK_SI_OK;
+    uint32_t prop_value;
+    std::tie(result, prop_value) = properties_handler->readHdmiDDPCustomChMap();
+    if (result == ADK_SI_OK) {
+        g_print("Hdmi ddp custom channel map %lu \n", static_cast<unsigned long>(prop_value));
+    }
+    int32_t value;
+    std::tie(result, value) = properties_handler->readHdmiDDPLfe();
+    if (result == ADK_SI_OK) {
+        g_print("Hdmi ddp lfe status %d \n", static_cast<int>(value));
+    }
+    std::tie(result, value) = properties_handler->readHdmiDDPDualMono();
+    if (result == ADK_SI_OK) {
+        g_print("Hdmi ddp dual mono %d \n", static_cast<int>(value));
+    }
 
     std::string format = "DDP";
     methods_handler->hdmiDecodeRestart(format);

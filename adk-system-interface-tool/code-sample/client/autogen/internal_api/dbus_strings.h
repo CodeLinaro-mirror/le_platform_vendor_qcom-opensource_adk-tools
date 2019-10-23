@@ -49,6 +49,8 @@ const char kFreedesktopDBusPropertiesIface[] =
 const char kFreedesktopDBusObjectManagerIface[] =
     "org.freedesktop.DBus.ObjectManager";
 const char kDdpConfigIface[] = "com.qti.loopback.stream.DDP.config";
+const char kPcmConfigIface[] = "com.qti.loopback.stream.PCM.config";
+const char kMatConfigIface[] = "com.qti.loopback.stream.MAT.config";
 const char kStreamConfigIface[] = "com.qti.loopback.stream.config";
 
 } // namespace dbus
