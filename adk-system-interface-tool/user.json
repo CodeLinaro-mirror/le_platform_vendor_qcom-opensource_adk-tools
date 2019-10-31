@@ -1,0 +1,39 @@
+{
+    "signals": {
+        "HdmiDetectedFormat": "#S@HdmiConfig#@@#I@StreamConfig#S#DetectedFormat#",
+        "SpdifDetectedFormat": "#S@SpdifConfig#@@#I@StreamConfig#S#DetectedFormat#"
+    },
+    "properties": {
+        "HdmiDDPDrcmode": "#S@HdmiConfig#@@#I@DdpConfig#P#Drcmode#",
+        "SpdifDDPStreamType": "#S@SpdifConfig#@@#I@DdpConfig#P#Streamtype#",
+        "HdmiMATFbach": "#S@HdmiConfig#@@#I@MatConfig#P#Fbach#",
+        "SpdifDDPLfe": "#S@SpdifConfig#@@#I@DdpConfig#P#Lfeon#",
+        "SpdifPCMsamplingRate": "#S@SpdifConfig#@@#I@PcmConfig#P#Samplingrate#",
+        "HdmiDDPLfe": "#S@HdmiConfig#@@#I@DdpConfig#P#Lfeon#",
+        "HdmiDecChConfig": "#S@HdmiConfig#@@#I@StreamConfig#P#Decchconfig#",
+        "HdmiDDPAudioCodingMode": "#S@HdmiConfig#@@#I@DdpConfig#P#Audiocodingmode#",
+        "SpdifDDPDualMono": "#S@SpdifConfig#@@#I@DdpConfig#P#Dualmono#",
+        "SpdifMATFbach": "#S@SpdifConfig#@@#I@MatConfig#P#Fbach#",
+        "SpdifMATFbbch": "#S@SpdifConfig#@@#I@MatConfig#P#Fbbch#",
+        "HdmiDDPDualMono": "#S@HdmiConfig#@@#I@DdpConfig#P#Dualmono#",
+        "SpdifDecChConfig": "#S@SpdifConfig#@@#I@StreamConfig#P#Decchconfig#",
+        "HdmiMATStreamtype": "#S@HdmiConfig#@@#I@MatConfig#P#Streamtype#",
+        "HdmiPCMsamplingRate": "#S@HdmiConfig#@@#I@PcmConfig#P#Samplingrate#",
+        "HdmiDDPStreamType": "#S@HdmiConfig#@@#I@DdpConfig#P#Streamtype#",
+        "HdmiDDPCustomChMap": "#S@HdmiConfig#@@#I@DdpConfig#P#Customchmap#",
+        "SpdifPCMChConfig": "#S@SpdifConfig#@@#I@PcmConfig#P#Chconfig#",
+        "HdmiPCMChConfig": "#S@HdmiConfig#@@#I@PcmConfig#P#Chconfig#",
+        "SpdifDDPAudioCodingMode": "#S@SpdifConfig#@@#I@DdpConfig#P#Audiocodingmode#",
+        "SpdifDDPDrcmode": "#S@SpdifConfig#@@#I@DdpConfig#P#Drcmode#",
+        "SpdifDDPCustomChMap": "#S@SpdifConfig#@@#I@DdpConfig#P#Customchmap#",
+        "HdmiDecSamplFreq": "#S@HdmiConfig#@@#I@StreamConfig#P#Decsamplfreq#",
+        "SpdifMATStreamtype": "#S@SpdifConfig#@@#I@MatConfig#P#Streamtype#",
+        "SpdifMATTrueHdSync": "#S@SpdifConfig#@@#I@MatConfig#P#Truehdsync#",
+        "HdmiMATFbbch": "#S@HdmiConfig#@@#I@MatConfig#P#Fbbch#",
+        "SpdifDecSamplFreq": "#S@SpdifConfig#@@#I@StreamConfig#P#Decsamplfreq#",
+        "HdmiMATTrueHdSync": "#S@HdmiConfig#@@#I@MatConfig#P#Truehdsync#"
+    },
+    "methods": {
+        "HdmiDecodeRestart": "#S@HdmiConfig#@@#I@StreamConfig#M#DecodeRestart#"
+    }
+}
