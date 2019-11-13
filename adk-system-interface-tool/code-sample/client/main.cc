@@ -118,8 +118,9 @@ bool startAdkSystemInterface() {
                     static_cast<int>(prop_attr.getHdmiDDPAudioCodingMode()));
             }
             if (changed_properties.find(std::string(adk::kHdmiDDPStreamType)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb hdmi ddp StreamType status %d \n",
-                    static_cast<int>(prop_attr.getHdmiDDPStreamType()));
+                std::string stream_type = prop_attr.getHdmiDDPStreamType();
+                g_print("main::propertiesChangedCb hdmi ddp StreamType status %s \n",
+                    stream_type.c_str());
             }
             if (changed_properties.find(std::string(adk::kHdmiDecSamplFreq)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb hdmi DecSamplFreq status %d \n",
@@ -174,8 +175,9 @@ bool startAdkSystemInterface() {
                     static_cast<int>(prop_attr.getSpdifDDPAudioCodingMode()));
             }
             if (changed_properties.find(std::string(adk::kSpdifDDPStreamType)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb hdmi Spdif StreamType status %d \n",
-                    static_cast<int>(prop_attr.getSpdifDDPStreamType()));
+                std::string stream_type = prop_attr.getSpdifDDPStreamType();
+                g_print("main::propertiesChangedCb hdmi Spdif StreamType status %s \n",
+                    stream_type.c_str());
             }
             if (changed_properties.find(std::string(adk::kSpdifDecSamplFreq)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DecSamplFreq status %d \n",
@@ -252,9 +254,10 @@ bool startAdkSystemInterface() {
                 if (result == ADK_SI_OK) {
                     g_print("Hdmi DDP Audio Coding Config Signal -> %d \n", static_cast<int>(value));
                 }
-                std::tie(result, value) = properties_handler->readHdmiDDPStreamType();
+                std::string stream_type;
+                std::tie(result, stream_type) = properties_handler->readHdmiDDPStreamType();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DDP Stream Type Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DDP Stream Type Signal -> %s \n", stream_type.c_str());
                 }
                 std::string format = "DDP";
                 methods_handler->hdmiDecodeRestart(format);
@@ -282,9 +285,10 @@ bool startAdkSystemInterface() {
                 if (result == ADK_SI_OK) {
                     g_print("Hdmi DD Audio Coding Config Signal -> %d \n", static_cast<int>(value));
                 }
-                std::tie(result, value) = properties_handler->readHdmiDDPStreamType();
+                std::string stream_type;
+                std::tie(result, stream_type) = properties_handler->readHdmiDDPStreamType();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DD Stream Type Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DD Stream Type Signal -> %s \n", stream_type.c_str());
                 }
                 std::string format = "DD";
                 methods_handler->hdmiDecodeRestart(format);
@@ -364,9 +368,10 @@ bool startAdkSystemInterface() {
                 if (result == ADK_SI_OK) {
                     g_print("Spdif DDP Audio Coding Config Signal -> %d \n", static_cast<int>(value));
                 }
-                std::tie(result, value) = properties_handler->readSpdifDDPStreamType();
+                std::string stream_type;
+                std::tie(result, stream_type) = properties_handler->readSpdifDDPStreamType();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DDP Stream Type Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DDP Stream Type Signal -> %s \n", stream_type.c_str());
                 }
                 std::string format = "DDP";
                 methods_handler->hdmiDecodeRestart(format);
@@ -395,9 +400,10 @@ bool startAdkSystemInterface() {
                 if (result == ADK_SI_OK) {
                     g_print("Spdif DD Audio Coding Config Signal -> %d \n", static_cast<int>(value));
                 }
-                std::tie(result, value) = properties_handler->readSpdifDDPStreamType();
+                std::string stream_type;
+                std::tie(result, stream_type) = properties_handler->readSpdifDDPStreamType();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DD Stream Type Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DD Stream Type Signal -> %s \n", stream_type.c_str());
                 }
                 std::string format = "DD";
                 methods_handler->hdmiDecodeRestart(format);
