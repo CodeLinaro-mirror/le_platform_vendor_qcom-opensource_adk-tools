@@ -1,28 +1,14 @@
 {
+    "signals": {
+        "HdmiDetectedFormat": "#S@HdmiConfig#@@#I@StreamConfig#S#DetectedFormat#",
+        "SpdifDetectedFormat": "#S@SpdifConfig#@@#I@StreamConfig#S#DetectedFormat#"
+    },
     "properties": {
-        "StreamConfigurations": {
-            "type": "object",
-            "properties": {
-                "decodedSampleFrequency": {
-                    "adk_map": "#S@HdmiConfig#@@#O@StreamConfig#@@#I@StreamConfig#P#Decsamplfreq#"
-                },
-                "decoderChannelConfig": {
-                    "adk_map": "#S@HdmiConfig#@@#O@StreamConfig#@@#I@StreamConfig#P#Decchconfig#"
-                }
-            }
-        }
+        "HdmiDDPCustomChMap": "#S@HdmiConfig#@@#I@DdpConfig#P#Customchmap#",
+        "HdmiDDPLfe": "#S@HdmiConfig#@@#I@DdpConfig#P#Lfeon#",
+        "HdmiDDPDualMono": "#S@HdmiConfig#@@#I@DdpConfig#P#Dualmono#"
     },
     "methods": {
-        "decodeRestart": {
-            "adk_map": "#S@HdmiConfig#@@#O@StreamConfig#@@#I@StreamConfig#M#DecodeRestart#"
-        }
-    },
-    "signals": {
-        "spdifDetectedFormat": {
-            "adk_map": "#S@SpdifConfig#@@#O@StreamConfig#@@#I@StreamConfig#S#DetectedFormat#"
-        },
-        "detectedFormat": {
-            "adk_map": "#S@HdmiConfig#@@#O@StreamConfig#@@#I@StreamConfig#S#DetectedFormat#"
-        }
+        "HdmiDecodeRestart": "#S@HdmiConfig#@@#I@StreamConfig#M#DecodeRestart#"
     }
 }

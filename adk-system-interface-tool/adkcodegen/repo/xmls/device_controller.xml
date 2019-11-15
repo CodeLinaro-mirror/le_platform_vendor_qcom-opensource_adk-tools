@@ -36,7 +36,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
                 description="Current active source">
             </property>
             <property name="CurrentSinks" type="as" access="readwrite"
-                description="Current active strings">
+                description="Current active sinks">
             </property>
             <property name="AvailableSources" type="as" access="read"
                 description="All available sources on the system">

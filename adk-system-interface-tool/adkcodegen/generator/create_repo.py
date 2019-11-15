@@ -35,13 +35,11 @@ import logging
 from collections import OrderedDict
 from types import SimpleNamespace
 
-
 FORMAT = '%(asctime)-15s %(message)s'
 logging.basicConfig(format=FORMAT)
 
 logger = logging.getLogger("CreateRepository")
 logger.setLevel(logging.INFO)
-
 
 class DBusTypes:
 
@@ -94,58 +92,145 @@ class DBusTypes:
                 return False
         return True
 
-
-# TODO Make this part of parse context
 AdkTypes = OrderedDict()
-
 
 class TypeDescriptor:
     """
-    Info on Type object
+    Helper info for all types
+    Dump should not be required as each type uses different properties of this
+    descriptor
     """
-    def __init__(self, cpp_type, dbus_fmt=None, is_adk_type=True,
-                 is_array=False, is_dict=False, key_type=None):
+
+    def __init__(self, cpp_type, dbus_fmt=None,
+                 is_array=False, is_dict=False, key_type=None, is_struct=None):
+        # cpp_type should be some basic type or adk type without any vector or unordered_map
+        # if complete cpp_type is required, use complete_cpp_type function
+        # cpp_type resolution usually happens in ElemType parse_dbus_fmt function
+        # or in DbusXmlParse parse function for AdkTypes
         self.cpp_type = cpp_type
-        self.is_adk_type = is_adk_type
-        if not dbus_fmt:
-            self.dbus_fmt = ""
-        else:
+        if dbus_fmt:
             self.dbus_fmt = dbus_fmt
+        else:
+            self.dbus_fmt = ""
         self.is_array = is_array
         self.is_dict = is_dict
         self.key_type = key_type
+        self.is_struct = is_struct
+
+    def complete_cpp_type(self):
+        logger.debug("TypeDescriptor: complete_cpp_type")
+        if self.is_array:
+            if self.is_dict:
+                return "std::unordered_map<%s, %s>" % (self.key_type, self.cpp_type)
+            return "std::vector<%s>" % self.cpp_type
+        else:
+            if self.is_dict:
+                return "std::pair<%s, %s>" % (self.key_type, self.cpp_type)
+        return self.cpp_type
 
     def __repr__(self):
         repr = {}
-        for k in ["is_array", "is_dict", "key_type", "cpp_type", "dbus_fmt", "is_adk_type"]:
+        for k in ["is_array", "is_dict", "key_type", "cpp_type", "dbus_fmt", "is_struct"]:
             if k.startswith("__") or hasattr(k, "__call__"):
                 continue
             repr[k] = getattr(self, k)
         return pprint.pformat(repr, indent=4)
 
     def dump(self):
-        return {"is_array": self.is_array, "is_dict": self.is_dict, "key_type": self.key_type,
-                "cpp_type": self.cpp_type, "dbus_fmt": self.dbus_fmt, "is_adk_type": self.is_adk_type}
+        return {"cpp_type": self.cpp_type, "dbus_fmt": self.dbus_fmt,
+               "is_array": self.is_array, "is_dict": self.is_dict,
+               "key_type": self.key_type, "is_struct": self.is_struct,
+               "complete_cpp_type": self.complete_cpp_type()
+               }
 
 
 class BaseType:
     """
-    Base Type
+    Base type to identify all types with
     """
+
+    def __init__(self):
+        self.type_descriptor = None
+        self.description = ""
+        self.resolved = False
+        self.members = {}
+        self.dependents = []
+
+    @staticmethod
+    def compute_dbus_fmt(type_inst):
+        """
+        Compute dbus format string based on the member types.
+        This takes all the member types as structs
+        and any overrides should be taken care after type creation
+        :param type_inst: Type instance
+        :return: DBus format of the Type arg
+        """
+        logger.debug("BaseType: compute_dbus_fmt")
+        assert isinstance(type_inst, BaseType) and type_inst.resolved, "Invalid type for compute_dbus_fmt"
+        if type_inst.type_descriptor.dbus_fmt:
+            return type_inst.type_descriptor.dbus_fmt
+        fmt = ""
+        for key in type_inst.order:
+            mem_info = type_inst.members[key]
+            assert mem_info.resolved, "Invalid type for compute_dbus_fmt"
+            logger.debug("compute_dbus_fmt member_name %s" % key)
+            logger.debug("compute_dbus_fmt of mem_info cpp_type %s" % mem_info.type_descriptor.cpp_type)
+            if ElemType.is_adk_type(mem_info):
+                fmt += + "#"+ BaseType.compute_dbus_fmt(AdkTypes[mem_info.type_descriptor.cpp_type]) + "#"
+            else:
+                fmt += mem_info.type_descriptor.dbus_fmt
+        return fmt
+
+
+    @staticmethod
+    def resolve_deps(type_inst):
+        """
+        Resolve the dependencies between AdkTypes
+        """
+
+        logger.debug("BaseType: resolve_deps")
+        assert isinstance(type_inst, AdkType), "Invalid Type for dependency resolution"
+
+        if type_inst.resolved:
+            for mem_key, mem_info in type_inst.members.items():
+                if not mem_info.resolved:
+                    if isinstance(AdkTypes[mem_info.type_descriptor.cpp_type], UnResolvedType):
+                        logger.debug("Can't resolve %s" % type_inst.type_descriptor.cpp_type)
+
+            for dep in type_inst.dependents:
+                assert isinstance(dep, AdkType), "Invalid dependency Type"
+                if_any = True
+                for dep_mem_key, dep_mem_info in dep.members.items():
+                    if dep_mem_info.type_descriptor.cpp_type == type_inst.type_descriptor.cpp_type:
+                        dep_mem_info.resolved = True
+                    if_any &= dep_mem_info.resolved
+
+                if if_any:
+                    dep.resolved = True
+                    BaseType.resolve_deps(dep)
+                    if dep.type_descriptor.dbus_fmt == "":
+                        dep.type_descriptor.dbus_fmt = BaseType.compute_dbus_fmt(dep)
+                    logger.debug("Resolved %s" % dep.type_descriptor.cpp_type)
+
+            type_inst.type_descriptor.dbus_fmt = BaseType.compute_dbus_fmt(type_inst)
+
+            logger.debug("Resolved %s" % type_inst.type_descriptor.cpp_type)
+
     def add_dependent(self, dep):
-        assert isinstance(dep, BaseType), "Trying to add Invalid type as dependent"
-        if dep.cpp_type not in [_.cpp_type for _ in self.dependents]:
+        logger.debug("BaseType: add_dependent")
+        assert isinstance(dep, AdkType), "Trying to add Invalid type as dependent"
+        if dep.type_descriptor.cpp_type not in [_.type_descriptor.cpp_type for _ in self.dependents]:
             self.dependents.append(dep)
 
     def __repr__(self):
         repr = {}
-        for k in ["desc", "dependents", "members", "resolved"]:
+        for k in ["type_descriptor", "dependents", "members", "resolved"]:
             if k.startswith("__") or hasattr(k, "__call__"):
                 continue
             if k == "dependents":
                 repr[k] = [_.cpp_type for _ in getattr(self, k)]
             elif k == "members":
-                repr[k] = {m: t.desc for m, t in getattr(self, k).items()}
+                repr[k] = {m: t.type_descriptor for m, t in getattr(self, k).items()}
             else:
                 try:
                     repr[k] = getattr(self, k)
@@ -153,23 +238,12 @@ class BaseType:
                     pass
         return pprint.pformat(repr, indent=4)
 
-    def dump(self):
-        desc_dump = None
-        if self.desc:
-            desc_dump = self.desc.dump()
-        return {"desc": desc_dump, "dependent_types": [_.cpp_type for _ in self.dependents],
-                "member_of": self.memberOf,
-                "members": {(n[0].lower() + n[1:]): _.dump() for n, _ in self.members.items()},
-                "order": [n[0].lower() + n[1:] for n in self.members.keys()], "resolved": self.resolved,
-                "description": self.description
-                }
-
 
 class UnResolvedType(BaseType):
     """
-    Type for which complete definition has not been found.
+    AdkType for which complete definition has not been found.
     """
-    def __init__(self, cpp_type, dependents=None, memberOf=None, description=None):
+    def __init__(self, cpp_type, dependents=None, description=None):
         logger.debug("Could not resolve_deps %s for now" % cpp_type)
         self.cpp_type = cpp_type
         if not dependents:
@@ -177,254 +251,254 @@ class UnResolvedType(BaseType):
         else:
             self.dependents = dependents
         self.resolved = False
-        self.is_adk_type = True
-        self.desc = None
+        self.type_descriptor = None
         self.members = {}
-        self.memberOf = memberOf
         self.description = description
+        self.order = []
+
+    def dump(self):
+        desc_dump = None
+        if self.type_descriptor:
+            desc_dump = self.type_descriptor.dump()
+        logger.debug("AdkType members dump in order %s" % self.members)
+        return {"desc": desc_dump, "dependent_types": [_.type_descriptor.cpp_type for _ in self.dependents],
+                "members": {(n[0].lower() + n[1:]): _.dump() for n, _ in self.members.items()},
+                "order": [n[0].lower() + n[1:] for n in self.order], "resolved": self.resolved,
+                "description": self.description
+                }
 
 
-class Type(BaseType):
+class AdkType(BaseType):
     """
-    Base Type for all type identifications.
+    Type for all AdkType identifications
     """
-    def __init__(self, desc, cpp_type=None, dependents=None, members=None, memberOf=None, description=None):
-        self.desc = desc
-        if not cpp_type:
-            self.cpp_type = self.desc.cpp_type
-        else:
-            self.cpp_type = cpp_type
-        if not self.desc.is_adk_type:
-            self.resolved = True
-        else:
-            # Always resolve_deps after creation is complete
-            self.resolved = False
+
+    def __init__(self, type_descriptor, dependents=None, members=None, description=None):
+        self.type_descriptor = type_descriptor
         if not dependents:
-            # Make sure each is type Type
             self.dependents = []
         else:
+            # Make sure each dependent is AdkType
             self.dependents = dependents
+
+        # resolved becomes true only at the end of creation and
+        # when all the dependents are also resolved
+        self.resolved = False
+        self.members = OrderedDict()
         if not members:
             self.members = {}
         else:
-            # Make sure each is type Type
             self.members = members
-        self.memberOf = memberOf
+
         self.description = description
-
-    @property
-    def is_adk_type(self):
-        return self.desc.is_adk_type
-
-    def complete_cpp_type(self):
-        if self.desc.is_array:
-            return "std::vector<%s>" % self.cpp_type
-        if self.desc.is_dict:
-            return "std::unordered_map<%s, %s>" % (self.desc.key_type, self.cpp_type)
-        return self.cpp_type
+        self.order = []
 
     def add_member(self, name, member):
         """
-        Add member to structure (Type)
-        :param name:
-        :param member:
-        :return:
+        Add member to the AdkType
+        :param name: name of the member
+        :param member: Member type to add
         """
-        # Check type
+        logger.debug("AdkType: add_member %s" % name)
         if name in self.members:
-            logger.debug("%s already added")
+            logger.debug("%s already added" % name)
             return
-        self.members[name] = member
-        self.resolved &= member.resolved
+
+        if isinstance(member, ElemType):
+            self.members[name] = member
+            self.resolved &= member.resolved
+            logger.debug("Adding member %s" %name)
+
+    @staticmethod
+    def Create(cpp_type=None, members=None, description=None, prefix=""):
+        """
+        Create AdkType based on cpp_type and members
+        :param cpp_type: name of the AdkType
+        :param members: attr members of AdkType
+        :param description: type description of the AdkType
+        :param prefix: namespace prefix of the AdkType
+        :return: AdkType object
+        """
+        logger.debug("AdkType: Create")
+        new_type = None
+        if members:
+            if len(members) > 0:
+                type_desc = TypeDescriptor(cpp_type=cpp_type)
+                if type_desc.cpp_type not in DBusTypes.CPP_NATIVE_TYPES:
+                    type_desc.cpp_type = prefix + type_desc.cpp_type
+                new_type = AdkType(type_desc, description=description)
+                if new_type.type_descriptor.cpp_type in AdkTypes and isinstance(AdkTypes[new_type.type_descriptor.cpp_type], UnResolvedType):
+                    new_type.dependents = AdkTypes[new_type.type_descriptor.cpp_type].dependents
+                elif new_type.type_descriptor.cpp_type not in AdkTypes:
+                    AdkTypes[new_type.type_descriptor.cpp_type] = new_type
+
+                mem = OrderedDict()
+                mem = members
+                new_type.order = mem.keys()
+                resolved = True
+                fmt = ""
+                for name, mem_info in mem.items():
+                    member_type = ElemType.Create(dbus_fmt=mem_info["cpp_type"], description=mem_info["description"])
+                    if member_type.type_descriptor.cpp_type in AdkTypes:
+                        logger.info("Member type entered %s in AdkTypes" % name)
+                        if isinstance(AdkTypes[member_type.type_descriptor.cpp_type], UnResolvedType) or not AdkTypes[member_type.type_descriptor.cpp_type].resolved:
+                            AdkTypes[member_type.type_descriptor.cpp_type].add_dependent(new_type)
+                            resolved = False
+                        else:
+                            fmt += "#" + member_type.type_descriptor.dbus_fmt + "#"
+                            resolved = True
+                    else:
+                        if member_type.type_descriptor.cpp_type not in DBusTypes.CPP_NATIVE_TYPES:
+                            logger.info("Member type %s entered creation of unresolved type" % name)
+                            AdkTypes[member_type.type_descriptor.cpp_type] = UnResolvedType(member_type.type_descriptor.cpp_type)
+                            AdkTypes[member_type.type_descriptor.cpp_type].add_dependent(new_type)
+                            resolved = False
+                        else:
+                            fmt += member_type.type_descriptor.dbus_fmt
+                            resolved = True
+                    new_type.add_member(name, member_type)
+                    mem_info[name] = member_type
+
+                new_type.resolved = resolved
+                if new_type.resolved:
+                    BaseType.resolve_deps(new_type)
+                    BaseType.compute_dbus_fmt(new_type)
+
+        logger.debug("AdkType: Create members at the end of create %s", new_type.members.keys())
+        return new_type
+
+    def dump(self):
+        desc_dump = None
+        if self.type_descriptor:
+            desc_dump = self.type_descriptor.dump()
+        return {"desc": desc_dump, "dependent_types": [_.type_descriptor.cpp_type for _ in self.dependents],
+                "members": {(n[0].lower() + n[1:]): _.dump() for n, _ in self.members.items()},
+                "order": [n[0].lower() + n[1:] for n in self.order], "resolved": self.resolved,
+                "description": self.description
+                }
+
+
+class ElemType(BaseType):
+    """
+    Base type for all properties, method and signal args and AdkType members
+    """
+    def __init__(self, descriptor, description=""):
+        self.type_descriptor = descriptor
+        self.description = description
+
+    @staticmethod
+    def is_adk_type(type_inst):
+        if type_inst.type_descriptor.cpp_type in AdkTypes:
+            return True
+        return False
 
     @staticmethod
     def parse_dbus_fmt(dbus_fmt):
         """
         Parse dbus type format
-        :param dbus_fmt:
-        :return:
+        :param dbus_fmt: dbus format of the element type
+        :return: TypeDescriptor object
         """
+        logger.debug("ElemType: parse_dbus_fmt")
         is_array = False
         is_dict = False
-        k_t = None
-        t = None
+        key_type = None
+        cpp_type = None
+        is_struct = None
 
         if dbus_fmt.startswith("{") or dbus_fmt.startswith("a{"):
             is_dict = True
             idx = dbus_fmt.index("{")
-            k_t = DBusTypes.FMT_MAP[dbus_fmt[idx + 1]]
+            key_type = DBusTypes.FMT_MAP[dbus_fmt[idx + 1]]
             if dbus_fmt[idx + 2] == "(":
-                t = dbus_fmt[idx + 3:-2]
-                assert dbus_fmt[-2] == ")" and dbus_fmt[-1] == "}", "Invalid format"
+                is_struct = True
+                if dbus_fmt[idx + 3] == "#":
+                    cpp_type = dbus_fmt[idx + 4:-3]
+                    assert dbus_fmt[-3] == "#" and dbus_fmt[-2] == ")" and dbus_fmt[-1] == "}" "Invalid format"
+                else:
+                    cpp_type = dbus_fmt[idx + 3:-2]
+                    assert dbus_fmt[-2] == ")" and dbus_fmt[-1] == "}", "Invalid format"
             else:
-                t = DBusTypes.FMT_MAP[dbus_fmt[idx + 2]]
+                cpp_type = DBusTypes.FMT_MAP[dbus_fmt[idx + 2]]
                 assert dbus_fmt[idx + 3] == "}", "Invalid format"
+            if dbus_fmt.startswith("a{"):
+                is_array = True
 
         elif dbus_fmt.startswith("("):
-            t = dbus_fmt[1:-1]
-            assert dbus_fmt[-1] == ")", "Invalid format"
+            is_struct = True
+            if dbus_fmt[1] == "#":
+                cpp_type = dbus_fmt[2:-2]
+                assert dbus_fmt[-2] == "#" and dbus_fmt[-1] == ")" , "Invalid format"
+            else:
+                cpp_type = dbus_fmt[1:-1]
+                assert dbus_fmt[-1] == ")", "Invalid format"
 
         elif dbus_fmt.startswith("/"):
-            t = dbus_fmt
+            cpp_type = dbus_fmt
 
         elif dbus_fmt.startswith("a("):
-            t = dbus_fmt[2:-1]
+            is_struct = True
+            if dbus_fmt[2] == "#":
+                cpp_type = dbus_fmt[3:-2]
+                assert dbus_fmt[-2] == "#" and dbus_fmt[-1] == ")" , "Invalid format"
+            else:
+                cpp_type = dbus_fmt[2:-1]
+                assert dbus_fmt[-1] == ")", "Invalid format"
             is_array = True
-            assert dbus_fmt[-1] == ")", "Invalid format"
 
         elif dbus_fmt.startswith("a"):
-            t = DBusTypes.FMT_MAP[dbus_fmt[1:]]
+            cpp_type = DBusTypes.FMT_MAP[dbus_fmt[1:]]
             is_array = True
 
+        elif dbus_fmt.startswith("#"):
+            cpp_type = dbus_fmt[1:-1]
+            assert dbus_fmt[-1] == "#", "Invalid format"
+
         elif dbus_fmt not in DBusTypes.FMT_MAP:
-            t = dbus_fmt
+            cpp_type = dbus_fmt
         else:
-            t = DBusTypes.FMT_MAP[dbus_fmt]
+            cpp_type = DBusTypes.FMT_MAP[dbus_fmt]
 
-        return TypeDescriptor(cpp_type=t, dbus_fmt=dbus_fmt, is_adk_type=False,
-                              is_array=is_array, is_dict=is_dict, key_type=k_t)
-
-    @staticmethod
-    def compute_dbus_fmt(tp):
-        """
-        Compute dbus format string based on the member types.
-        :param tp: Type instance
-        :return: DBus format of the Type arg
-        """
-        assert isinstance(tp, Type) and tp.resolved, "Invalid type for compute_dbus_fmt"
-        if tp.desc.dbus_fmt:
-            return tp.desc.dbus_fmt
-        fmt = ""
-        for mem_info in tp.members.values():
-            assert mem_info.resolved, "Invalid type for compute_dbus_fmt"
-            if mem_info.is_adk_type:
-                fmt += + "(" + Type.compute_dbus_fmt(mem_info) + ")"
-            else:
-                fmt += mem_info.desc.dbus_fmt
-        return fmt
+        return TypeDescriptor(cpp_type=cpp_type, dbus_fmt=dbus_fmt,
+                              is_array=is_array, is_dict=is_dict,
+                              key_type=key_type, is_struct=is_struct)
 
     @staticmethod
-    def resolve_deps(n_t):
+    def Create(dbus_fmt=None, description="", prefix=""):
         """
-        Resolve dependencies
-        :param n_t:
-        :return:
+        Create ElemType identifier based on Dbus format
+        :param dbus_fmt: the complete dbus_fmt received from parsed attr
+        :param description: ElemType description
+        :return: ElemType object
         """
-
-        assert isinstance(n_t, Type) and n_t.desc.is_adk_type, "Invalid type resolution requested"
-
-        logger.debug("Resolving dependencies on %s ..." % n_t.cpp_type)
-
-        for m_k, m_v in n_t.members.items():
-            if not m_v.resolved:
-                if len(m_v.dependents) > 0 or isinstance(AdkTypes[m_v.cpp_type], UnResolvedType):
-                    logger.debug("Cant resolve %s" % n_t.cpp_type)
-                    return
-
-        for dep in n_t.dependents:
-            if_any = True
-            for dep_m_k, dep_m_v in dep.members.items():
-                if dep_m_v.cpp_type == n_t.cpp_type:
-                    dep_m_v.resolved = True
-                if_any &= dep_m_v.resolved
-
-            if if_any:
-                dep.resolved = True
-                if dep.desc.dbus_fmt == "":
-                    dep.desc.dbus_fmt = Type.compute_dbus_fmt(dep)
-                Type.resolve_deps(dep)
-                logger.debug("Resolved %s" % dep.cpp_type)
-
-        logger.debug("Resolved %s" % n_t.cpp_type)
-
-        n_t.resolved = True
-        for m_k, m_v in n_t.members.items():
-            m_v.resolved = True
-            if m_v.is_adk_type and m_v.desc.dbus_fmt == "":
-                m_v.desc.dbus_fmt = Type.compute_dbus_fmt(m_v)
-
-
-    @staticmethod
-    def Create(cpp_type=None, dbus_fmt=None, members=None, memberOf=None, description=None, prefix=""):
-        """
-        Craete Type identifier based on Dbus format
-        :param cpp_type:
-        :param dbus_fmt:
-        :param members:
-        :param memberOf:
-        :param description:
-        :return:
-        """
-        n_t = None
-
-        # Ideally this should never happen. Types are expected to be derived from dbus_fmt mostly
-        if cpp_type in DBusTypes.CPP_NATIVE_TYPES:
-            if not dbus_fmt:
-                # Or derive it from FMT _MAP
-                raise Exception("dbus_fmt missing")
-            td = TypeDescriptor(cpp_type=cpp_type, dbus_fmt=dbus_fmt, is_adk_type=False)
-            return Type(td)
-
+        logger.debug("ElemType: Create")
+        new_type = None
         if dbus_fmt:
-            td = Type.parse_dbus_fmt(dbus_fmt)
-            if td.cpp_type not in DBusTypes.CPP_NATIVE_TYPES:
-                td.cpp_type = prefix + td.cpp_type
-            if memberOf:
-                n_t = Type(td, description=description, memberOf=memberOf.cpp_type)
-            else:
-                n_t = Type(td, description=description)
-            if td.is_adk_type:
-                if td.cpp_type in AdkTypes and isinstance(AdkTypes[td.cpp_type], UnResolvedType):
-                    n_t.dependents = AdkTypes[td.cpp_type].dependents
+            type_desc = ElemType.parse_dbus_fmt(dbus_fmt)
+            if type_desc.cpp_type not in DBusTypes.CPP_NATIVE_TYPES:
+                type_desc.cpp_type = prefix + type_desc.cpp_type
+                logger.debug("New type : %s" % type_desc.cpp_type)
+            new_type = ElemType(type_desc, description)
+            if new_type.type_descriptor.cpp_type in DBusTypes.CPP_NATIVE_TYPES:
+                new_type.resolved = True
+            elif ElemType.is_adk_type(new_type):
+                if not AdkTypes[new_type.type_descriptor.cpp_type].resolved or isinstance(AdkTypes[new_type.type_descriptor.cpp_type], UnResolvedType):
+                    new_type.resolved = False
                 else:
-                    if td.cpp_type not in AdkTypes:
-                        if memberOf:
-                            AdkTypes[td.cpp_type] = UnResolvedType(td.cpp_type, memberOf=memberOf.cpp_type)
-                        else:
-                            AdkTypes[td.cpp_type] = UnResolvedType(td.cpp_type)
-                    if not memberOf:
-                        # For cases that can be typedefed
-                        if td.cpp_type != n_t.cpp_type:
-                            AdkTypes[td.cpp_type].add_dependent(n_t)
-                    else:
-                        assert isinstance(memberOf, Type), "Invalid arg type"
-                        AdkTypes[td.cpp_type].add_dependent(memberOf)
-        elif members:
-            if len(members) > 0:
-                td = TypeDescriptor(cpp_type=cpp_type, is_adk_type=True)
-                if td.cpp_type not in DBusTypes.CPP_NATIVE_TYPES:
-                    td.cpp_type = prefix + td.cpp_type
-                n_t = Type(td, description=description)
-                if n_t.cpp_type in AdkTypes and isinstance(AdkTypes[n_t.cpp_type], UnResolvedType):
-                    n_t.dependents = AdkTypes[n_t.cpp_type].dependents
+                    new_type.resolved = True
+            else:
+                AdkTypes[new_type.type_descriptor.cpp_type] = AdkType.Create(new_type.type_descriptor.cpp_type)
+                new_type.resolved = False
 
-                # Ignore dbus_fmt
-                mem = OrderedDict()
-                resolved = True
-                if not dbus_fmt:
-                    fmt = ""
-                for n, m in members.items():
-                    m_t = Type.Create(dbus_fmt=m["cpp_type"], members=None, memberOf=n_t, description=m.get("description"), prefix=prefix)
-                    if m_t.is_adk_type:
-                        if isinstance(AdkTypes[m_t.cpp_type], UnResolvedType) or not AdkTypes[m_t.cpp_type].resolved:
-                            resolved = False
-                        else:
-                            if not dbus_fmt:
-                                fmt += "(" + m_t.desc.dbus_fmt + ")"
-                    else:
-                        if not dbus_fmt:
-                            fmt += m_t.desc.dbus_fmt
-                    n_t.add_member(n, m_t)
-                    mem[n] = m_t
-                n_t.resolved = resolved
-                if n_t.resolved and not dbus_fmt:
-                    n_t.desc.dbus_fmt = fmt
+        return new_type
 
-        else:
-            raise Exception("Invalid args")
-
-        return n_t
-
+    def dump(self):
+        desc_dump = None
+        if self.type_descriptor:
+            desc_dump = self.type_descriptor.dump()
+        return {"desc": desc_dump, "resolved": self.resolved,
+                "description": self.description
+                }
 
 class DBusService:
     """
@@ -465,10 +539,18 @@ class DBusService:
         """
         def __init__(self, path, *interfaces, **kwargs):
             self.path = path
+            self.path_ids = []
             self.service = kwargs.get("service", None)
             self.interfaces = {}
             for iface in interfaces:
                 self.add_interface(iface)
+            self.set_path_var()
+
+
+        def set_path_var(self):
+            for path_var in re.finditer(r'\'.*?\'', self.path):
+                self.path_ids.append(path_var.group().strip("'").strip("'"))
+
 
         def add_interface(self, iface):
             if not isinstance(iface, DBusService.Interface):
@@ -485,12 +567,14 @@ class DBusService:
 
         def __repr__(self):
             repr = {}
-            for k in ["path", "interfaces"]:
+            for k in ["path", "interfaces", "path_ids"]:
                 repr[k] = getattr(self, k)
             return pprint.pformat(repr, indent=4)
 
         def dump(self):
             out = {}
+            if len(path_ids) > 0:
+                out[path_ids] = self.path_ids
             for name, iface in self.interfaces.items():
                 out[name] = iface.dump()
             return out
@@ -514,12 +598,12 @@ class DBusService:
             if methods:
                 for method in methods:
                     if isinstance(method, DBusService.Method):
-                        self.methods.append(method)
+                        self.add_method(method)
 
             if signals:
                 for signal in signals:
                     if isinstance(signal, DBusService.Signal):
-                        self.signal.append(signal)
+                        self.add_signal(signal)
 
         def add_property(self, prop):
             if isinstance(prop, DBusService.Property):
@@ -578,11 +662,9 @@ class DBusService:
         Dbus property class
         """
 
-        def __init__(self, name, iface=None, cpp_type=None, type_desc=None, dbus_fmt="", access="r", description=None):
+        def __init__(self, name, iface=None, type_desc=None, access="r", description=None):
             self.name = name
             self.iface = iface
-            self.dbus_fmt = dbus_fmt
-            self.cpp_type = cpp_type
             self.type_desc = type_desc
             self.access = access
             self.description = description
@@ -595,7 +677,7 @@ class DBusService:
 
         def __repr__(self):
             repr = {}
-            for k in ["name", "iface", "cpp_type", "type_info", "dbus_fmt", "access", "description"]:
+            for k in ["name", "iface", "type_desc", "access", "description"]:
                 v = getattr(self, k)
                 # Below is to avoid infinite recursion when logger.debuging
                 if isinstance(v, DBusService.Interface):
@@ -609,8 +691,7 @@ class DBusService:
                 type_desc_dump = self.type_desc.dump()
             return {
                 "name": self.name,
-                "dbus_fmt": self.dbus_fmt,
-                "type_info": type_desc_dump,
+                "type_info": OrderedDict(sorted(type_desc_dump.items(), key=lambda x: x[0])),
                 "access": self.access,
                 "description": self.description
             }
@@ -657,9 +738,10 @@ class DBusService:
 
         def dump(self):
             return {
-                "name": self.name, "in_args": OrderedDict(((k, {"type_info": v.dump()}) for k, v in self.in_args.items())),
+                "name": self.name,
+                "in_args": OrderedDict(((k, {"type_info": OrderedDict(sorted(v.dump().items(), key=lambda x: x[0]))}) for k, v in self.in_args.items())),
                 "in_order": list(self.in_args.keys()),
-                "out_args": OrderedDict(((k, {"type_info": v.dump()}) for k, v in self.out_args.items())),
+                "out_args": OrderedDict(((k, {"type_info": OrderedDict(sorted(v.dump().items(), key=lambda x: x[0]))}) for k, v in self.out_args.items())),
                 "out_order": list(self.out_args.keys()),
                 "description": self.description
             }
@@ -672,13 +754,13 @@ class DBusService:
             self.name = name
             self.iface = iface
             self.associated_property = associated_property
-            self.args = {}
+            self.args = OrderedDict()
             self.description = description
 
             if args:
-                for arg in args.values():
-                    assert isinstance(arg, TypeDescriptor), "Invalid Argument type"
-                self.args = args
+                for arg in args:
+                    assert isinstance(list(arg.values())[0], TypeDescriptor), "Invalid Argument type"
+                    self.args.update(arg)
 
         def __repr__(self):
             repr = {}
@@ -693,7 +775,7 @@ class DBusService:
         def dump(self):
             return {
                 "name": self.name,
-                "args": {k: {"type_info": v.dump()} for k, v in self.args.items()},
+                "args": {k: {"type_info": OrderedDict(sorted(v.dump().items(), key=lambda x: x[0]))} for k, v in self.args.items()},
                 "order": list(self.args.keys()),
                 "description": self.description
             }
@@ -703,149 +785,141 @@ class DbusXmlParser:
     """
     Parses xmls that can be stored in a structured repository
     """
-
     DEFAULT_XMLNS = "http://adkcodegen/dbus_interface"
     ADK_TYPE_XMLNS = "http://adkcodegen/dbus_interface/adk_types"
 
     def __init__(self, *files):
         self.to_parse = list(*files)
         self.parsed_files = []
-        self.desc_t = {}
+        # parsed_data contains all the xml hierarchy in understandable dictionary format
+        self.parsed_data = {}
         self.ctx = SimpleNamespace()
         self.clear_context()
 
     def clear_context(self):
-        self.ctx.curr_file = None
+        self.ctx.current_file = None
         self.ctx.root = None
         self.ctx.namespace = ""
 
     def parse_property(self, prop_elem):
+        prop_name, prop_type = self.parse_attr(prop_elem)
+        new_type = ElemType.Create(prop_type, prop_elem.get("description"))
 
-        prop_name = prop_elem.get("name")
-        attrs = {}
-        for attr in prop_elem.findall("{%s}attr" % DbusXmlParser.ADK_TYPE_XMLNS):
-            n, t = self.parse_attr(attr)
-            attrs[n] = {"cpp_type": t, "description": attr.get("description")}
+        if prop_elem.get("override_fmt"):
+            new_type.type_descriptor.dbus_fmt = prop_elem.get("override_fmt")
+            if not ElemType.is_adk_type(new_type):
+                if new_type.type_descriptor.dbus_fmt.startswith("a"):
+                    new_type.type_descriptor.is_array = True
+                else:
+                    new_type.type_descriptor.is_array = False
+                if "{" in new_type.type_descriptor.dbus_fmt and "}" in new_type.type_descriptor.dbus_fmt:
+                    new_type.type_descriptor.is_dict = True
 
-        if len(attrs) > 0:
-            new_t = Type.Create(cpp_type=prop_name, members=attrs)
-            if prop_elem.get("override_fmt"):
-                new_t.desc.dbus_fmt = prop_elem.get("override_fmt")
-                if new_t.desc.dbus_fmt.startswith("a"):
-                    new_t.desc.is_array = True
-                elif "{" in new_t.desc.dbus_fmt and "}" in new_t.desc.dbus_fmt:
-                    new_t.desc.is_dict = True
-                    new_t.desc.is_array = False
-
-        else:
-            n, t = self.parse_attr(prop_elem)
-            new_t = Type.Create(dbus_fmt=t)
-            if prop_elem.get("override_fmt"):
-                new_t.desc.dbus_fmt = prop_elem.get("override_fmt")
-
-        if prop_name in AdkTypes and AdkTypes[prop_name].cpp_type != new_t.cpp_type:
+        if prop_name in AdkTypes and AdkTypes[prop_name].cpp_type != new_type.cpp_type:
             logger.debug("Conflicting types found for same property %s .. Ignoring this instance" % prop_name)
             return
 
-        if new_t.is_adk_type:
-            Type.resolve_deps(new_t)
-
-        cpp_type = new_t.cpp_type
-        if not new_t.is_adk_type:
-            cpp_type = new_t.desc.cpp_type
+        if ElemType.is_adk_type(new_type):
+            AdkType.resolve_deps(AdkTypes[new_type.type_descriptor.cpp_type])
 
         return DBusService.Property(prop_name,
-                                    dbus_fmt=new_t.desc.dbus_fmt,
-                                    cpp_type=cpp_type,
-                                    type_desc=new_t.desc,
+                                    type_desc=new_type.type_descriptor,
                                     access=prop_elem.get("access"),
                                     description=prop_elem.get("description"))
 
-    def parse_method(self, meth_elem):
-        out = {"in": [], "out": []}
-        method_name = meth_elem.get("name")
 
-        for arg in meth_elem.findall("{%s}arg" % DbusXmlParser.DEFAULT_XMLNS):
-            n, t = self.parse_attr(arg)
-            t = Type.Create(dbus_fmt=t)
+    def parse_method(self, method_elem):
+        args = {"in": [], "out": []}
+        method_name = method_elem.get("name")
 
-            if t.cpp_type not in DBusTypes.CPP_NATIVE_TYPES:
-                if t.cpp_type not in AdkTypes:
-                    AdkTypes[t.cpp_type] = t
-                Type.resolve_deps(AdkTypes[t.cpp_type])
-                t.resolved = AdkTypes[t.cpp_type].resolved
-                if arg.get("override_fmt"):
-                    t.desc.dbus_fmt = arg.get("override_fmt")
+        for arg in method_elem.findall("{%s}arg" % DbusXmlParser.DEFAULT_XMLNS):
+            arg_name, arg_type = self.parse_attr(arg)
+            arg_type = ElemType.Create(dbus_fmt=arg_type)
+
+            if ElemType.is_adk_type(arg_type):
+                AdkType.resolve_deps(AdkTypes[arg_type.type_descriptor.cpp_type])
+
+            if arg.get("override_fmt"):
+                arg_type.type_descriptor.dbus_fmt = arg.get("override_fmt")
+            if not ElemType.is_adk_type(arg_type):
+                if arg_type.type_descriptor.dbus_fmt.startswith("a"):
+                    arg_type.type_descriptor.is_array = True
                 else:
-                    t.desc.dbus_fmt = ""
-            out[arg.get("direction")].append({arg.get("name"): t.desc})
+                    arg_type.type_descriptor.is_array = False
+                if "{" in arg_type.type_descriptor.dbus_fmt and "}" in arg_type.type_descriptor.dbus_fmt:
+                    arg_type.type_descriptor.is_dict = True
 
-        return DBusService.Method(name=method_name, in_args=out["in"], out_args=out["out"],
-                                  description=meth_elem.get("description"))
+            args[arg.get("direction")].append({arg_name: arg_type.type_descriptor})
 
-    def parse_signal(self, sig_elem, iface):
-        args = OrderedDict()
-        sig_name = sig_elem.get("name")
-        if sig_elem.get("property"):
-            try:
-                iface.find(
-                    "./{%s}property[@name='%s']" % (DbusXmlParser.DEFAULT_XMLNS, sig_elem.get("property")))
-            except:
-                logger.debug("Failed to find %s " % sig_elem.get("property"))
-                return
+        return DBusService.Method(name=method_name, in_args=args["in"], out_args=args["out"],
+                                  description=method_elem.get("description"))
 
-        for arg in sig_elem.findall("{%s}arg" % DbusXmlParser.DEFAULT_XMLNS):
-            n, t = self.parse_attr(arg)
+    def parse_signal(self, signal_elem):
+        args = []
+        sig_name = signal_elem.get("name")
 
-            t = Type.Create(dbus_fmt=t)
-            if t.cpp_type not in DBusTypes.CPP_NATIVE_TYPES:
-                if t.cpp_type not in AdkTypes:
-                    AdkTypes[t.cpp_type] = t
-                Type.resolve_deps(AdkTypes[t.cpp_type])
-                t.resolved = AdkTypes[t.cpp_type].resolved
-            args[n] = t.desc
+        for arg in signal_elem.findall("{%s}arg" % DbusXmlParser.DEFAULT_XMLNS):
+            arg_name, arg_type = self.parse_attr(arg)
 
-        return DBusService.Signal(name=sig_name, associated_property=sig_elem.get("property"), args=args,
-                                  description=sig_elem.get("description"))
+            arg_type = ElemType.Create(dbus_fmt=arg_type)
 
-    def parse_attr(self, attr, **namespace):
+            if ElemType.is_adk_type(arg_type):
+                AdkType.resolve_deps(AdkTypes[arg_type.type_descriptor.cpp_type])
+
+            if arg.get("override_fmt"):
+                arg_type.type_descriptor.dbus_fmt = arg.get("override_fmt")
+                if not ElemType.is_adk_type(arg_type):
+                    if arg_type.type_descriptor.dbus_fmt.startswith("a"):
+                        arg_type.type_descriptor.is_array = True
+                    else:
+                        arg_type.type_descriptor.is_array = False
+                    if "{" in arg_type.type_descriptor.dbus_fmt and "}" in arg_type.type_descriptor.dbus_fmt:
+                        arg_type.type_descriptor.is_dict = True
+
+            args.append({arg_name: arg_type.type_descriptor})
+
+        return DBusService.Signal(name=sig_name, args=args,
+                                  description=signal_elem.get("description"))
+
+
+    def parse_attr(self, attr_elem, **namespace):
         """
-        Parses adk:attr / attr tag
-        :param attr:
-        :param namespace:
-        :return:
+        parses any atomic element like property, arg or attr
+        :param attr_elem: xml element for the atomic item
+        :param namespace: xml namespace associated with the element
+        :return: attr name and full type
         """
-        _n = attr.get("name")
-        _t = attr.get("type")
+        _name = attr_elem.get("name")
+        _type = attr_elem.get("type")
         if not namespace:
             namespace = {"adk": DbusXmlParser.ADK_TYPE_XMLNS}
-        # There must be a better way
-        _n_t = ""
+
+        _fulltype = ""
         start_pos = 0
-        for xpath in re.finditer(r'\([\.]?/.*?\)', _t):
-            _n_t += _t[start_pos:xpath.start()]
+        for xpath in re.finditer(r'#[\.]?/.*?#', _type):
+            _fulltype += _type[start_pos:xpath.start()]
             logger.debug("Search for %s " % xpath.group().strip("(").strip(")"))
             try:
-                if xpath.group().startswith("(."):
+                if xpath.group().startswith("#."):
                     # Use relative path
-                    _n_t += "(" + self.ctx.namespace + attr.find(xpath.group().strip("(").strip(")"), namespace).get("name") + ")"
+                    _fulltype += "#" + self.ctx.namespace + attr_elem.find(xpath.group().strip("#").strip("#"), namespace).get("name") + "#"
                 else:
-                    _n_t += "(" + self.ctx.namespace + self.ctx.root.find("./" + xpath.group().strip("(").strip(")"), namespace).get("name") + ")"
+                    _fulltype += "#" + self.ctx.namespace + self.ctx.root.find("./" + xpath.group().strip("#").strip("#"), namespace).get("name") + "#"
             except Exception as e:
-                _n_t = re.search(r'@name=[\'"](.*?)[\'"]', _t).group(1)
-                logger.debug("Using %s as unresolved type for now" % _n_t)
-                return _n, _n_t
+                _fulltype = re.search(r'@name=[\'"](.*?)[\'"]', _type).group(1)
+                logger.debug("Using %s as unresolved type for now" % _fulltype)
+                return _name, _fulltype
             start_pos = xpath.end()
         if start_pos > 0:
-            return _n, _n_t + _t[start_pos:]
+            logger.debug("fulltype %s" %_fulltype)
+            return _name, _fulltype + _type[start_pos:]
         else:
-            return _n, _t
+            return _name, _type
 
     def parse(self, file="", key_discovered_cb=None):
         """
-        XML parsing starts here
-        :param file:
-        :return:
+        XML parsing
+        :param file: File name to parse
         """
         import xml.etree.ElementTree as ET
         if file not in self.parsed_files and file not in self.to_parse:
@@ -855,10 +929,9 @@ class DbusXmlParser:
             if len(f.strip()) == 0:
                 continue
             logger.info("PARSE %s" % f)
-            self.ctx.curr_file = f
+            self.ctx.current_file = f
             try:
                 xml = ET.parse(f)
-                # Assuming the file follows dbus introspection formatting.
                 root = xml.getroot()
                 logger.debug(root.tag)
                 if root.tag != "{%s}node" % DbusXmlParser.DEFAULT_XMLNS:
@@ -872,29 +945,28 @@ class DbusXmlParser:
                     self.ctx.namespace = ""
 
                 for adk_type in root.findall("adk:types/adk:type", {"adk": DbusXmlParser.ADK_TYPE_XMLNS}):
-                    name = adk_type.get("name")
-                    attrs = {}
+                    adk_type_name = adk_type.get("name")
+                    attrs = OrderedDict()
                     for attr in adk_type.findall("adk:attr", {"adk": DbusXmlParser.ADK_TYPE_XMLNS}):
-                        n, t = self.parse_attr(attr)
-                        attrs[n] = {"cpp_type": t, "description": attr.get("description", None)}
+                        attr_name, attr_type = self.parse_attr(attr)
+                        attrs[attr_name] = {"cpp_type": attr_type, "description": attr.get("description", None)}
 
                     if len(attrs) > 0:
-                        AdkTypes[self.ctx.namespace + name] = Type.Create(cpp_type=name, members=attrs,
-                                                                          description=adk_type.get("description"),
-                                                                          prefix=self.ctx.namespace)
+                        logger.debug("parsed AdkType attrs %s" %  attrs)
+                        AdkTypes[self.ctx.namespace + adk_type_name] = AdkType.Create(cpp_type=adk_type_name,
+                                                                                      members=attrs,
+                                                                                      description=adk_type.get("description"),
+                                                                                      prefix=self.ctx.namespace)
                     else:
-                        AdkTypes[self.ctx.namespace + name] = Type.Create(dbus_fmt=adk_type.get("type"),
-                                                                          description=adk_type.get("description"),
-                                                                          prefix=self.ctx.namespace)
+                        logger.info("No members to create an AdkType")
+                    AdkType.resolve_deps(AdkTypes[self.ctx.namespace + adk_type_name])
 
-                    Type.resolve_deps(AdkTypes[self.ctx.namespace + name])
-
-                if root.get("name") not in self.desc_t:
-                    self.desc_t[root.get("name")] = DBusService(root.get("name"))
+                if root.get("name") not in self.parsed_data:
+                    self.parsed_data[root.get("name")] = DBusService(root.get("name"))
 
                 for x_obj in root.findall("{%s}object" % DbusXmlParser.DEFAULT_XMLNS):
-                    obj = DBusService.Object(x_obj.get("path"), service=self.desc_t[root.get("name")])
-                    self.desc_t[root.get("name")].add_object(obj)
+                    obj = DBusService.Object(x_obj.get("path"), service=self.parsed_data[root.get("name")])
+                    self.parsed_data[root.get("name")].add_object(obj)
 
                     for interface in x_obj.findall("{%s}interface" % DbusXmlParser.DEFAULT_XMLNS):
                         iface = DBusService.Interface(interface.get("name"), obj=obj)
@@ -906,7 +978,7 @@ class DbusXmlParser:
                                     if key_discovered_cb:
                                         key_discovered_cb(new_prop)
                             elif ch.tag == "{%s}signal" % DbusXmlParser.DEFAULT_XMLNS:
-                                new_sig = self.parse_signal(ch, interface)
+                                new_sig = self.parse_signal(ch)
                                 if iface.add_signal(new_sig):
                                     if key_discovered_cb:
                                         key_discovered_cb(new_sig)
@@ -917,7 +989,7 @@ class DbusXmlParser:
                                         key_discovered_cb(new_method)
 
                         obj.add_interface(iface)
-                    self.desc_t[root.get("name")].add_object(obj)
+                    self.parsed_data[root.get("name")].add_object(obj)
 
             except Exception as e:
                 logger.error("FAILED to parse %s with error %s" % (f, str(e)))
@@ -932,25 +1004,36 @@ def main():
 
     def key_discovered(item):
         if isinstance(item, DBusService.Property):
-            key = KeyGen(item.iface.obj.service.name, obj_path=item.iface.obj.path, iface=item.iface.name,
+            key = KeyGen(item.iface.obj.service.name, iface=item.iface.name,
                          prop=item.name)
             data["properties"][key] = item.dump()
-            data["properties"][key].update({"svc": item.iface.obj.service.name, "obj_path": item.iface.obj.path,
-                                            "iface": item.iface.name, "supported": True})
+            data["properties"][key].update({"svc": item.iface.obj.service.name,
+                                            "obj_path": item.iface.obj.path,
+                                            "iface": item.iface.name})
+            if len(item.iface.obj.path_ids) > 0:
+                data["properties"][key].update({"path_ids": item.iface.obj.path_ids})
         elif isinstance(item, DBusService.Method):
-            key = KeyGen(item.iface.obj.service.name, obj_path=item.iface.obj.path, iface=item.iface.name,
+            key = KeyGen(item.iface.obj.service.name, iface=item.iface.name,
                          method=item.name)
             data["methods"][key] = item.dump()
-            data["methods"][key].update({"svc": item.iface.obj.service.name, "obj_path": item.iface.obj.path,
-                                         "iface": item.iface.name, "supported": True})
+            data["methods"][key].update({"svc": item.iface.obj.service.name,
+                                         "obj_path": item.iface.obj.path,
+                                         "iface": item.iface.name})
+            if len(item.iface.obj.path_ids) > 0:
+                data["methods"][key].update({"path_ids": item.iface.obj.path_ids})
         elif isinstance(item, DBusService.Signal):
-            key = KeyGen(item.iface.obj.service.name, obj_path=item.iface.obj.path, iface=item.iface.name,
+            key = KeyGen(item.iface.obj.service.name, iface=item.iface.name,
                          sig=item.name)
             data["signals"][key] = item.dump()
-            data["signals"][key].update({"svc": item.iface.obj.service.name, "obj_path": item.iface.obj.path,
-                                         "iface": item.iface.name, "supported": True})
+            data["signals"][key].update({"svc": item.iface.obj.service.name,
+                                         "obj_path": item.iface.obj.path,
+                                         "iface": item.iface.name})
+            if len(item.iface.obj.path_ids) > 0:
+                data["signals"][key].update({"path_ids": item.iface.obj.path_ids})
+
 
     parser = argparse.ArgumentParser(description='ADK interface Repository creator')
+
     parser.add_argument("--xml-dir",
                         dest="xml_path",
                         action="store",
@@ -964,15 +1047,16 @@ def main():
                         help="Enable debug logs")
 
     args = parser.parse_args()
-
     if args.debug:
         logger.setLevel(logging.DEBUG)
 
-    xmlparser = DbusXmlParser([os.path.join(args.xml_path, x) for x in os.listdir(args.xml_path)])
-    xmlparser.parse(key_discovered_cb=key_discovered)
-    dump_dict = {"Types": {k: v.dump() for k, v in AdkTypes.items()}}
-    logger.debug("***************")
-    dump_dict["dbus_info"] = data
+    xml_parser = DbusXmlParser([os.path.join(args.xml_path, x) for x in os.listdir(args.xml_path)])
+    xml_parser.parse(key_discovered_cb=key_discovered)
+    dump_dict = OrderedDict()
+    dump_dict = {"Types": {k : OrderedDict(sorted(v.dump().items(), key=lambda x: x[0])) for k,v in AdkTypes.items()}}
+    logger.debug("*************")
+    dump_dict["dbus_info"] = OrderedDict(sorted(data.items(), key=lambda x: x[0]))
+    dump_dict = OrderedDict(sorted(dump_dict.items(), key=lambda x: x[0]))
     repo_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "repo")
     f = open(os.path.join(repo_dir, "repo.json"), "w")
     f.write(json.dumps(dump_dict, indent=4))
@@ -981,3 +1065,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

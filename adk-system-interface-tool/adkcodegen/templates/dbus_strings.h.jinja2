@@ -34,24 +34,23 @@ namespace adk {
 namespace dbus {
 // dbus service destinations
 const char kFreedesktopDBusService[] = "org.freedesktop.DBus";
-{% for svc in get_all_dbus_svc(iface_def) %}
-const char {{getConstStringDef(svc=svc)}}[] = "{{svc}}";
+{% for svc in get_all_dbus_svc(user_def) %}
+const char {{get_const_string_def(svc=svc)}}[] = "{{svc}}";
 {% endfor %}
 
-// dbus object paths
+// dbus mandatory object paths
 const char kFreedesktopDBusObjPath[] = "/org/freedesktop/DBus";
 const char kFreedesktopDBusObjectManagerObjPath[] = "/";
-{% for obj_path in get_all_dbus_obj(iface_def) %}
-const char {{getConstStringDef(obj_path=obj_path)}}[] = "{{obj_path}}";
+{% for obj_path in get_static_dbus_obj_paths(user_def) %}
+const char {{get_const_string_def(obj_path=obj_path)}}[] = "{{obj_path}}";
 {% endfor %}
-
 
 // dbus interfaces
 const char kFreedesktopDBusIface[] = "org.freedesktop.DBus";
 const char kFreedesktopDBusPropertiesIface[] = "org.freedesktop.DBus.Properties";
 const char kFreedesktopDBusObjectManagerIface[] = "org.freedesktop.DBus.ObjectManager";
-{% for iface in get_all_dbus_ifaces(iface_def) %}
-const char {{getConstStringDef(iface=iface)}}[] = "{{iface}}";
+{% for iface in get_all_dbus_ifaces(user_def) %}
+const char {{get_const_string_def(iface=iface)}}[] = "{{iface}}";
 {% endfor %}
 
 }  // namespace dbus

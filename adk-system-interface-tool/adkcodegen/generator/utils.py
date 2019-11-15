@@ -89,21 +89,21 @@ def generate_key(svc=None, obj_path=None, iface=None, prop=None, sig=None, metho
         key += "@@#O@" + getConstStringDef(obj_path=obj_path)[1:-7] + "#"
 
     if iface:
-        assert svc and obj_path, "Can't generate key without service name and object path"
+        assert svc, "Can't generate key without service name"
         key += "@@#I@" + getConstStringDef(iface=iface)[1:-5] + "#"
 
     if prop:
-        assert svc and obj_path and iface, "Can't generate key without service name, object path and interface name"
+        assert svc and iface, "Can't generate key without service name and interface name"
         key += "P#" + getConstStringDef(prop=prop)[1:] + "#"
         return key
 
     if sig:
-        assert svc and obj_path and iface, "Can't generate key without service name, object path and interface name"
+        assert svc and iface, "Can't generate key without service name and interface name"
         key += "S#" + sig + "#"
         return key
 
     if method:
-        assert svc and obj_path and iface, "Can't generate key without service name, object path and interface name"
+        assert svc and iface, "Can't generate key without service name and interface name"
         key += "M#" + method + "#"
         return key
 

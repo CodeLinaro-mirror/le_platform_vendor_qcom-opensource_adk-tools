@@ -33,25 +33,33 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
     <adk:types>
         <adk:type name="UserConfig"
-            description="Support type for user configs in each zone profile">
-            <adk:attr name="Id" type="q"/>
-            <adk:attr name="ConfigName" type="s"/>
-            <adk:attr name="ChannelCount" type="q"/>
-            <adk:attr name="ChannelList" type="as"/>
+            description="Helper type for user configs in each zone profile">
+            <adk:attr name="Id" type="q" description="Unique Id of a configuration"/>
+            <adk:attr name="ConfigName" type="s"
+                description="Name of configuration i.e, 'stereo','5.1' etc."/>
+            <adk:attr name="ChannelCount" type="q"
+                description="Indicates total channel count for a user configuration"/>
+            <adk:attr name="ChannelList" type="as"
+                description="List of channels for a user configuration. Eg: front-left, front-right etc."/>
         </adk:type>
     </adk:types>
 
-    <object path="/com/qualcomm/qti/adk/audiomanager/zones/1/1" >
+    <object path="/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'/'profile_id'" >
         <interface name="com.qualcomm.qti.adk.audiomanager.profile_configuration">
-            <method name="SetConfig">
-                <arg type="q" direction="in"/>
+            <method name="SetConfig"
+                description="Sets the config to given channel configuration id.">
+                <arg name="ConfigId" type="q" direction="in"/>
             </method>
-            <property name="UserConfigCount" type="q" access="read">
+            <property name="UserConfigCount" type="q" access="read"
+                description="Indicates available user channel configuration count.">
                 <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="invalidates"/>
             </property>
-            <property name="ActiveConfigId" type="q" access="read">
+            <property name="ActiveConfigId" type="q" access="read"
+                description="Indicates id of active channel configuration">
             </property>
-            <property name="UserConfigs" type="a(/adk:types/adk:type[@name='UserConfig'])" access="read">
+            <property name="UserConfigs" type="a(#/adk:types/adk:type[@name='UserConfig']#)" access="read"
+                description="Details of a specific user configuration."
+                override_fmt="a{sv}">
                 <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="invalidates"/>
             </property>
         </interface>

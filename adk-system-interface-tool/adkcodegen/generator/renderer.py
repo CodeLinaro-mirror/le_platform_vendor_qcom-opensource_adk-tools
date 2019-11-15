@@ -35,50 +35,26 @@ import logging
 from subprocess import call
 from jinja2 import Template, Environment, FileSystemLoader, contextfunction
 from types import SimpleNamespace
-from .utils import getConstStringDef as getConstString
+from .utils import getConstStringDef, getConstStringAttr
 
 logger = logging.getLogger('adk_code_generator')
-
 
 class Filters:
     """
     Jinja filters to format names
     """
     @staticmethod
-    def lower_case_snake(x):
+    def lower_snake_case(x):
         return re.sub('([a-z0-9])([A-Z])', r'\1_\2', x).lower().replace(".", "_").replace("/", "_")
 
     @staticmethod
-    def conv_func_name(x):
+    def upper_camel_case(x):
         return "".join([_[0].upper() + _[1:] for _ in re.split("_|\\.", x)])
 
     @staticmethod
-    def conv_lower_camel(x):
-        return x[0].lower() + x[1:]
-
-    @staticmethod
-    def remove_namespace_prefix(x):
-        return x.rsplit("::", 1)[-1]
-
-    @staticmethod
-    def strip_dbus_domain_prefix(x):
-        if "." in x:
-            return x.split(".", 1)[-1]
-        elif "/" in x:
-            return x.lstrip("/").split("/", 1)[-1].lstrip("/")
-        return x
-
-    @staticmethod
-    def conv_dbus_obj(x):
-        return x.replace(".", "/")
-
-    @staticmethod
-    def conv_enum_name(x):
-        return Filters.conv_func_name(x)
-
-    @staticmethod
-    def conv_func_name_partial(x):
-        return Filters.conv_func_name(x)
+    def lower_camel_case(x):
+        l_string = "".join([_[0].upper() + _[1:] for _ in re.split("_|\\.", x)])
+        return l_string[0].lower() + l_string[1:]
 
     @staticmethod
     def extract_module_submodule(x):
@@ -88,147 +64,140 @@ class Filters:
     def remove_namespace_from_type(x):
         return x.rsplit("::", 1)[-1]
 
+@contextfunction
+def get_const_string_def(context, **kwargs):
+    return getConstStringDef(**kwargs)
 
 @contextfunction
-def get_ipc_ifaces(context, iface):
-    """
-    Get dbus interfaces from properties
-    :param context: Jinja context
-    :param iface: Property objects
-    :return: List of dbus interfaces from props
-    """
-    ifaces = []
-    for prop in iface.properties:
-        try:
-            iface = SimpleNamespace()
-            iface.name = prop.adk_map.iface
-            iface.obj_path = prop.adk_map.obj_path
-            iface.svc = prop.adk_map.svc
-            if iface not in ifaces:
-                ifaces.append(iface)
-        except Exception as e:
-            logger.error("Failed to get interfaces from %s" % prop.name)
-    return ifaces
-
+def get_const_string_attr(context, attr):
+    return getConstStringAttr(attr)
 
 @contextfunction
-def get_unique_objects(context, adk_meta_data):
-    """
-    Get unique dbus objects from meta data
-    :param context: Jinja context
-    :param adk_meta_data: adk meta data
-    :return: list of unique dbus objects from meta data
-    """
-    uniq_objects = {}
-    for iface in adk_meta_data:
-        if iface.svc not in uniq_objects:
-            uniq_objects[iface.svc] = {}
-            if iface.object_path not in uniq_objects[iface.svc]:
-                uniq_objects[iface.svc][iface.object_path] = iface
-    out = []
-    for k, v in uniq_objects.items():
-        out += list(v.values())
-    return out
-
+def is_adk_type(context, adk_types, cpp_type):
+    if cpp_type in adk_types:
+        return 1
+    return 0
 
 @contextfunction
-def get_all_dbus_ifaces(context, iface_def):
+def has_path_ids(context, item):
+        return hasattr(item, 'path_ids')
+
+@contextfunction
+def get_all_dbus_ifaces(context, user_def):
     """
     Get all dbus interfaces
     :param context: Jinja caller context
-    :param iface_def: Interface definition
     :return: List of all dbus interfaces
     """
     ifaces = []
-    for iface, info in iface_def.items():
-        for property in info.properties:
-            if property.adk_map.iface not in ifaces:
-                ifaces.append(property.adk_map.iface)
-
-        for method in info.methods:
-            if method.adk_map.iface not in ifaces:
-                ifaces.append(method.adk_map.iface)
-
-        for signal in info.signals:
-            if signal.adk_map.iface not in ifaces:
-                ifaces.append(signal.adk_map.iface)
+    for prop, prop_info in user_def["properties"].items():
+        if prop_info.iface not in ifaces:
+            ifaces.append(prop_info.iface)
+    for meth, meth_info in user_def["methods"].items():
+        if meth_info.iface not in ifaces:
+            ifaces.append(meth_info.iface)
+    for sig, sig_info in user_def["signals"].items():
+        if sig_info.iface not in ifaces:
+            ifaces.append(sig_info.iface)
 
     return ifaces
 
-
 @contextfunction
-def get_all_dbus_svc(context, iface_def):
+def get_all_dbus_svc(context, user_def):
     """
     Get all dbus services
     :param context: Jinja caller context
-    :param iface_def: Interface definition
     :return: List of all dbus services
     """
     svc = []
-    for iface, info in iface_def.items():
-        for property in info.properties:
-            if property.adk_map.svc not in svc:
-                svc.append(property.adk_map.svc)
-        for method in info.methods:
-            if method.adk_map.svc not in svc:
-                svc.append(method.adk_map.svc)
-        for signal in info.signals:
-            if signal.adk_map.svc not in svc:
-                svc.append(signal.adk_map.svc)
+    for prop, prop_info in user_def["properties"].items():
+        if prop_info.svc not in svc:
+            svc.append(prop_info.svc)
+    for meth, meth_info in user_def["methods"].items():
+        if meth_info.svc not in svc:
+            svc.append(meth_info.svc)
+    for sig, sig_info in user_def["signals"].items():
+        if sig_info.svc not in svc:
+            svc.append(sig_info.svc)
+
     return svc
 
-
 @contextfunction
-def get_all_dbus_obj(context, iface_def):
+def get_ifaces(context, iface_def):
     """
-    Get all dbus object paths
+    get interface names for each element in iface_def
     :param context: Jinja caller context
-    :param iface_def: Interface definition
-    :return: List of all dbus object paths
+    :param iface_def: dictionary with iface
+    :return: List of interfaces
     """
-    obj_path = []
-    for iface, info in iface_def.items():
-        for property in info.properties:
-            if property.adk_map.obj_path not in obj_path:
-                obj_path.append(property.adk_map.obj_path)
+    ifaces = []
+    for iface, iface_info in iface_def.items():
+        if iface_info.iface not in ifaces:
+            ifaces.append(iface_info.iface)
 
-        for method in info.methods:
-            if method.adk_map.obj_path not in obj_path:
-                obj_path.append(method.adk_map.obj_path)
-
-        for signal in info.signals:
-            if signal.adk_map.obj_path not in obj_path:
-                obj_path.append(signal.adk_map.obj_path)
-    return obj_path
-
+    return ifaces
 
 @contextfunction
-def get_dbus_iface_user_prop_map(context, iface_def):
+def get_services(context, svc_def):
     """
-    Get All dbus interfaces referred to by a user interface class
+    get service names for each element in svc_def
     :param context: Jinja caller context
-    :param iface_def: Interface definition
-    :return: Map of user interface class and list of all dbus interfaces referred to by the class
+    :param svc_def: dictionary with service
+    :return: List of services
     """
-    iface_prop_map = {}
-    for iface, info in iface_def.items():
-        for property in info.properties:
-            if property.adk_map.iface not in iface_prop_map:
-                iface_prop_map[property.adk_map.iface] = [iface]
-            elif iface not in iface_prop_map[property.adk_map.iface]:
-                iface_prop_map[property.adk_map.iface].append(iface)
-    return iface_prop_map
+    svcs = []
+    for svc, svc_info in svc_def.items():
+        if svc_info.svc not in svcs:
+            svcs.append(svc_info.svc)
 
+    return svcs
 
 @contextfunction
-def getConstStringDef(context, **kwargs):
-    return getConstString(**kwargs)
-
+def get_ipc_ifaces(context, iface_def):
+    """
+    get the interface hierarchy from the iface definition items
+    :param context: Jinja caller context
+    :param iface_def: dictionary with iface
+    :return: list of dbus interface hierarchy
+    """
+    ifaces = []
+    for iface, iface_info in iface_def.items():
+        try:
+            if not hasattr(iface_info, 'path_ids'):
+                iface = SimpleNamespace()
+                iface.name = iface_info.iface
+                iface.svc = iface_info.svc
+                iface.obj_path = iface_info.obj_path
+                if iface not in ifaces:
+                    ifaces.append(iface)
+        except Exception as e:
+            logger.error("Failed to get interfaces from %s" %iface_info.name)
+    return ifaces
 
 @contextfunction
-def getAttrDef(context, attr):
-    return context.attr_strings[attr]
+def get_static_dbus_obj_paths(context, user_def):
+    """
+    get object paths list for the pre-defined ones
+    :param context: Jinja caller context
+    :param user_def: dictionary with user_definition
+    :return: list of predefined object paths
+    """
 
+    obj_paths = []
+    for prop, prop_info in user_def["properties"].items():
+        if prop_info.obj_path not in obj_paths:
+            if not hasattr(prop_info, 'path_ids'):
+                obj_paths.append(prop_info.obj_path)
+    for meth, meth_info in user_def["methods"].items():
+        if meth_info.obj_path not in obj_paths:
+            if not hasattr(meth_info, 'path_ids'):
+                obj_paths.append(meth_info.obj_path)
+    for sig, sig_info in user_def["signals"].items():
+        if sig_info.obj_path not in obj_paths:
+            if not hasattr(sig_info, 'path_ids'):
+                obj_paths.append(sig_info.obj_path)
+
+    return obj_paths
 
 @contextfunction
 def get_g_variant_type_api(context, type_name):
@@ -251,6 +220,30 @@ def get_g_variant_type_api(context, type_name):
     }
     return api_map[type_name]
 
+@contextfunction
+def get_garbage_value(context, type_name):
+    """
+    Get the corresponding default garbage values for each type
+    :param context: Jinja caller context
+    :param type_name: c++ type
+    :return: Appropriate garbage value
+    """
+
+    type_map = {
+        "int16_t": "0",
+        "uint16_t": "0",
+        "int32_t": "0",
+        "uint32_t": "0",
+        "int64_t": "0",
+        "uint64_t": "0",
+        "double": "0",
+        "std::string": "\"\"",
+        "bool": "false"
+    }
+
+    if type_name in type_map:
+        return type_map[type_name]
+    return "{}"
 
 class Renderer:
     """
@@ -260,7 +253,7 @@ class Renderer:
     def __init__(self, **data):
         self.data = data
 
-    def render(self, in_file=None, out_dir="."):
+    def render(self, in_file=None, out_file=None, out_dir="."):
         """
         Jinja renderer
         :param in_file: Template file
@@ -272,28 +265,28 @@ class Renderer:
             return
 
         env = Environment(loader=FileSystemLoader(os.path.dirname(os.path.realpath(in_file))), trim_blocks=True, lstrip_blocks=False)
-        env.filters["lower_case_snake"] = Filters.lower_case_snake
-        env.filters["conv_func_name"] = Filters.conv_func_name
-        env.filters["conv_enum_name"] = Filters.conv_enum_name
-        env.filters["remove_namespace_prefix"] = Filters.remove_namespace_prefix
-        env.filters["strip_dbus_domain_prefix"] = Filters.strip_dbus_domain_prefix
-        env.filters["conv_dbus_obj"] = Filters.conv_dbus_obj
-        env.globals["get_ipc_ifaces"] = get_ipc_ifaces
-        env.globals["get_unique_objects"] = get_unique_objects
-        env.filters["conv_func_name_partial"] = Filters.conv_func_name_partial
+        env.filters["lower_snake_case"] = Filters.lower_snake_case
+        env.filters["upper_camel_case"] = Filters.upper_camel_case
+        env.filters["lower_camel_case"] = Filters.lower_camel_case
         env.filters["extract_module_submodule"] = Filters.extract_module_submodule
-        env.filters["conv_class_name"] = Filters.conv_enum_name
-        env.globals["get_g_variant_type_api"] = get_g_variant_type_api
-        env.globals["get_dbus_iface_user_prop_map"] = get_dbus_iface_user_prop_map
+        env.filters["remove_namespace_from_type"] = Filters.remove_namespace_from_type
         env.globals["get_all_dbus_ifaces"] = get_all_dbus_ifaces
         env.globals["get_all_dbus_svc"] = get_all_dbus_svc
-        env.globals["getConstStringDef"] = getConstStringDef
-        env.globals["get_all_dbus_obj"] = get_all_dbus_obj
-        env.globals["get_attr_id"] = getAttrDef
-        env.filters["remove_namespace_from_type"] = Filters.remove_namespace_from_type
-        env.filters["conv_lower_camel"] = Filters.conv_lower_camel
+        env.globals["get_ifaces"] = get_ifaces
+        env.globals["is_adk_type"] = is_adk_type
+        env.globals["get_garbage_value"] = get_garbage_value
+        env.globals["get_g_variant_type_api"] = get_g_variant_type_api
+        env.globals["get_const_string_def"] = get_const_string_def
+        env.globals["get_const_string_attr"] = get_const_string_attr
+        env.globals["get_static_dbus_obj_paths"] = get_static_dbus_obj_paths
+        env.globals["has_path_ids"] = has_path_ids
+        env.globals["get_ipc_ifaces"] = get_ipc_ifaces
+        env.globals["get_services"] = get_services
 
-        out_f = os.path.join(out_dir, os.path.basename(in_file).rstrip(".jinja2"))
+        if out_file:
+            out_f = os.path.join(out_dir, os.path.basename(out_file))
+        else:
+            out_f = os.path.join(out_dir, os.path.basename(in_file).rstrip(".jinja2"))
         tmp = env.get_template(os.path.basename(in_file))
         f = open(out_f, "w")
         f.write(tmp.render(**self.data))
@@ -307,12 +300,11 @@ class Renderer:
         :param outfile: File to format
         :return:
         """
+
         try:
             if sys.platform.startswith("win"):
                 call([r"clang-format.exe", "-i", "-verbose", "-style=file", outfile])
-            elif sys.platform.startswith("linux"):
+            if sys.platform.startswith("linux"):
                 call([r"clang-format", "-i", "-verbose", "-style=file", outfile])
         except Exception as e:
             logger.info("Clang-formatting not applied ..")
-
-

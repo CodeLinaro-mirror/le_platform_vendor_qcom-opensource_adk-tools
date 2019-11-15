@@ -32,7 +32,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     namespace="Equalizer">
     <adk:types>
         <adk:type name="Property"
-            description="Support type to describe the property details of each equalizer preset">
+            description="Helper type to describe the property details of each equalizer preset">
             <adk:attr name="NoOfBands" type="q"/>
             <adk:attr name="MinBandLevel" type="n"/>
             <adk:attr name="MaxBandLevel" type="n"/>
@@ -41,30 +41,34 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
         </adk:type>
     </adk:types>
 
-    <object path="/com/qualcomm/qti/adk/audiomanager/effects/2698691200164124579377530216521319727">
+    <object path="/com/qualcomm/qti/adk/audiomanager/effects/'uuid'">
         <interface name="com.qualcomm.qti.adk.audiomanager.equalizer">
             <method name="Enable"
-                description="Enable Equalizer effect on system">
+                description="Set status of equalizer effect on the device">
                 <arg name="Enable" type="s" direction="in"/>
             </method>
-            <method name="GetPresetDetails">
+            <method name="GetPresetDetails"
+                description="Get the Preset details of equalizer effect">
                 <arg name="Preset" type="s" direction="in"/>
-                <arg name="Property" type='(/adk:types/adk:type[@name="Property"])' direction="out"/>
-                <adk:override fmt="a{sv}"/>
+                <arg name="Property" type='#/adk:types/adk:type[@name="Property"]#' direction="out"
+                override_fmt="a{sv}"/>
             </method>
-            <method name="SetCustomProperty">
+            <method name="SetCustomProperty"
+                description="set custom frequencies in equalizer effect">
                 <arg name="CustomProperty" type="an" direction="in"/>
             </method>
-            <property name="Enabled" type="b" access="readwrite">
+            <property name="Enabled" type="b" access="readwrite"
+                description="Current status of the equalizer effect">
             </property>
-            <property name="CurrentPreset" type="s" access="readwrite">
+            <property name="CurrentPreset" type="s" access="readwrite"
+                description="Current active preset of the equalizer effect">
             </property>
             <property name="Presets" type="as" access="read"
                 description="List of presets available on the equalizer">
             </property>
-            <property name="Property" type='(/adk:types/adk:type[@name="Property"])' access="read"
-                description="Details of the current active equalizer preset">
-            <adk:override fmt="a{sv}"/>
+            <property name="Property" type='#/adk:types/adk:type[@name="Property"]#' access="read"
+                description="Details of the current active equalizer preset"
+                override_fmt="a{sv}">
             </property>
         </interface>
     </object>

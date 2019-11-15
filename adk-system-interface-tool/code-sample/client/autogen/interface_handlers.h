@@ -1,3 +1,4 @@
+
 /*
  * Copyright (c) 2019, The Linux Foundation. All rights reserved.
  *
@@ -30,12 +31,13 @@
 #ifndef AUTOGEN_INTERNAL_API_INTERFACE_HANDLERS_H_
 #define AUTOGEN_INTERNAL_API_INTERFACE_HANDLERS_H_
 
-#include <functional>
 #include <gio/gio.h>
 #include <glib.h>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <string>
+#include <tuple>
 #include <unordered_map>
 #include <vector>
 
@@ -44,77 +46,207 @@
 #include "internal_api/dbus.h"
 
 namespace adk {
+class PropertiesHandler {
+ public:
+    explicit PropertiesHandler(Dbus *dbus);
+    ~PropertiesHandler() = default;
 
-class StreamConfigurationsHandler {
-public:
-  explicit StreamConfigurationsHandler(Dbus *dbus);
-  ~StreamConfigurationsHandler() = default;
+        std::tuple<ErrorCode, uint32_t> readSpdifMATFbbch(
+            );
 
-  uint32_t readDecodedSampleFrequency() {
-    return attr_.getDecodedSampleFrequency();
-  }
-  uint32_t readDecoderChannelConfig() {
-    return attr_.getDecoderChannelConfig();
-  }
-  void updateDecoderChannelConfig(const uint32_t &decoder_channel_config);
+            std::tuple<ErrorCode, int32_t> readSpdifDDPStreamType(
+            );
 
-  void setStreamConfigurationsListener(
-      const std::function<void(const StreamConfigurations &)> &listener) {
-    listeners_.emplace_back(listener);
-  }
+            std::tuple<ErrorCode, uint32_t> readHdmiDecChConfig(
+            );
 
-  StreamConfigurations getAllAttributes() { return attr_; }
+        ErrorCode updateHdmiDecChConfig(
+        uint32_t hdmi_dec_ch_config);
 
-private:
-  void readProperties();
-  StreamConfigurations
-  processHdmiConfigStreamConfigResponse(GVariantIter *response_iter);
+            std::tuple<ErrorCode, int32_t> readHdmiDDPLfe(
+            );
 
-private:
-  std::vector<std::function<void(const StreamConfigurations &)>> listeners_;
+            std::tuple<ErrorCode, uint32_t> readHdmiMATFbach(
+            );
 
-  StreamConfigurations attr_;
-  Dbus *dbus_;
+            std::tuple<ErrorCode, uint32_t> readSpdifDecChConfig(
+            );
 
-  std::mutex mutex_;
+        ErrorCode updateSpdifDecChConfig(
+        uint32_t spdif_dec_ch_config);
+
+            std::tuple<ErrorCode, uint32_t> readSpdifDDPCustomChMap(
+            );
+
+            std::tuple<ErrorCode, uint32_t> readHdmiMATTrueHdSync(
+            );
+
+            std::tuple<ErrorCode, uint32_t> readHdmiPCMsamplingRate(
+            );
+
+            std::tuple<ErrorCode, uint32_t> readHdmiDDPCustomChMap(
+            );
+
+            std::tuple<ErrorCode, uint32_t> readSpdifMATTrueHdSync(
+            );
+
+            std::tuple<ErrorCode, int32_t> readHdmiDDPStreamType(
+            );
+
+            std::tuple<ErrorCode, uint32_t> readHdmiDecSamplFreq(
+            );
+
+            std::tuple<ErrorCode, int32_t> readHdmiDDPAudioCodingMode(
+            );
+
+            std::tuple<ErrorCode, int32_t> readSpdifDDPAudioCodingMode(
+            );
+
+            std::tuple<ErrorCode, std::string> readSpdifPCMChConfig(
+            );
+
+            std::tuple<ErrorCode, std::string> readHdmiPCMChConfig(
+            );
+
+            std::tuple<ErrorCode, int32_t> readSpdifDDPLfe(
+            );
+
+            std::tuple<ErrorCode, int32_t> readSpdifDDPDualMono(
+            );
+
+            std::tuple<ErrorCode, int32_t> readHdmiDDPDualMono(
+            );
+
+            std::tuple<ErrorCode, std::vector<int32_t>> readHdmiDDPDrcmode(
+            );
+
+        ErrorCode updateHdmiDDPDrcmode(
+        std::vector<int32_t> hdmi_ddpdrcmode);
+
+            std::tuple<ErrorCode, uint32_t> readSpdifPCMsamplingRate(
+            );
+
+            std::tuple<ErrorCode, std::string> readHdmiMATStreamtype(
+            );
+
+            std::tuple<ErrorCode, uint32_t> readSpdifDecSamplFreq(
+            );
+
+            std::tuple<ErrorCode, uint32_t> readHdmiMATFbbch(
+            );
+
+            std::tuple<ErrorCode, uint32_t> readSpdifMATFbach(
+            );
+
+            std::tuple<ErrorCode, std::string> readSpdifMATStreamtype(
+            );
+
+            std::tuple<ErrorCode, std::vector<int32_t>> readSpdifDDPDrcmode(
+            );
+
+        ErrorCode updateSpdifDDPDrcmode(
+        std::vector<int32_t> spdif_ddpdrcmode);
+
+        
+
+    // obj_path and set of strings that suggest the changed properties.
+    void setPropertiesChangedListener(
+        const std::function<void(PropertiesAttr, const std::string &)> &listener) {
+        properties_changed_listeners_.emplace_back(listener);
+    }
+
+    void setObjIdMapChangedListener(
+        const std::function<void(const std::unordered_map<std::string, std::unordered_set<std::string>>)> &listener) {
+        obj_id_map_changed_listeners_.emplace_back(listener);
+    }
+
+ private:
+    void propertiesChangedCb(const std::string &obj_path,
+        const std::string &iface_name, GVariantIter *iter);
+
+        PropertiesAttr processMatConfigIfaceResponse(
+        const std::string& obj_path, GVariantIter *iter);
+        PropertiesAttr processDdpConfigIfaceResponse(
+        const std::string& obj_path, GVariantIter *iter);
+        PropertiesAttr processStreamConfigIfaceResponse(
+        const std::string& obj_path, GVariantIter *iter);
+        PropertiesAttr processPcmConfigIfaceResponse(
+        const std::string& obj_path, GVariantIter *iter);
+    
+ private:
+    Dbus *dbus_;
+    std::mutex mutex_;
+
+    std::vector<std::function<void(PropertiesAttr, const std::string &)>> properties_changed_listeners_;
+    std::vector<std::function<void(const std::unordered_map<std::string, std::unordered_set<std::string>>)>>
+        obj_id_map_changed_listeners_;
+
+    std::unordered_map<std::string, std::unordered_set<std::string>> obj_id_map_;
 };
 
 class MethodsHandler {
-public:
-  explicit MethodsHandler(Dbus *dbus) : dbus_{dbus} {}
-  ~MethodsHandler() = default;
+ public:
+    explicit MethodsHandler(Dbus *dbus);
+    ~MethodsHandler() = default;
 
-  void decodeRestart(const std::string &format);
+    void setObjIdMapChangedListener(
+        const std::function<void(const std::unordered_map<std::string, std::unordered_set<std::string>>)> &listener) {
+        obj_id_map_changed_listeners_.emplace_back(listener);
+    }
+            ErrorCode
+        hdmiDecodeRestart(
+                std::string
+                & in_arg);
+     private:
+    void interfacesAddedCb(const std::string &obj_path,
+        const std::string &iface_name, GVariantIter *iter);
 
-private:
-  Dbus *dbus_;
+ private:
+    Dbus *dbus_;
+    std::mutex mutex_;
+
+    std::vector<std::function<void(const std::unordered_map<std::string, std::unordered_set<std::string>>)>>
+        obj_id_map_changed_listeners_;
+
+    std::unordered_map<std::string, std::unordered_set<std::string>> obj_id_map_;
 };
 
 class SignalsHandler {
-public:
-  explicit SignalsHandler(Dbus *dbus);
-  ~SignalsHandler() = default;
+ public:
+    explicit SignalsHandler(Dbus *dbus);
+    ~SignalsHandler() = default;
 
-  void setDetectedFormatListener(
-      const std::function<void(const std::string &)> &listener) {
-    detected_format_listeners_.emplace_back(listener);
-  }
-  void setSpdifDetectedFormatListener(
-      const std::function<void(const std::string &)> &listener) {
-    spdif_detected_format_listeners_.emplace_back(listener);
-  }
+        void setHdmiDetectedFormatListener(
+        std::function<void(
+                        const std::string &,
+                        const std::string &
+        )> listener) {
+        hdmi_detected_format_listeners_.emplace_back(listener);
+    }
+        void setSpdifDetectedFormatListener(
+        std::function<void(
+                        const std::string &,
+                        const std::string &
+        )> listener) {
+        spdif_detected_format_listeners_.emplace_back(listener);
+    }
+    
+ private:
 
-private:
-  void callDetectedFormatListeners(GVariant *response);
-  void callSpdifDetectedFormatListeners(GVariant *response);
+        void callHdmiDetectedFormatListeners(const std::string& obj_path, GVariant *response);
+        void callSpdifDetectedFormatListeners(const std::string& obj_path, GVariant *response);
+    
+ private:
+    Dbus *dbus_;
+    std::mutex mutex_;
 
-private:
-  Dbus *dbus_;
-  std::vector<std::function<void(const std::string &)>>
-      detected_format_listeners_;
-  std::vector<std::function<void(const std::string &)>>
-      spdif_detected_format_listeners_;
-};
-} // namespace adk
+        std::vector<std::function<void(
+                const std::string &,
+                const std::string &)>> hdmi_detected_format_listeners_;
+        std::vector<std::function<void(
+                const std::string &,
+                const std::string &)>> spdif_detected_format_listeners_;
+    };
+}  // namespace adk
 
-#endif // AUTOGEN_INTERNAL_API_INTERFACE_HANDLERS_H_
+#endif  // AUTOGEN_INTERNAL_API_INTERFACE_HANDLERS_H_

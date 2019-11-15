@@ -37,139 +37,140 @@
 
 namespace adk {
 
+enum ErrorCode {
+    ADK_SI_OK,
+    ADK_SI_ERROR_FAILED,
+    ADK_SI_ERROR_NO_SERVICE,
+    ADK_SI_ERROR_NO_OBJECT,
+    ADK_SI_ERROR_TIMEOUT
+};
+
 {% for type_name, type_info in adk_types.items() -%}
 
-class {{type_name|conv_class_name}} {
+class {{type_name|upper_camel_case}} {
+{% if type_info.description %}
+/*
+ {{type_info.description.strip()}}
+*/
+{% endif %}
 
  public:
-    {{type_name|conv_class_name}}() = default;
-    ~{{type_name|conv_class_name}}() = default;
+    {{type_name|upper_camel_case}}() = default;
+    ~{{type_name|upper_camel_case}}() = default;
 
     {% for member, member_info in type_info.members.items() %}
-    {{member_info.complete_cpp_type()}} get{{member|conv_func_name_partial}}() { return {{member|lower_case_snake}}_; }
+    {{member_info.type_descriptor.complete_cpp_type()}} get{{member|upper_camel_case}}() { return {{member|lower_snake_case}}_; }
 
-    void set{{member|conv_func_name_partial}}(const {{member_info.complete_cpp_type()}} &{{member|lower_case_snake}}) {
-        {{member|lower_case_snake}}_ = {{member|lower_case_snake}};
-        changed_values_.emplace({{attr_strings[member]}});
+    void set{{member|upper_camel_case}}(const {{member_info.type_descriptor.complete_cpp_type()}} &{{member|lower_snake_case}}) {
+        {{member|lower_snake_case}}_ = {{member|lower_snake_case}};
+        changed_properties_.emplace({{attr_strings[member]}});
     }
     {% endfor %}
 
  public:
-    void clearChangedValues() { changed_values_.clear(); }
-    std::unordered_set<std::string> getChangedValues() { return changed_values_; }
+    void clearChangedProperties() { changed_properties_.clear(); }
+    std::unordered_set<std::string> getChangedProperties() { return changed_properties_; }
 
  private:
     {% for member, member_info in type_info.members.items() %}
-    {{member_info.complete_cpp_type()}} {{member|lower_case_snake}}_;{% if member_info.description %} /* {{member_info.description.strip()}} */{% endif %}
+    {{member_info.type_descriptor.complete_cpp_type()}} {{member|lower_snake_case}}_;
     {% endfor %}
 
-    std::unordered_set<std::string> changed_values_;
+    std::unordered_set<std::string> changed_properties_;
 };
 
 {% endfor %}
 
-{% for ifname, iface in iface_def.items() -%}
-{% if iface.type == "property" %}
-
-class {{ifname|conv_class_name}} {
-
+class PropertiesAttr {
  public:
-    {{ifname|conv_class_name}}() = default;
-    ~{{ifname|conv_class_name}}() = default;
+    PropertiesAttr() = default;
+    ~PropertiesAttr() = default;
 
-    {% for property in iface.properties|sort(attribute="name") %}
-    {{property.adk_map.cpp_type}} get{{property.name|conv_func_name_partial}}() { return {{property.name|lower_case_snake}}_; }
-
-    void set{{property.name|conv_func_name_partial}}(const {{property.adk_map.cpp_type}} &{{property.name|lower_case_snake}}) {
-        {{property.name|lower_case_snake}}_ = {{property.name|lower_case_snake}};
-        changed_values_.emplace({{attr_strings[property.name]}});
+    {% for prop_name, prop_info in user_def["properties"].items() %}
+    {{prop_info.type_desc.complete_cpp_type()}} get{{prop_name|upper_camel_case}}() {
+        return {{prop_name|lower_snake_case}}_;
+    }
+    void set{{prop_name|upper_camel_case}}({{prop_info.type_desc.complete_cpp_type()}} {{prop_name|lower_snake_case}}) {
+        {{prop_name|lower_snake_case}}_ = {{prop_name|lower_snake_case}};
+        changed_properties_.emplace({{attr_strings[member]}});
     }
     {% endfor %}
 
- public:
-    void clearChangedValues() { changed_values_.clear(); }
-    std::unordered_set<std::string> getChangedValues() { return changed_values_; }
+    void clearChangedProperties() { changed_properties_.clear(); }
+    std::unordered_set<std::string> getChangedProperties() { return changed_properties_; }
 
  private:
-    {% for property in iface.properties|sort(attribute="name") %}
-    {{property.adk_map.cpp_type}} {{property.name|lower_case_snake}}_;{% if property.description %}/* {{property.description.strip()}} */{% endif %}
+    {% for prop_name, prop_info in user_def["properties"].items() %}
+    {{prop_info.type_desc.complete_cpp_type()}} {{prop_name|lower_snake_case}}_;
     {% endfor %}
 
-    std::unordered_set<std::string> changed_values_;
+    std::unordered_set<std::string> changed_properties_;
 };
-{% elif iface.type == "method" %}
-{% set method_info = iface.methods[0] %}
-{% set method = ifname %}
 
-{% if method_info.adk_map.in_args.len() > 1 %}
-class {{method|conv_class_name}}In {
+{% for method, method_info in user_def["methods"].items() %}
+{% if method_info.in_args.len() > 1 %}
+class {{method|upper_camel_case}}In {
  public:
-    {{method|conv_class_name}}In() = default;
-    ~{{method|conv_class_name}}In() = default;
+    {{method|upper_camel_case}}In() = default;
+    ~{{method|upper_camel_case}}In() = default;
 
-    {% for in_arg, in_arg_info in method_info.adk_map.in_args.items() %}
-    {{in_arg_info.cpp_type}} get{{in_arg|conv_func_name_partial}}() { return {{in_arg|lower_case_snake}}_; }
+    {% for in_arg, in_arg_info in method_info.in_args.items() %}
+    {{in_arg_info.cpp_type}} get{{in_arg|upper_camel_case}}() { return {{in_arg|lower_snake_case}}_; }
 
-    void set{{in_arg|conv_func_name_partial}}(const {{in_arg_info.cpp_type}} &{{in_arg|lower_case_snake}}) {
-       {{in_arg|lower_case_snake}}_ = {{in_arg|lower_case_snake}};
+    void set{{in_arg|upper_camel_case}}(const {{in_arg_info.cpp_type}} &{{in_arg|lower_snake_case}}) {
+       {{in_arg|lower_snake_case}}_ = {{in_arg|lower_snake_case}};
     }
     {% endfor %}
 
  private:
-    {% for in_arg, in_arg_info in method_info.adk_map.in_args.items() %}
-    {{in_arg_info.cpp_type}} {{in_arg|lower_case_snake}}_;
+    {% for in_arg, in_arg_info in method_info.in_args.items() %}
+    {{in_arg_info.cpp_type}} {{in_arg|lower_snake_case}}_;
     {% endfor %}
 };
 {% endif %}
 
-{% if method_info.adk_map.out_args.len() > 1 %}
-class {{method|conv_class_name}}Out {
+{% if method_info.out_args.len() > 1 %}
+class {{method|upper_camel_case}}Out {
  public:
-    {{method|conv_class_name}}Out() = default;
-    ~{{method|conv_class_name}}Out() = default;
+    {{method|upper_camel_case}}Out() = default;
+    ~{{method|upper_camel_case}}Out() = default;
 
-    {% for out_arg, out_arg_info in method_info.adk_map.out_args.items() %}
-    {{out_arg_info.cpp_type}} get{{out_arg|conv_func_name_partial}}() { return {{out_arg|lower_case_snake}}_; }
+    {% for out_arg, out_arg_info in method_info.out_args.items() %}
+    {{out_arg_info.cpp_type}} get{{out_arg|upper_camel_case}}() { return {{out_arg|lower_snake_case}}_; }
 
-    void set{{out_arg|conv_func_name_partial}}(const {{out_arg_info.cpp_type}} &{{out_arg|lower_case_snake}}) {
-       {{out_arg|lower_case_snake}}_ = {{out_arg|lower_case_snake}};
+    void set{{out_arg|upper_camel_case}}(const {{out_arg_info.cpp_type}} &{{out_arg|lower_snake_case}}) {
+       {{out_arg|lower_snake_case}}_ = {{out_arg|lower_snake_case}};
     }
     {% endfor %}
 
  private:
-    {% for out_arg, out_arg_info in method_info.adk_map.out_args.items() %}
-    {{out_arg_info.cpp_type}} {{out_arg|lower_case_snake}}_;
+    {% for out_arg, out_arg_info in method_info.out_args.items() %}
+    {{out_arg_info.cpp_type}} {{out_arg|lower_snake_case}}_;
     {% endfor %}
 };
 {% endif %}
+{% endfor %}
 
-{% else %}
-{% if iface.type == "signal" %}
-{% set signal_info = iface.signals[0] %}
-{% set signal = ifname %}
-
-{% if signal_info.adk_map.args.len() > 1 %}
-class {{signal|conv_class_name}}SigOut {
+{% for signal, signal_info in user_def["signals"].items() %}
+{% if signal_info.args.len() > 1 %}
+class {{signal|upper_camel_case}}SigOut {
  public:
-    {{signal|conv_class_name}}SigOut() = default;
-    ~{{signal|conv_class_name}}SigOut() = default;
+    {{signal|upper_camel_case}}SigOut() = default;
+    ~{{signal|upper_camel_case}}SigOut() = default;
 
-    {% for arg, arg_info in signal_info.adk_map.args.items() %}
-    {{arg_info.cpp_type}} get{{arg|conv_func_name_partial}}() { return {{arg|lower_case_snake}}_; }
+    {% for arg, arg_info in signal_info.args.items() %}
+    {{arg_info.cpp_type}} get{{arg|upper_camel_case}}() { return {{arg|lower_snake_case}}_; }
 
-    void set{{arg|conv_func_name_partial}}(const {{arg_info.cpp_type}} &{{arg|lower_case_snake}}) {
-       {{arg|lower_case_snake}}_ = {{arg|lower_case_snake}};
+    void set{{arg|upper_camel_case}}(const {{arg_info.cpp_type}} &{{arg|lower_snake_case}}) {
+       {{arg|lower_snake_case}}_ = {{arg|lower_snake_case}};
     }
     {% endfor %}
 
- public:
-    {% for arg, arg_info in signal_info.adk_map.args.items() %}
-    {{arg_info.cpp_type}} {{arg|lower_case_snake}}_;
+ private:
+    {% for arg, arg_info in signal_info.args.items() %}
+    {{arg_info.cpp_type}} {{arg|lower_snake_case}}_;
     {% endfor %}
 };
-{% endif %}
-{% endif %}
-
 {% endif %}
 {% endfor %}
 

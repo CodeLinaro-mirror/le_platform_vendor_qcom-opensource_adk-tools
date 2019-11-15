@@ -36,6 +36,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <tuple>
 #include <unordered_map>
 #include <vector>
 
@@ -44,88 +45,114 @@
 #include "internal_api/dbus.h"
 
 namespace adk {
-
-{% for ifname, iface in iface_def.items() -%}
-{% if iface.type == "property" %}
-class {{ifname|conv_class_name}}Handler {
+class PropertiesHandler {
  public:
-    explicit {{ifname|conv_class_name}}Handler(Dbus *dbus);
-    ~{{ifname|conv_class_name}}Handler() = default;
+    explicit PropertiesHandler(Dbus *dbus);
+    ~PropertiesHandler() = default;
 
-    {% for property in iface.properties|sort(attribute="name") %}
-    {{property.adk_map.cpp_type}} read{{property.name|conv_func_name}}() {
-        return attr_.get{{property.name|conv_func_name}}();
+    {% for prop, prop_info in user_def["properties"].items() %}
+    {{prop_info.type_desc.complete_cpp_type()}} read{{prop|upper_camel_case}}(
+        {% if has_path_ids(prop_info) %}
+        const std::string &obj_id
+        {% endif %}
+    ) {
+        {% if has_path_ids(prop_info) %}
+        if ({{prop|lower_snake_case}}_.find(obj_id) != {{prop|lower_snake_case}}_.end()) {
+            return {{prop|lower_snake_case}}_[obj_id];
+        }
+        return {{get_garbage_value(prop_info.type_desc.complete_cpp_type())}};
+        {% else %}
+        return {{prop|lower_snake_case}}_;
+        {% endif %}
     }
-    {% if property.is_writable == 1 -%}
-    void update{{property.name|conv_func_name}}(const {{property.adk_map.cpp_type}} &{{property.name|lower_case_snake}});
+
+    {% if prop_info.is_writable == 1 %}
+    ErrorCode update{{prop|upper_camel_case}}(
+        {{prop_info.type_desc.complete_cpp_type()}} {{prop|lower_snake_case}}{% if has_path_ids(prop_info) %},
+        const std::string & obj_id{% endif %});
+
     {% endif %}
     {% endfor %}
 
-    void set{{ifname|conv_class_name}}Listener(
-        const std::function<void(const {{ifname|conv_class_name}}&)> &listener) {
-        listeners_.emplace_back(listener);
+
+    // obj_path and set of strings that suggest the changed properties.
+    void setPropertiesChangedListener(
+        const std::function<void(PropertiesAttr, const std::string &)> &listener) {
+        properties_changed_listeners_.emplace_back(listener);
     }
 
-    {{ifname|conv_class_name}} getAllAttributes() {
-        return attr_;
+    void setObjIdMapChangedListener(
+        const std::function<void(const std::unordered_map<std::string, std::unordered_set<std::string>>)> &listener) {
+        obj_id_map_changed_listeners_.emplace_back(listener);
     }
 
  private:
+    void propertiesChangedCb(const std::string &obj_path,
+        const std::string &iface_name, GVariantIter *iter);
+
     void readProperties();
-    {% for ipc_iface in get_ipc_ifaces(iface) %}
-    {{ifname|conv_class_name}} process{{ipc_iface.svc|extract_module_submodule|conv_func_name_partial}}{{ipc_iface.name|extract_module_submodule|conv_func_name_partial}}Response(GVariantIter *response_iter);
+
+    {% for iface in get_ifaces(user_def["properties"]) %}
+    PropertiesAttr process{{get_const_string_def(iface=iface)[1:]|upper_camel_case}}Response(
+        const std::string& obj_path, GVariantIter *iter);
     {% endfor %}
 
  private:
-    std::vector<std::function<void(const {{ifname|conv_class_name}} &)>> listeners_;
-
-    {{ifname|conv_class_name}} attr_;
     Dbus *dbus_;
-
     std::mutex mutex_;
+
+    std::vector<std::function<void(PropertiesAttr, const std::string &)>> properties_changed_listeners_;
+    std::vector<std::function<void(const std::unordered_map<std::string, std::unordered_set<std::string>>)>>
+        obj_id_map_changed_listeners_;
+
+    std::unordered_map<std::string, std::unordered_set<std::string>> obj_id_map_;
+
+    {% for prop, prop_info in user_def["properties"].items() %}
+    {% if has_path_ids(prop_info) %}
+    std::unordered_map<std::string, {{prop_info.type_desc.complete_cpp_type()}}> {{prop|lower_snake_case}}_;
+    {% else %}
+    {{prop_info.type_desc.complete_cpp_type()}} {{prop|lower_snake_case}}_;
+    {% endif %}
+    {% endfor %}
 };
-
-{% endif %}
-{% endfor %}
-
 
 class MethodsHandler {
  public:
-    explicit MethodsHandler(Dbus* dbus) : dbus_{dbus} {}
+    explicit MethodsHandler(Dbus *dbus);
     ~MethodsHandler() = default;
 
-{% for ifname, iface in iface_def.items() -%}
-{% if iface.type == "method" %}
-{% set method_info = iface.methods[0] %}
-{% set method = ifname %}
-{% if method_info.adk_map.out_args.len() == 1 %}
-{% if method_info.adk_map.out_args.at(0).is_array == True %}
-    std::vector<{{method_info.adk_map.out_args.at(0).cpp_type}}>
-{% else %}
-    {{method_info.adk_map.out_args.at(0).cpp_type}}
-{% endif %}
-{% elif method_info.adk_map.out_args.len() > 1 %}
-    {{method|conv_class_name}}Out
-{% else %}
-void
-{% endif %}
-    {{method|conv_func_name|conv_lower_camel}}(
-{% if method_info.adk_map.in_args.len() == 1 %}
-{% if method_info.adk_map.in_args.at(0).is_array == True %}
-        const std::vector<{{method_info.adk_map.in_args.at(0).cpp_type}}>
-{% else %}
-        const {{method_info.adk_map.in_args.at(0).cpp_type}}
-{%endif %}
-&{{method_info.adk_map.in_args.keys()[0]|lower_case_snake}}
-{% elif method_info.adk_map.in_args.len() > 1 %}
-        const {{method|conv_class_name}}In &in_arg}}
-{% endif %}
-    );
-{% endif %}
-{% endfor %}
+    void setObjIdMapChangedListener(
+        const std::function<void(const std::unordered_map<std::string, std::unordered_set<std::string>>)> &listener) {
+        obj_id_map_changed_listeners_.emplace_back(listener);
+    }
+    {% for method, method_info in user_def["methods"].items() %}
+    {% if method_info.out_args.len() == 1 %}
+    std::tuple<ErrorCode, {{method_info.out_args.at(0).complete_cpp_type()}}>
+    {% elif method_info.out_args.len() > 1 %}
+    std::tuple<ErrorCode, {{method|upper_camel_case}}Out>
+    {% else %}
+    ErrorCode
+    {% endif %}
+    {{method|lower_camel_case}}(
+        {% if method_info.in_args.len() == 1 %}
+        {{method_info.in_args.at(0).complete_cpp_type()}}
+        {% elif method_info.in_args.len() > 1 %}
+        {{method|upper_camel_case}}In
+        {% endif %}
+        & in_arg{% if has_path_ids(method_info) %}, const std::string &obj_path{% endif %});
+    {% endfor %}
+ private:
+    void interfacesAddedCb(const std::string &obj_path,
+        const std::string &iface_name, GVariantIter *iter);
 
  private:
-    Dbus* dbus_;
+    Dbus *dbus_;
+    std::mutex mutex_;
+
+    std::vector<std::function<void(const std::unordered_map<std::string, std::unordered_set<std::string>>)>>
+        obj_id_map_changed_listeners_;
+
+    std::unordered_map<std::string, std::unordered_set<std::string>> obj_id_map_;
 };
 
 class SignalsHandler {
@@ -133,54 +160,38 @@ class SignalsHandler {
     explicit SignalsHandler(Dbus *dbus);
     ~SignalsHandler() = default;
 
-    {% for ifname, iface in iface_def.items() -%}
-    {% if iface.type == "signal" %}
-    {% set signal_info = iface.signals[0] %}
-    {% set signal = ifname %}
-    void set{{signal|conv_func_name_partial}}Listener(
-        const std::function<void(
-            {% if signal_info.adk_map.args.len() == 1 %}
-            {% if signal_info.adk_map.args.at(0).is_array %}
-            const std::vector<{{signal_info.adk_map.args.at(0).cpp_type}}> &
-            {% else %}
-            const {{signal_info.adk_map.args.at(0).cpp_type}} &
+    {% for sig, sig_info in user_def["signals"].items() %}
+    void set{{sig|upper_camel_case}}Listener(
+        std::function<void(
+            {% if sig_info.args.len() == 1 %}
+            const {{sig_info.args.at(0).complete_cpp_type()}} &,
+            {% elif sig_info.args.len() > 1 %}
+            const {{sig|upper_camel_case}}SigOut &,
             {% endif %}
-            {% elif signal_info.adk_map.args.len() > 1 %}
-            const {{signal|conv_class_name}}SigOut &
-            {% endif %}
-        )> &listener) {
-        {{signal|lower_case_snake}}_listeners_.emplace_back(listener);
+            const std::string &
+        )> listener) {
+        {{sig|lower_snake_case}}_listeners_.emplace_back(listener);
     }
-    {% endif %}
     {% endfor %}
 
  private:
-    {% for ifname, iface in iface_def.items() -%}
-    {% if iface.type == "signal" %}
-    {% set signal = ifname %}
-    void call{{signal|conv_func_name_partial}}Listeners(GVariant *response);
-    {% endif %}
+
+    {% for sig, sig_info in user_def["signals"].items() %}
+    void call{{sig|upper_camel_case}}Listeners(const std::string& obj_path, GVariant *response);
     {% endfor %}
 
-
  private:
-    Dbus* dbus_;
-    {% for ifname, iface in iface_def.items() -%}
-    {% if iface.type == "signal" %}
-    {% set signal_info = iface.signals[0] %}
-    {% set signal = ifname %}
+    Dbus *dbus_;
+    std::mutex mutex_;
+
+    {% for sig, sig_info in user_def["signals"].items() %}
     std::vector<std::function<void(
-            {% if signal_info.adk_map.args.len() == 1 %}
-            {% if signal_info.adk_map.args.at(0).is_array %}
-            const std::vector<{{signal_info.adk_map.args.at(0).cpp_type}}> &
-            {% else %}
-            const {{signal_info.adk_map.args.at(0).cpp_type}} &
-            {% endif %}
-            {% elif signal_info.adk_map.args.len() > 1 %}
-            const {{signal|conv_class_name}}SigOut &
-            {% endif %}
-        )>> {{signal|lower_case_snake}}_listeners_;
-    {% endif %}
+        {% if sig_info.args.len() == 1 %}
+        const {{sig_info.args.at(0).complete_cpp_type()}} &,
+        {% elif sig_info.args.len() > 1 %}
+        const {{sig|upper_camel_case}}SigOut &,
+        {% endif %}
+        const std::string &)>> {{sig|lower_snake_case}}_listeners_;
     {% endfor %}
 };
 }  // namespace adk
