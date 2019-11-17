@@ -35,7 +35,7 @@ static const gchar kIntrospectionXml[] =
     "    <interface name='com.qti.loopback.stream.config'>"
     "        <property name='DecSamplFreq' type='u' access='read'>"
     "        </property>"
-    "        <property name='DecChConfig' type='u' access='readwrite'>"
+    "        <property name='DecChConfig' type='i' access='readwrite'>"
     "        </property>"
     "        <method name='DecodeRestart'>"
     "            <arg name='Format' type='s' direction='in' />"
@@ -73,7 +73,7 @@ static GVariant *handleGetProperty(GDBusConnection * /*connection*/,
     StreamServer *obj = reinterpret_cast<StreamServer *>(user_data);
 
     if (g_strcmp0(property_name, "DecChConfig") == 0) {
-        return g_variant_new_uint32(obj->getDecChConfig());
+        return g_variant_new_int32(obj->getDecChConfig());
     } else if (g_strcmp0(property_name, "DecSamplFreq") == 0) {
         return g_variant_new_uint32(obj->getDecSamplFreq());
     }
@@ -89,7 +89,7 @@ static gboolean handleSetProperty(GDBusConnection * /*connection*/,
     StreamServer *obj = reinterpret_cast<StreamServer *>(user_data);
 
     if (g_strcmp0(property_name, "DecChConfig") == 0) {
-        obj->setDecChConfig(g_variant_get_uint32(value));
+        obj->setDecChConfig(g_variant_get_int32(value));
         return true;
     }
 
@@ -232,7 +232,7 @@ void StreamServer::emitPropertyChangedSignal(std::string property) {
         g_variant_builder_init(&builder, G_VARIANT_TYPE_ARRAY);
         GVariant *tmp;
         if (property == "DecChConfig") {
-            tmp = g_variant_new_uint32(getDecChConfig());
+            tmp = g_variant_new_int32(getDecChConfig());
         } else if (property == "DecSamplFreq") {
             tmp = g_variant_new_uint32(getDecSamplFreq());
         } else {
