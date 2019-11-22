@@ -186,7 +186,7 @@ class Property:
     adk_map property class
     """
     def __init__(self, **kwargs):
-        for k in ("name", "svc", "iface", "obj_path", "access", "description"):
+        for k in ("name", "svc", "iface", "obj_path", "access", "bustype", "description"):
             setattr(self, k, kwargs[k])
         self.type_desc = TypeDescriptor(kwargs["type_info"]["cpp_type"],
                                         kwargs["type_info"]["dbus_fmt"],
@@ -216,7 +216,8 @@ class Method:
     """
 
     def __init__(self, **kwargs):
-        for k in ("name", "svc", "iface", "obj_path", "description", "in_order", "out_order"):
+        for k in ("name", "svc", "iface", "obj_path", "description",
+                  "in_order", "out_order", "bustype"):
             setattr(self, k, kwargs[k])
         self.in_args = CustomOrderedDict()
         self.out_args = CustomOrderedDict()
@@ -256,7 +257,8 @@ class Signal:
     """
 
     def __init__(self, **kwargs):
-        for k in ("name", "svc", "iface", "obj_path", "description", "order"):
+        for k in ("name", "svc", "iface", "obj_path", "description",
+                  "order", "bustype"):
             setattr(self, k, kwargs[k])
         self.args = CustomOrderedDict()
         for arg, arg_info in kwargs["args"].items():

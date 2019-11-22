@@ -115,16 +115,16 @@ class {{method|upper_camel_case}}In {
     ~{{method|upper_camel_case}}In() = default;
 
     {% for in_arg, in_arg_info in method_info.in_args.items() %}
-    {{in_arg_info.cpp_type}} get{{in_arg|upper_camel_case}}() { return {{in_arg|lower_snake_case}}_; }
-
-    void set{{in_arg|upper_camel_case}}(const {{in_arg_info.cpp_type}} &{{in_arg|lower_snake_case}}) {
+    {{in_arg_info.complete_cpp_type()}} get{{in_arg|upper_camel_case}}() { return {{in_arg|lower_snake_case}}_; }
+    void set{{in_arg|upper_camel_case}}(const {{in_arg_info.complete_cpp_type()}} &{{in_arg|lower_snake_case}}) {
        {{in_arg|lower_snake_case}}_ = {{in_arg|lower_snake_case}};
     }
+
     {% endfor %}
 
  private:
     {% for in_arg, in_arg_info in method_info.in_args.items() %}
-    {{in_arg_info.cpp_type}} {{in_arg|lower_snake_case}}_;
+    {{in_arg_info.complete_cpp_type()}} {{in_arg|lower_snake_case}}_;
     {% endfor %}
 };
 {% endif %}
@@ -136,16 +136,16 @@ class {{method|upper_camel_case}}Out {
     ~{{method|upper_camel_case}}Out() = default;
 
     {% for out_arg, out_arg_info in method_info.out_args.items() %}
-    {{out_arg_info.cpp_type}} get{{out_arg|upper_camel_case}}() { return {{out_arg|lower_snake_case}}_; }
-
-    void set{{out_arg|upper_camel_case}}(const {{out_arg_info.cpp_type}} &{{out_arg|lower_snake_case}}) {
+    {{out_arg_info.complete_cpp_type()}} get{{out_arg|upper_camel_case}}() { return {{out_arg|lower_snake_case}}_; }
+    void set{{out_arg|upper_camel_case}}(const {{out_arg_info.complete_cpp_type()}} &{{out_arg|lower_snake_case}}) {
        {{out_arg|lower_snake_case}}_ = {{out_arg|lower_snake_case}};
     }
+
     {% endfor %}
 
  private:
     {% for out_arg, out_arg_info in method_info.out_args.items() %}
-    {{out_arg_info.cpp_type}} {{out_arg|lower_snake_case}}_;
+    {{out_arg_info.complete_cpp_type()}} {{out_arg|lower_snake_case}}_;
     {% endfor %}
 };
 {% endif %}
@@ -159,16 +159,15 @@ class {{signal|upper_camel_case}}SigOut {
     ~{{signal|upper_camel_case}}SigOut() = default;
 
     {% for arg, arg_info in signal_info.args.items() %}
-    {{arg_info.cpp_type}} get{{arg|upper_camel_case}}() { return {{arg|lower_snake_case}}_; }
-
-    void set{{arg|upper_camel_case}}(const {{arg_info.cpp_type}} &{{arg|lower_snake_case}}) {
+    {{arg_info.complete_cpp_type()}} get{{arg|upper_camel_case}}() { return {{arg|lower_snake_case}}_; }
+    void set{{arg|upper_camel_case}}(const {{arg_info.complete_cpp_type()}} &{{arg|lower_snake_case}}) {
        {{arg|lower_snake_case}}_ = {{arg|lower_snake_case}};
     }
     {% endfor %}
 
  private:
     {% for arg, arg_info in signal_info.args.items() %}
-    {{arg_info.cpp_type}} {{arg|lower_snake_case}}_;
+    {{arg_info.complete_cpp_type()}} {{arg|lower_snake_case}}_;
     {% endfor %}
 };
 {% endif %}

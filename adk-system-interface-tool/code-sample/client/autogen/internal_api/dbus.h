@@ -74,7 +74,7 @@ public:
     spdif_detected_format_listener_ = std::move(listener);
   }
 
-  // convenience call for method calls
+  // convenience call for method calls on session bus
   std::tuple<ErrorCode, GVariant *> gdbusMethodCall(std::string service_name,
                                                     std::string obj_path,
                                                     std::string interface_name,
@@ -98,7 +98,7 @@ public:
     return std::make_tuple(ADK_SI_OK, response);
   }
 
-  // convenience call for properties GetAll
+  // convenience call for properties GetAll on session bus
   std::tuple<ErrorCode, GVariant *> propertiesGetAll(std::string service_name,
                                                      std::string obj_path,
                                                      GVariant *parameters) {
@@ -107,7 +107,7 @@ public:
                            parameters);
   }
 
-  // convenience call for Properties Get
+  // convenience call for Properties Get on session bus
   std::tuple<ErrorCode, GVariant *> propertyGet(std::string service_name,
                                                 std::string obj_path,
                                                 GVariant *parameters) {
@@ -116,13 +116,45 @@ public:
                            parameters);
   }
 
-  // convenience call for Properties Set
+  // convenience call for Properties Set on session bus
   std::tuple<ErrorCode, GVariant *> propertySet(std::string service_name,
                                                 std::string obj_path,
                                                 GVariant *parameters) {
     return gdbusMethodCall(service_name, obj_path,
                            adk::dbus::kFreedesktopDBusPropertiesIface, "Set",
                            parameters);
+  }
+
+  // convenience call for method calls on address bus
+  std::tuple<ErrorCode, GVariant *>
+  gdbusAddressMethodCall(std::string address, std::string service_name,
+                         std::string obj_path, std::string interface_name,
+                         std::string method_name, GVariant *parameters) {
+    GError *error = nullptr;
+    GVariant *response = nullptr;
+    GDBusConnection *gdbus_address_connection = nullptr;
+
+    gdbus_address_connection = g_dbus_connection_new_for_address_sync(
+        address.c_str(), G_DBUS_CONNECTION_FLAGS_NONE, nullptr, nullptr,
+        &error);
+
+    if (!gdbus_address_connection || error) {
+      return std::make_tuple(ADK_SI_ERROR_FAILED, response);
+    }
+    response = g_dbus_connection_call_sync(
+        gdbus_address_connection, service_name.c_str(), obj_path.c_str(),
+        interface_name.c_str(), method_name.c_str(), parameters, nullptr,
+        G_DBUS_CALL_FLAGS_NONE, -1, nullptr, &error);
+    if (error) {
+      g_print("Received Error : %s for method : %s \n",
+              g_dbus_error_get_remote_error(error), method_name.c_str());
+      if (std::string(g_dbus_error_get_remote_error(error)) ==
+          "org.freedesktop.DBus.Error.ServiceUnknown") {
+        return std::make_tuple(ADK_SI_ERROR_NO_SERVICE, response);
+      }
+      return std::make_tuple(ADK_SI_ERROR_FAILED, response);
+    }
+    return std::make_tuple(ADK_SI_OK, response);
   }
 
   // convenience calls to parse through GVariants

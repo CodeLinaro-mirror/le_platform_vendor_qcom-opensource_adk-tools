@@ -662,11 +662,12 @@ class DBusService:
         Dbus property class
         """
 
-        def __init__(self, name, iface=None, type_desc=None, access="r", description=None):
+        def __init__(self, name, iface=None, type_desc=None, access="r", bustype="session", description=None):
             self.name = name
             self.iface = iface
             self.type_desc = type_desc
             self.access = access
+            self.bustype = bustype
             self.description = description
 
         @property
@@ -693,6 +694,7 @@ class DBusService:
                 "name": self.name,
                 "type_info": OrderedDict(sorted(type_desc_dump.items(), key=lambda x: x[0])),
                 "access": self.access,
+                "bustype": self.bustype,
                 "description": self.description
             }
 
@@ -702,11 +704,12 @@ class DBusService:
         """
 
         def __init__(self, name, iface=None, in_args=None, out_args=None, in_args_dbus_fmt=None, out_args_dbus_fmt=None,
-                     description=None):
+                     bustype="session", description=None):
             self.name = name
             self.iface = iface
             self.in_args = OrderedDict()
             self.out_args = OrderedDict()
+            self.bustype = bustype
             self.description = description
             self.in_args_dbus_fmt = ""
             self.out_args_dbus_fmt = ""
@@ -743,6 +746,7 @@ class DBusService:
                 "in_order": list(self.in_args.keys()),
                 "out_args": OrderedDict(((k, {"type_info": OrderedDict(sorted(v.dump().items(), key=lambda x: x[0]))}) for k, v in self.out_args.items())),
                 "out_order": list(self.out_args.keys()),
+                "bustype" : self.bustype,
                 "description": self.description
             }
 
@@ -750,11 +754,13 @@ class DBusService:
         """
         Dbus Signal info
         """
-        def __init__(self, name, iface=None, associated_property=None, args=None, description=None):
+        def __init__(self, name, iface=None, associated_property=None, args=None,
+                     bustype="session", description=None):
             self.name = name
             self.iface = iface
             self.associated_property = associated_property
             self.args = OrderedDict()
+            self.bustype = bustype
             self.description = description
 
             if args:
@@ -777,6 +783,7 @@ class DBusService:
                 "name": self.name,
                 "args": {k: {"type_info": OrderedDict(sorted(v.dump().items(), key=lambda x: x[0]))} for k, v in self.args.items()},
                 "order": list(self.args.keys()),
+                "bustype": self.bustype,
                 "description": self.description
             }
 
@@ -800,6 +807,7 @@ class DbusXmlParser:
         self.ctx.current_file = None
         self.ctx.root = None
         self.ctx.namespace = ""
+        self.ctx.bustype = "session"
 
     def parse_property(self, prop_elem):
         prop_name, prop_type = self.parse_attr(prop_elem)
@@ -943,6 +951,11 @@ class DbusXmlParser:
                     self.ctx.namespace = self.ctx.namespace[0].upper() + self.ctx.namespace[1:]
                 else:
                     self.ctx.namespace = ""
+                self.ctx.bustype = root.get("bustype")
+                if self.ctx.bustype:
+                    self.ctx.bustype = self.ctx.bustype.lower()
+                else:
+                    self.ctx.bustype = "session"
 
                 for adk_type in root.findall("adk:types/adk:type", {"adk": DbusXmlParser.ADK_TYPE_XMLNS}):
                     adk_type_name = adk_type.get("name")
@@ -974,16 +987,19 @@ class DbusXmlParser:
                         for ch in interface.getchildren():
                             if ch.tag == "{%s}property" % DbusXmlParser.DEFAULT_XMLNS:
                                 new_prop = self.parse_property(ch)
+                                new_prop.bustype = self.ctx.bustype
                                 if iface.add_property(new_prop):
                                     if key_discovered_cb:
                                         key_discovered_cb(new_prop)
                             elif ch.tag == "{%s}signal" % DbusXmlParser.DEFAULT_XMLNS:
                                 new_sig = self.parse_signal(ch)
+                                new_sig.bustype = self.ctx.bustype
                                 if iface.add_signal(new_sig):
                                     if key_discovered_cb:
                                         key_discovered_cb(new_sig)
                             elif ch.tag == "{%s}method" % DbusXmlParser.DEFAULT_XMLNS:
                                 new_method = self.parse_method(ch)
+                                new_method.bustype = self.ctx.bustype
                                 if iface.add_method(new_method):
                                     if key_discovered_cb:
                                         key_discovered_cb(new_method)

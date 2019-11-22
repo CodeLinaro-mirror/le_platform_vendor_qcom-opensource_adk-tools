@@ -42,6 +42,14 @@ void PropertiesHandler::propertiesChangedCb(const std::string &obj_path,
                                             const std::string &iface_name,
                                             GVariantIter *iter) {
   g_print("PropertiesHandler::propertiesChangedCb \n");
+  if (iface_name == std::string(adk::dbus::kDdpConfigIface)) {
+    PropertiesAttr changed_properties =
+        processDdpConfigIfaceResponse(obj_path, iter);
+    for (auto &f : properties_changed_listeners_) {
+      f(changed_properties, obj_path);
+    }
+    return;
+  }
   if (iface_name == std::string(adk::dbus::kPcmConfigIface)) {
     PropertiesAttr changed_properties =
         processPcmConfigIfaceResponse(obj_path, iter);
@@ -58,14 +66,6 @@ void PropertiesHandler::propertiesChangedCb(const std::string &obj_path,
     }
     return;
   }
-  if (iface_name == std::string(adk::dbus::kDdpConfigIface)) {
-    PropertiesAttr changed_properties =
-        processDdpConfigIfaceResponse(obj_path, iter);
-    for (auto &f : properties_changed_listeners_) {
-      f(changed_properties, obj_path);
-    }
-    return;
-  }
   if (iface_name == std::string(adk::dbus::kMatConfigIface)) {
     PropertiesAttr changed_properties =
         processMatConfigIfaceResponse(obj_path, iter);
@@ -76,6 +76,89 @@ void PropertiesHandler::propertiesChangedCb(const std::string &obj_path,
   }
 }
 
+PropertiesAttr
+PropertiesHandler::processDdpConfigIfaceResponse(const std::string &obj_path,
+                                                 GVariantIter *iter) {
+  g_print("PropertiesHandler::processKDdpConfigIfaceResponse obj_path: %s \n",
+          obj_path.c_str());
+  char *key;
+  GVariant *tmp = nullptr;
+  PropertiesAttr changed_properties;
+  bool obj_id_map_changed = false;
+
+  std::lock_guard<std::mutex> lock(mutex_);
+  changed_properties.clearChangedProperties();
+  while (g_variant_iter_loop(iter, "{sv}", &key, &tmp)) {
+    if (std::string(key) == "CustomChMap") {
+      changed_properties.setSpdifDDPCustomChMap(g_variant_get_uint32(tmp));
+      continue;
+    }
+    if (std::string(key) == "DualMono") {
+      changed_properties.setSpdifDDPDualMono(g_variant_get_int32(tmp));
+      continue;
+    }
+    if (std::string(key) == "LfeOn") {
+      changed_properties.setSpdifDDPLfe(g_variant_get_int32(tmp));
+      continue;
+    }
+    if (std::string(key) == "DrcMode") {
+      GVariantIter property_iter;
+      g_variant_iter_init(&property_iter, tmp);
+      changed_properties.setSpdifDDPDrcmode(
+          dbus_->parseArrayOfInt32(property_iter));
+      continue;
+    }
+    if (std::string(key) == "AudioCodingMode") {
+      changed_properties.setSpdifDDPAudioCodingMode(g_variant_get_int32(tmp));
+      continue;
+    }
+    if (std::string(key) == "LfeOn") {
+      changed_properties.setHdmiDDPLfe(g_variant_get_int32(tmp));
+      continue;
+    }
+    if (std::string(key) == "AudioCodingMode") {
+      changed_properties.setHdmiDDPAudioCodingMode(g_variant_get_int32(tmp));
+      continue;
+    }
+    if (std::string(key) == "StreamType") {
+      gsize length;
+      changed_properties.setSpdifDDPStreamType(
+          static_cast<std::string>(g_variant_get_string(tmp, &length)));
+      continue;
+    }
+    if (std::string(key) == "CustomChMap") {
+      changed_properties.setHdmiDDPCustomChMap(g_variant_get_uint32(tmp));
+      continue;
+    }
+    if (std::string(key) == "StreamType") {
+      gsize length;
+      changed_properties.setHdmiDDPStreamType(
+          static_cast<std::string>(g_variant_get_string(tmp, &length)));
+      continue;
+    }
+    if (std::string(key) == "DrcMode") {
+      GVariantIter property_iter;
+      g_variant_iter_init(&property_iter, tmp);
+      changed_properties.setHdmiDDPDrcmode(
+          dbus_->parseArrayOfInt32(property_iter));
+      continue;
+    }
+    if (std::string(key) == "DualMono") {
+      changed_properties.setHdmiDDPDualMono(g_variant_get_int32(tmp));
+      continue;
+    }
+  }
+
+  if (tmp) {
+    g_variant_unref(tmp);
+  }
+  if (obj_id_map_changed) {
+    for (auto &f : obj_id_map_changed_listeners_) {
+      f(obj_id_map_);
+    }
+  }
+  return changed_properties;
+}
 PropertiesAttr
 PropertiesHandler::processPcmConfigIfaceResponse(const std::string &obj_path,
                                                  GVariantIter *iter) {
@@ -95,10 +178,6 @@ PropertiesHandler::processPcmConfigIfaceResponse(const std::string &obj_path,
           static_cast<std::string>(g_variant_get_string(tmp, &length)));
       continue;
     }
-    if (std::string(key) == "SamplingRate") {
-      changed_properties.setHdmiPCMsamplingRate(g_variant_get_uint32(tmp));
-      continue;
-    }
     if (std::string(key) == "ChConfig") {
       gsize length;
       changed_properties.setSpdifPCMChConfig(
@@ -107,6 +186,10 @@ PropertiesHandler::processPcmConfigIfaceResponse(const std::string &obj_path,
     }
     if (std::string(key) == "SamplingRate") {
       changed_properties.setSpdifPCMsamplingRate(g_variant_get_uint32(tmp));
+      continue;
+    }
+    if (std::string(key) == "SamplingRate") {
+      changed_properties.setHdmiPCMsamplingRate(g_variant_get_uint32(tmp));
       continue;
     }
   }
@@ -143,95 +226,12 @@ PropertiesHandler::processStreamConfigIfaceResponse(const std::string &obj_path,
       changed_properties.setHdmiDecChConfig(g_variant_get_int32(tmp));
       continue;
     }
-    if (std::string(key) == "DecSamplFreq") {
-      changed_properties.setHdmiDecSamplFreq(g_variant_get_uint32(tmp));
-      continue;
-    }
     if (std::string(key) == "DecChConfig") {
       changed_properties.setSpdifDecChConfig(g_variant_get_int32(tmp));
       continue;
     }
-  }
-
-  if (tmp) {
-    g_variant_unref(tmp);
-  }
-  if (obj_id_map_changed) {
-    for (auto &f : obj_id_map_changed_listeners_) {
-      f(obj_id_map_);
-    }
-  }
-  return changed_properties;
-}
-PropertiesAttr
-PropertiesHandler::processDdpConfigIfaceResponse(const std::string &obj_path,
-                                                 GVariantIter *iter) {
-  g_print("PropertiesHandler::processKDdpConfigIfaceResponse obj_path: %s \n",
-          obj_path.c_str());
-  char *key;
-  GVariant *tmp = nullptr;
-  PropertiesAttr changed_properties;
-  bool obj_id_map_changed = false;
-
-  std::lock_guard<std::mutex> lock(mutex_);
-  changed_properties.clearChangedProperties();
-  while (g_variant_iter_loop(iter, "{sv}", &key, &tmp)) {
-    if (std::string(key) == "DrcMode") {
-      GVariantIter property_iter;
-      g_variant_iter_init(&property_iter, tmp);
-      changed_properties.setHdmiDDPDrcmode(
-          dbus_->parseArrayOfInt32(property_iter));
-      continue;
-    }
-    if (std::string(key) == "LfeOn") {
-      changed_properties.setSpdifDDPLfe(g_variant_get_int32(tmp));
-      continue;
-    }
-    if (std::string(key) == "DualMono") {
-      changed_properties.setSpdifDDPDualMono(g_variant_get_int32(tmp));
-      continue;
-    }
-    if (std::string(key) == "StreamType") {
-      gsize length;
-      changed_properties.setSpdifDDPStreamType(
-          static_cast<std::string>(g_variant_get_string(tmp, &length)));
-      continue;
-    }
-    if (std::string(key) == "AudioCodingMode") {
-      changed_properties.setHdmiDDPAudioCodingMode(g_variant_get_int32(tmp));
-      continue;
-    }
-    if (std::string(key) == "DrcMode") {
-      GVariantIter property_iter;
-      g_variant_iter_init(&property_iter, tmp);
-      changed_properties.setSpdifDDPDrcmode(
-          dbus_->parseArrayOfInt32(property_iter));
-      continue;
-    }
-    if (std::string(key) == "AudioCodingMode") {
-      changed_properties.setSpdifDDPAudioCodingMode(g_variant_get_int32(tmp));
-      continue;
-    }
-    if (std::string(key) == "CustomChMap") {
-      changed_properties.setHdmiDDPCustomChMap(g_variant_get_uint32(tmp));
-      continue;
-    }
-    if (std::string(key) == "CustomChMap") {
-      changed_properties.setSpdifDDPCustomChMap(g_variant_get_uint32(tmp));
-      continue;
-    }
-    if (std::string(key) == "DualMono") {
-      changed_properties.setHdmiDDPDualMono(g_variant_get_int32(tmp));
-      continue;
-    }
-    if (std::string(key) == "StreamType") {
-      gsize length;
-      changed_properties.setHdmiDDPStreamType(
-          static_cast<std::string>(g_variant_get_string(tmp, &length)));
-      continue;
-    }
-    if (std::string(key) == "LfeOn") {
-      changed_properties.setHdmiDDPLfe(g_variant_get_int32(tmp));
+    if (std::string(key) == "DecSamplFreq") {
+      changed_properties.setHdmiDecSamplFreq(g_variant_get_uint32(tmp));
       continue;
     }
   }
@@ -273,12 +273,10 @@ PropertiesHandler::processMatConfigIfaceResponse(const std::string &obj_path,
           static_cast<std::string>(g_variant_get_string(tmp, &length)));
       continue;
     }
-    if (std::string(key) == "TrueHdSync") {
-      changed_properties.setSpdifMATTrueHdSync(g_variant_get_uint32(tmp));
-      continue;
-    }
-    if (std::string(key) == "FbbCh") {
-      changed_properties.setSpdifMATFbbch(g_variant_get_uint32(tmp));
+    if (std::string(key) == "StreamType") {
+      gsize length;
+      changed_properties.setSpdifMATStreamtype(
+          static_cast<std::string>(g_variant_get_string(tmp, &length)));
       continue;
     }
     if (std::string(key) == "FbaCh") {
@@ -289,10 +287,12 @@ PropertiesHandler::processMatConfigIfaceResponse(const std::string &obj_path,
       changed_properties.setHdmiMATTrueHdSync(g_variant_get_uint32(tmp));
       continue;
     }
-    if (std::string(key) == "StreamType") {
-      gsize length;
-      changed_properties.setSpdifMATStreamtype(
-          static_cast<std::string>(g_variant_get_string(tmp, &length)));
+    if (std::string(key) == "FbbCh") {
+      changed_properties.setSpdifMATFbbch(g_variant_get_uint32(tmp));
+      continue;
+    }
+    if (std::string(key) == "TrueHdSync") {
+      changed_properties.setSpdifMATTrueHdSync(g_variant_get_uint32(tmp));
       continue;
     }
   }
@@ -308,110 +308,21 @@ PropertiesHandler::processMatConfigIfaceResponse(const std::string &obj_path,
   return changed_properties;
 }
 
-std::tuple<ErrorCode, std::string> PropertiesHandler::readHdmiPCMChConfig() {
+std::tuple<ErrorCode, uint32_t> PropertiesHandler::readSpdifDDPCustomChMap() {
   ErrorCode result = ADK_SI_OK;
   GVariant *response = nullptr;
-  std::string hdmi_pcmch_config;
-  std::tie(result, response) = dbus_->propertyGet(
-      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kPcmConfigIface, "ChConfig"));
-
-  if (result == ADK_SI_OK && response) {
-    GVariant *tmp;
-    g_variant_get(response, "(v)", &tmp);
-    gsize length;
-    hdmi_pcmch_config =
-        static_cast<std::string>(g_variant_get_string(tmp, &length));
-    g_variant_unref(tmp);
-  }
-  return std::make_tuple(result, hdmi_pcmch_config);
-}
-
-std::tuple<ErrorCode, uint32_t> PropertiesHandler::readSpdifDecSamplFreq() {
-  ErrorCode result = ADK_SI_OK;
-  GVariant *response = nullptr;
-  uint32_t spdif_dec_sampl_freq;
+  uint32_t spdif_ddpcustom_ch_map;
   std::tie(result, response) = dbus_->propertyGet(
       adk::dbus::kSpdifConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kStreamConfigIface, "DecSamplFreq"));
+      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "CustomChMap"));
 
   if (result == ADK_SI_OK && response) {
     GVariant *tmp;
     g_variant_get(response, "(v)", &tmp);
-    spdif_dec_sampl_freq = g_variant_get_uint32(tmp);
+    spdif_ddpcustom_ch_map = g_variant_get_uint32(tmp);
     g_variant_unref(tmp);
   }
-  return std::make_tuple(result, spdif_dec_sampl_freq);
-}
-
-std::tuple<ErrorCode, std::vector<int32_t>>
-PropertiesHandler::readHdmiDDPDrcmode() {
-  ErrorCode result = ADK_SI_OK;
-  GVariant *response = nullptr;
-  std::vector<int32_t> hdmi_ddpdrcmode;
-  std::tie(result, response) = dbus_->propertyGet(
-      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "DrcMode"));
-
-  if (result == ADK_SI_OK && response) {
-    GVariant *tmp;
-    g_variant_get(response, "(v)", &tmp);
-    GVariantIter property_iter;
-    g_variant_iter_init(&property_iter, tmp);
-    hdmi_ddpdrcmode = dbus_->parseArrayOfInt32(property_iter);
-    g_variant_unref(tmp);
-  }
-  return std::make_tuple(result, hdmi_ddpdrcmode);
-}
-
-ErrorCode
-PropertiesHandler::updateHdmiDDPDrcmode(std::vector<int32_t> hdmi_ddpdrcmode) {
-  GVariantBuilder hdmi_ddpdrcmode_builder;
-  g_variant_builder_init(&hdmi_ddpdrcmode_builder, G_VARIANT_TYPE_ARRAY);
-  for (auto &i : hdmi_ddpdrcmode) {
-    g_variant_builder_add(&hdmi_ddpdrcmode_builder, "i", i);
-  }
-
-  ErrorCode result = ADK_SI_OK;
-  GVariant *response = nullptr;
-  std::tie(result, response) = dbus_->propertySet(
-      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ssv)", adk::dbus::kDdpConfigIface, "DrcMode",
-                    g_variant_new("ai", &hdmi_ddpdrcmode_builder)));
-  return result;
-}
-std::tuple<ErrorCode, uint32_t> PropertiesHandler::readHdmiMATFbbch() {
-  ErrorCode result = ADK_SI_OK;
-  GVariant *response = nullptr;
-  uint32_t hdmi_matfbbch;
-  std::tie(result, response) = dbus_->propertyGet(
-      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kMatConfigIface, "FbbCh"));
-
-  if (result == ADK_SI_OK && response) {
-    GVariant *tmp;
-    g_variant_get(response, "(v)", &tmp);
-    hdmi_matfbbch = g_variant_get_uint32(tmp);
-    g_variant_unref(tmp);
-  }
-  return std::make_tuple(result, hdmi_matfbbch);
-}
-
-std::tuple<ErrorCode, int32_t> PropertiesHandler::readSpdifDDPLfe() {
-  ErrorCode result = ADK_SI_OK;
-  GVariant *response = nullptr;
-  int32_t spdif_ddplfe;
-  std::tie(result, response) = dbus_->propertyGet(
-      adk::dbus::kSpdifConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "LfeOn"));
-
-  if (result == ADK_SI_OK && response) {
-    GVariant *tmp;
-    g_variant_get(response, "(v)", &tmp);
-    spdif_ddplfe = g_variant_get_int32(tmp);
-    g_variant_unref(tmp);
-  }
-  return std::make_tuple(result, spdif_ddplfe);
+  return std::make_tuple(result, spdif_ddpcustom_ch_map);
 }
 
 std::tuple<ErrorCode, int32_t> PropertiesHandler::readSpdifDDPDualMono() {
@@ -442,76 +353,21 @@ PropertiesHandler::updateSpdifDDPDualMono(int32_t spdif_ddpdual_mono) {
                     g_variant_new("i", spdif_ddpdual_mono)));
   return result;
 }
-std::tuple<ErrorCode, uint32_t> PropertiesHandler::readHdmiMATFbach() {
+std::tuple<ErrorCode, int32_t> PropertiesHandler::readSpdifDDPLfe() {
   ErrorCode result = ADK_SI_OK;
   GVariant *response = nullptr;
-  uint32_t hdmi_matfbach;
-  std::tie(result, response) = dbus_->propertyGet(
-      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kMatConfigIface, "FbaCh"));
-
-  if (result == ADK_SI_OK && response) {
-    GVariant *tmp;
-    g_variant_get(response, "(v)", &tmp);
-    hdmi_matfbach = g_variant_get_uint32(tmp);
-    g_variant_unref(tmp);
-  }
-  return std::make_tuple(result, hdmi_matfbach);
-}
-
-std::tuple<ErrorCode, std::string> PropertiesHandler::readSpdifDDPStreamType() {
-  ErrorCode result = ADK_SI_OK;
-  GVariant *response = nullptr;
-  std::string spdif_ddpstream_type;
+  int32_t spdif_ddplfe;
   std::tie(result, response) = dbus_->propertyGet(
       adk::dbus::kSpdifConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "StreamType"));
+      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "LfeOn"));
 
   if (result == ADK_SI_OK && response) {
     GVariant *tmp;
     g_variant_get(response, "(v)", &tmp);
-    gsize length;
-    spdif_ddpstream_type =
-        static_cast<std::string>(g_variant_get_string(tmp, &length));
+    spdif_ddplfe = g_variant_get_int32(tmp);
     g_variant_unref(tmp);
   }
-  return std::make_tuple(result, spdif_ddpstream_type);
-}
-
-std::tuple<ErrorCode, std::string> PropertiesHandler::readHdmiMATStreamtype() {
-  ErrorCode result = ADK_SI_OK;
-  GVariant *response = nullptr;
-  std::string hdmi_matstreamtype;
-  std::tie(result, response) = dbus_->propertyGet(
-      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kMatConfigIface, "StreamType"));
-
-  if (result == ADK_SI_OK && response) {
-    GVariant *tmp;
-    g_variant_get(response, "(v)", &tmp);
-    gsize length;
-    hdmi_matstreamtype =
-        static_cast<std::string>(g_variant_get_string(tmp, &length));
-    g_variant_unref(tmp);
-  }
-  return std::make_tuple(result, hdmi_matstreamtype);
-}
-
-std::tuple<ErrorCode, int32_t> PropertiesHandler::readHdmiDDPAudioCodingMode() {
-  ErrorCode result = ADK_SI_OK;
-  GVariant *response = nullptr;
-  int32_t hdmi_ddpaudio_coding_mode;
-  std::tie(result, response) = dbus_->propertyGet(
-      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "AudioCodingMode"));
-
-  if (result == ADK_SI_OK && response) {
-    GVariant *tmp;
-    g_variant_get(response, "(v)", &tmp);
-    hdmi_ddpaudio_coding_mode = g_variant_get_int32(tmp);
-    g_variant_unref(tmp);
-  }
-  return std::make_tuple(result, hdmi_ddpaudio_coding_mode);
+  return std::make_tuple(result, spdif_ddplfe);
 }
 
 std::tuple<ErrorCode, std::vector<int32_t>>
@@ -550,21 +406,109 @@ ErrorCode PropertiesHandler::updateSpdifDDPDrcmode(
                     g_variant_new("ai", &spdif_ddpdrcmode_builder)));
   return result;
 }
-std::tuple<ErrorCode, uint32_t> PropertiesHandler::readHdmiPCMsamplingRate() {
+std::tuple<ErrorCode, int32_t>
+PropertiesHandler::readSpdifDDPAudioCodingMode() {
   ErrorCode result = ADK_SI_OK;
   GVariant *response = nullptr;
-  uint32_t hdmi_pcmsampling_rate;
+  int32_t spdif_ddpaudio_coding_mode;
   std::tie(result, response) = dbus_->propertyGet(
-      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kPcmConfigIface, "SamplingRate"));
+      adk::dbus::kSpdifConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "AudioCodingMode"));
 
   if (result == ADK_SI_OK && response) {
     GVariant *tmp;
     g_variant_get(response, "(v)", &tmp);
-    hdmi_pcmsampling_rate = g_variant_get_uint32(tmp);
+    spdif_ddpaudio_coding_mode = g_variant_get_int32(tmp);
     g_variant_unref(tmp);
   }
-  return std::make_tuple(result, hdmi_pcmsampling_rate);
+  return std::make_tuple(result, spdif_ddpaudio_coding_mode);
+}
+
+std::tuple<ErrorCode, std::string> PropertiesHandler::readHdmiPCMChConfig() {
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  std::string hdmi_pcmch_config;
+  std::tie(result, response) = dbus_->propertyGet(
+      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ss)", adk::dbus::kPcmConfigIface, "ChConfig"));
+
+  if (result == ADK_SI_OK && response) {
+    GVariant *tmp;
+    g_variant_get(response, "(v)", &tmp);
+    gsize length;
+    hdmi_pcmch_config =
+        static_cast<std::string>(g_variant_get_string(tmp, &length));
+    g_variant_unref(tmp);
+  }
+  return std::make_tuple(result, hdmi_pcmch_config);
+}
+
+std::tuple<ErrorCode, uint32_t> PropertiesHandler::readSpdifDecSamplFreq() {
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  uint32_t spdif_dec_sampl_freq;
+  std::tie(result, response) = dbus_->propertyGet(
+      adk::dbus::kSpdifConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ss)", adk::dbus::kStreamConfigIface, "DecSamplFreq"));
+
+  if (result == ADK_SI_OK && response) {
+    GVariant *tmp;
+    g_variant_get(response, "(v)", &tmp);
+    spdif_dec_sampl_freq = g_variant_get_uint32(tmp);
+    g_variant_unref(tmp);
+  }
+  return std::make_tuple(result, spdif_dec_sampl_freq);
+}
+
+std::tuple<ErrorCode, int32_t> PropertiesHandler::readHdmiDDPLfe() {
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  int32_t hdmi_ddplfe;
+  std::tie(result, response) = dbus_->propertyGet(
+      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "LfeOn"));
+
+  if (result == ADK_SI_OK && response) {
+    GVariant *tmp;
+    g_variant_get(response, "(v)", &tmp);
+    hdmi_ddplfe = g_variant_get_int32(tmp);
+    g_variant_unref(tmp);
+  }
+  return std::make_tuple(result, hdmi_ddplfe);
+}
+
+std::tuple<ErrorCode, int32_t> PropertiesHandler::readHdmiDDPAudioCodingMode() {
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  int32_t hdmi_ddpaudio_coding_mode;
+  std::tie(result, response) = dbus_->propertyGet(
+      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "AudioCodingMode"));
+
+  if (result == ADK_SI_OK && response) {
+    GVariant *tmp;
+    g_variant_get(response, "(v)", &tmp);
+    hdmi_ddpaudio_coding_mode = g_variant_get_int32(tmp);
+    g_variant_unref(tmp);
+  }
+  return std::make_tuple(result, hdmi_ddpaudio_coding_mode);
+}
+
+std::tuple<ErrorCode, uint32_t> PropertiesHandler::readHdmiMATFbbch() {
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  uint32_t hdmi_matfbbch;
+  std::tie(result, response) = dbus_->propertyGet(
+      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ss)", adk::dbus::kMatConfigIface, "FbbCh"));
+
+  if (result == ADK_SI_OK && response) {
+    GVariant *tmp;
+    g_variant_get(response, "(v)", &tmp);
+    hdmi_matfbbch = g_variant_get_uint32(tmp);
+    g_variant_unref(tmp);
+  }
+  return std::make_tuple(result, hdmi_matfbbch);
 }
 
 std::tuple<ErrorCode, int32_t> PropertiesHandler::readHdmiDecChConfig() {
@@ -594,104 +538,6 @@ ErrorCode PropertiesHandler::updateHdmiDecChConfig(int32_t hdmi_dec_ch_config) {
                     g_variant_new("i", hdmi_dec_ch_config)));
   return result;
 }
-std::tuple<ErrorCode, int32_t>
-PropertiesHandler::readSpdifDDPAudioCodingMode() {
-  ErrorCode result = ADK_SI_OK;
-  GVariant *response = nullptr;
-  int32_t spdif_ddpaudio_coding_mode;
-  std::tie(result, response) = dbus_->propertyGet(
-      adk::dbus::kSpdifConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "AudioCodingMode"));
-
-  if (result == ADK_SI_OK && response) {
-    GVariant *tmp;
-    g_variant_get(response, "(v)", &tmp);
-    spdif_ddpaudio_coding_mode = g_variant_get_int32(tmp);
-    g_variant_unref(tmp);
-  }
-  return std::make_tuple(result, spdif_ddpaudio_coding_mode);
-}
-
-std::tuple<ErrorCode, uint32_t> PropertiesHandler::readHdmiDDPCustomChMap() {
-  ErrorCode result = ADK_SI_OK;
-  GVariant *response = nullptr;
-  uint32_t hdmi_ddpcustom_ch_map;
-  std::tie(result, response) = dbus_->propertyGet(
-      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "CustomChMap"));
-
-  if (result == ADK_SI_OK && response) {
-    GVariant *tmp;
-    g_variant_get(response, "(v)", &tmp);
-    hdmi_ddpcustom_ch_map = g_variant_get_uint32(tmp);
-    g_variant_unref(tmp);
-  }
-  return std::make_tuple(result, hdmi_ddpcustom_ch_map);
-}
-
-std::tuple<ErrorCode, uint32_t> PropertiesHandler::readSpdifDDPCustomChMap() {
-  ErrorCode result = ADK_SI_OK;
-  GVariant *response = nullptr;
-  uint32_t spdif_ddpcustom_ch_map;
-  std::tie(result, response) = dbus_->propertyGet(
-      adk::dbus::kSpdifConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "CustomChMap"));
-
-  if (result == ADK_SI_OK && response) {
-    GVariant *tmp;
-    g_variant_get(response, "(v)", &tmp);
-    spdif_ddpcustom_ch_map = g_variant_get_uint32(tmp);
-    g_variant_unref(tmp);
-  }
-  return std::make_tuple(result, spdif_ddpcustom_ch_map);
-}
-
-std::tuple<ErrorCode, int32_t> PropertiesHandler::readHdmiDDPDualMono() {
-  ErrorCode result = ADK_SI_OK;
-  GVariant *response = nullptr;
-  int32_t hdmi_ddpdual_mono;
-  std::tie(result, response) = dbus_->propertyGet(
-      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "DualMono"));
-
-  if (result == ADK_SI_OK && response) {
-    GVariant *tmp;
-    g_variant_get(response, "(v)", &tmp);
-    hdmi_ddpdual_mono = g_variant_get_int32(tmp);
-    g_variant_unref(tmp);
-  }
-  return std::make_tuple(result, hdmi_ddpdual_mono);
-}
-
-ErrorCode PropertiesHandler::updateHdmiDDPDualMono(int32_t hdmi_ddpdual_mono) {
-
-  ErrorCode result = ADK_SI_OK;
-  GVariant *response = nullptr;
-  std::tie(result, response) = dbus_->propertySet(
-      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ssv)", adk::dbus::kDdpConfigIface, "DualMono",
-                    g_variant_new("i", hdmi_ddpdual_mono)));
-  return result;
-}
-std::tuple<ErrorCode, std::string> PropertiesHandler::readHdmiDDPStreamType() {
-  ErrorCode result = ADK_SI_OK;
-  GVariant *response = nullptr;
-  std::string hdmi_ddpstream_type;
-  std::tie(result, response) = dbus_->propertyGet(
-      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "StreamType"));
-
-  if (result == ADK_SI_OK && response) {
-    GVariant *tmp;
-    g_variant_get(response, "(v)", &tmp);
-    gsize length;
-    hdmi_ddpstream_type =
-        static_cast<std::string>(g_variant_get_string(tmp, &length));
-    g_variant_unref(tmp);
-  }
-  return std::make_tuple(result, hdmi_ddpstream_type);
-}
-
 std::tuple<ErrorCode, std::string> PropertiesHandler::readSpdifPCMChConfig() {
   ErrorCode result = ADK_SI_OK;
   GVariant *response = nullptr;
@@ -711,89 +557,95 @@ std::tuple<ErrorCode, std::string> PropertiesHandler::readSpdifPCMChConfig() {
   return std::make_tuple(result, spdif_pcmch_config);
 }
 
-std::tuple<ErrorCode, uint32_t> PropertiesHandler::readHdmiDecSamplFreq() {
+std::tuple<ErrorCode, uint32_t> PropertiesHandler::readHdmiMATFbach() {
   ErrorCode result = ADK_SI_OK;
   GVariant *response = nullptr;
-  uint32_t hdmi_dec_sampl_freq;
+  uint32_t hdmi_matfbach;
   std::tie(result, response) = dbus_->propertyGet(
       adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kStreamConfigIface, "DecSamplFreq"));
-
-  if (result == ADK_SI_OK && response) {
-    GVariant *tmp;
-    g_variant_get(response, "(v)", &tmp);
-    hdmi_dec_sampl_freq = g_variant_get_uint32(tmp);
-    g_variant_unref(tmp);
-  }
-  return std::make_tuple(result, hdmi_dec_sampl_freq);
-}
-
-std::tuple<ErrorCode, uint32_t> PropertiesHandler::readSpdifMATTrueHdSync() {
-  ErrorCode result = ADK_SI_OK;
-  GVariant *response = nullptr;
-  uint32_t spdif_mattrue_hd_sync;
-  std::tie(result, response) = dbus_->propertyGet(
-      adk::dbus::kSpdifConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kMatConfigIface, "TrueHdSync"));
-
-  if (result == ADK_SI_OK && response) {
-    GVariant *tmp;
-    g_variant_get(response, "(v)", &tmp);
-    spdif_mattrue_hd_sync = g_variant_get_uint32(tmp);
-    g_variant_unref(tmp);
-  }
-  return std::make_tuple(result, spdif_mattrue_hd_sync);
-}
-
-std::tuple<ErrorCode, uint32_t> PropertiesHandler::readSpdifMATFbbch() {
-  ErrorCode result = ADK_SI_OK;
-  GVariant *response = nullptr;
-  uint32_t spdif_matfbbch;
-  std::tie(result, response) = dbus_->propertyGet(
-      adk::dbus::kSpdifConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kMatConfigIface, "FbbCh"));
-
-  if (result == ADK_SI_OK && response) {
-    GVariant *tmp;
-    g_variant_get(response, "(v)", &tmp);
-    spdif_matfbbch = g_variant_get_uint32(tmp);
-    g_variant_unref(tmp);
-  }
-  return std::make_tuple(result, spdif_matfbbch);
-}
-
-std::tuple<ErrorCode, int32_t> PropertiesHandler::readHdmiDDPLfe() {
-  ErrorCode result = ADK_SI_OK;
-  GVariant *response = nullptr;
-  int32_t hdmi_ddplfe;
-  std::tie(result, response) = dbus_->propertyGet(
-      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "LfeOn"));
-
-  if (result == ADK_SI_OK && response) {
-    GVariant *tmp;
-    g_variant_get(response, "(v)", &tmp);
-    hdmi_ddplfe = g_variant_get_int32(tmp);
-    g_variant_unref(tmp);
-  }
-  return std::make_tuple(result, hdmi_ddplfe);
-}
-
-std::tuple<ErrorCode, uint32_t> PropertiesHandler::readSpdifMATFbach() {
-  ErrorCode result = ADK_SI_OK;
-  GVariant *response = nullptr;
-  uint32_t spdif_matfbach;
-  std::tie(result, response) = dbus_->propertyGet(
-      adk::dbus::kSpdifConfigService, adk::dbus::kStreamConfigObjPath,
       g_variant_new("(ss)", adk::dbus::kMatConfigIface, "FbaCh"));
 
   if (result == ADK_SI_OK && response) {
     GVariant *tmp;
     g_variant_get(response, "(v)", &tmp);
-    spdif_matfbach = g_variant_get_uint32(tmp);
+    hdmi_matfbach = g_variant_get_uint32(tmp);
     g_variant_unref(tmp);
   }
-  return std::make_tuple(result, spdif_matfbach);
+  return std::make_tuple(result, hdmi_matfbach);
+}
+
+std::tuple<ErrorCode, std::string> PropertiesHandler::readSpdifDDPStreamType() {
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  std::string spdif_ddpstream_type;
+  std::tie(result, response) = dbus_->propertyGet(
+      adk::dbus::kSpdifConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "StreamType"));
+
+  if (result == ADK_SI_OK && response) {
+    GVariant *tmp;
+    g_variant_get(response, "(v)", &tmp);
+    gsize length;
+    spdif_ddpstream_type =
+        static_cast<std::string>(g_variant_get_string(tmp, &length));
+    g_variant_unref(tmp);
+  }
+  return std::make_tuple(result, spdif_ddpstream_type);
+}
+
+std::tuple<ErrorCode, uint32_t> PropertiesHandler::readHdmiDDPCustomChMap() {
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  uint32_t hdmi_ddpcustom_ch_map;
+  std::tie(result, response) = dbus_->propertyGet(
+      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "CustomChMap"));
+
+  if (result == ADK_SI_OK && response) {
+    GVariant *tmp;
+    g_variant_get(response, "(v)", &tmp);
+    hdmi_ddpcustom_ch_map = g_variant_get_uint32(tmp);
+    g_variant_unref(tmp);
+  }
+  return std::make_tuple(result, hdmi_ddpcustom_ch_map);
+}
+
+std::tuple<ErrorCode, std::string> PropertiesHandler::readHdmiMATStreamtype() {
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  std::string hdmi_matstreamtype;
+  std::tie(result, response) = dbus_->propertyGet(
+      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ss)", adk::dbus::kMatConfigIface, "StreamType"));
+
+  if (result == ADK_SI_OK && response) {
+    GVariant *tmp;
+    g_variant_get(response, "(v)", &tmp);
+    gsize length;
+    hdmi_matstreamtype =
+        static_cast<std::string>(g_variant_get_string(tmp, &length));
+    g_variant_unref(tmp);
+  }
+  return std::make_tuple(result, hdmi_matstreamtype);
+}
+
+std::tuple<ErrorCode, std::string> PropertiesHandler::readSpdifMATStreamtype() {
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  std::string spdif_matstreamtype;
+  std::tie(result, response) = dbus_->propertyGet(
+      adk::dbus::kSpdifConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ss)", adk::dbus::kMatConfigIface, "StreamType"));
+
+  if (result == ADK_SI_OK && response) {
+    GVariant *tmp;
+    g_variant_get(response, "(v)", &tmp);
+    gsize length;
+    spdif_matstreamtype =
+        static_cast<std::string>(g_variant_get_string(tmp, &length));
+    g_variant_unref(tmp);
+  }
+  return std::make_tuple(result, spdif_matstreamtype);
 }
 
 std::tuple<ErrorCode, int32_t> PropertiesHandler::readSpdifDecChConfig() {
@@ -824,21 +676,40 @@ PropertiesHandler::updateSpdifDecChConfig(int32_t spdif_dec_ch_config) {
                     g_variant_new("i", spdif_dec_ch_config)));
   return result;
 }
-std::tuple<ErrorCode, uint32_t> PropertiesHandler::readHdmiMATTrueHdSync() {
+std::tuple<ErrorCode, std::string> PropertiesHandler::readHdmiDDPStreamType() {
   ErrorCode result = ADK_SI_OK;
   GVariant *response = nullptr;
-  uint32_t hdmi_mattrue_hd_sync;
+  std::string hdmi_ddpstream_type;
   std::tie(result, response) = dbus_->propertyGet(
       adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kMatConfigIface, "TrueHdSync"));
+      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "StreamType"));
 
   if (result == ADK_SI_OK && response) {
     GVariant *tmp;
     g_variant_get(response, "(v)", &tmp);
-    hdmi_mattrue_hd_sync = g_variant_get_uint32(tmp);
+    gsize length;
+    hdmi_ddpstream_type =
+        static_cast<std::string>(g_variant_get_string(tmp, &length));
     g_variant_unref(tmp);
   }
-  return std::make_tuple(result, hdmi_mattrue_hd_sync);
+  return std::make_tuple(result, hdmi_ddpstream_type);
+}
+
+std::tuple<ErrorCode, uint32_t> PropertiesHandler::readSpdifMATFbach() {
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  uint32_t spdif_matfbach;
+  std::tie(result, response) = dbus_->propertyGet(
+      adk::dbus::kSpdifConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ss)", adk::dbus::kMatConfigIface, "FbaCh"));
+
+  if (result == ADK_SI_OK && response) {
+    GVariant *tmp;
+    g_variant_get(response, "(v)", &tmp);
+    spdif_matfbach = g_variant_get_uint32(tmp);
+    g_variant_unref(tmp);
+  }
+  return std::make_tuple(result, spdif_matfbach);
 }
 
 std::tuple<ErrorCode, uint32_t> PropertiesHandler::readSpdifPCMsamplingRate() {
@@ -858,23 +729,152 @@ std::tuple<ErrorCode, uint32_t> PropertiesHandler::readSpdifPCMsamplingRate() {
   return std::make_tuple(result, spdif_pcmsampling_rate);
 }
 
-std::tuple<ErrorCode, std::string> PropertiesHandler::readSpdifMATStreamtype() {
+std::tuple<ErrorCode, uint32_t> PropertiesHandler::readHdmiPCMsamplingRate() {
   ErrorCode result = ADK_SI_OK;
   GVariant *response = nullptr;
-  std::string spdif_matstreamtype;
+  uint32_t hdmi_pcmsampling_rate;
   std::tie(result, response) = dbus_->propertyGet(
-      adk::dbus::kSpdifConfigService, adk::dbus::kStreamConfigObjPath,
-      g_variant_new("(ss)", adk::dbus::kMatConfigIface, "StreamType"));
+      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ss)", adk::dbus::kPcmConfigIface, "SamplingRate"));
 
   if (result == ADK_SI_OK && response) {
     GVariant *tmp;
     g_variant_get(response, "(v)", &tmp);
-    gsize length;
-    spdif_matstreamtype =
-        static_cast<std::string>(g_variant_get_string(tmp, &length));
+    hdmi_pcmsampling_rate = g_variant_get_uint32(tmp);
     g_variant_unref(tmp);
   }
-  return std::make_tuple(result, spdif_matstreamtype);
+  return std::make_tuple(result, hdmi_pcmsampling_rate);
+}
+
+std::tuple<ErrorCode, std::vector<int32_t>>
+PropertiesHandler::readHdmiDDPDrcmode() {
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  std::vector<int32_t> hdmi_ddpdrcmode;
+  std::tie(result, response) = dbus_->propertyGet(
+      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "DrcMode"));
+
+  if (result == ADK_SI_OK && response) {
+    GVariant *tmp;
+    g_variant_get(response, "(v)", &tmp);
+    GVariantIter property_iter;
+    g_variant_iter_init(&property_iter, tmp);
+    hdmi_ddpdrcmode = dbus_->parseArrayOfInt32(property_iter);
+    g_variant_unref(tmp);
+  }
+  return std::make_tuple(result, hdmi_ddpdrcmode);
+}
+
+ErrorCode
+PropertiesHandler::updateHdmiDDPDrcmode(std::vector<int32_t> hdmi_ddpdrcmode) {
+  GVariantBuilder hdmi_ddpdrcmode_builder;
+  g_variant_builder_init(&hdmi_ddpdrcmode_builder, G_VARIANT_TYPE_ARRAY);
+  for (auto &i : hdmi_ddpdrcmode) {
+    g_variant_builder_add(&hdmi_ddpdrcmode_builder, "i", i);
+  }
+
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  std::tie(result, response) = dbus_->propertySet(
+      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ssv)", adk::dbus::kDdpConfigIface, "DrcMode",
+                    g_variant_new("ai", &hdmi_ddpdrcmode_builder)));
+  return result;
+}
+std::tuple<ErrorCode, uint32_t> PropertiesHandler::readHdmiMATTrueHdSync() {
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  uint32_t hdmi_mattrue_hd_sync;
+  std::tie(result, response) = dbus_->propertyGet(
+      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ss)", adk::dbus::kMatConfigIface, "TrueHdSync"));
+
+  if (result == ADK_SI_OK && response) {
+    GVariant *tmp;
+    g_variant_get(response, "(v)", &tmp);
+    hdmi_mattrue_hd_sync = g_variant_get_uint32(tmp);
+    g_variant_unref(tmp);
+  }
+  return std::make_tuple(result, hdmi_mattrue_hd_sync);
+}
+
+std::tuple<ErrorCode, int32_t> PropertiesHandler::readHdmiDDPDualMono() {
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  int32_t hdmi_ddpdual_mono;
+  std::tie(result, response) = dbus_->propertyGet(
+      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ss)", adk::dbus::kDdpConfigIface, "DualMono"));
+
+  if (result == ADK_SI_OK && response) {
+    GVariant *tmp;
+    g_variant_get(response, "(v)", &tmp);
+    hdmi_ddpdual_mono = g_variant_get_int32(tmp);
+    g_variant_unref(tmp);
+  }
+  return std::make_tuple(result, hdmi_ddpdual_mono);
+}
+
+ErrorCode PropertiesHandler::updateHdmiDDPDualMono(int32_t hdmi_ddpdual_mono) {
+
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  std::tie(result, response) = dbus_->propertySet(
+      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ssv)", adk::dbus::kDdpConfigIface, "DualMono",
+                    g_variant_new("i", hdmi_ddpdual_mono)));
+  return result;
+}
+std::tuple<ErrorCode, uint32_t> PropertiesHandler::readSpdifMATFbbch() {
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  uint32_t spdif_matfbbch;
+  std::tie(result, response) = dbus_->propertyGet(
+      adk::dbus::kSpdifConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ss)", adk::dbus::kMatConfigIface, "FbbCh"));
+
+  if (result == ADK_SI_OK && response) {
+    GVariant *tmp;
+    g_variant_get(response, "(v)", &tmp);
+    spdif_matfbbch = g_variant_get_uint32(tmp);
+    g_variant_unref(tmp);
+  }
+  return std::make_tuple(result, spdif_matfbbch);
+}
+
+std::tuple<ErrorCode, uint32_t> PropertiesHandler::readSpdifMATTrueHdSync() {
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  uint32_t spdif_mattrue_hd_sync;
+  std::tie(result, response) = dbus_->propertyGet(
+      adk::dbus::kSpdifConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ss)", adk::dbus::kMatConfigIface, "TrueHdSync"));
+
+  if (result == ADK_SI_OK && response) {
+    GVariant *tmp;
+    g_variant_get(response, "(v)", &tmp);
+    spdif_mattrue_hd_sync = g_variant_get_uint32(tmp);
+    g_variant_unref(tmp);
+  }
+  return std::make_tuple(result, spdif_mattrue_hd_sync);
+}
+
+std::tuple<ErrorCode, uint32_t> PropertiesHandler::readHdmiDecSamplFreq() {
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  uint32_t hdmi_dec_sampl_freq;
+  std::tie(result, response) = dbus_->propertyGet(
+      adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
+      g_variant_new("(ss)", adk::dbus::kStreamConfigIface, "DecSamplFreq"));
+
+  if (result == ADK_SI_OK && response) {
+    GVariant *tmp;
+    g_variant_get(response, "(v)", &tmp);
+    hdmi_dec_sampl_freq = g_variant_get_uint32(tmp);
+    g_variant_unref(tmp);
+  }
+  return std::make_tuple(result, hdmi_dec_sampl_freq);
 }
 
 MethodsHandler::MethodsHandler(Dbus *dbus) : dbus_(dbus) {
@@ -891,6 +891,22 @@ void MethodsHandler::interfacesAddedCb(const std::string &obj_path,
   bool obj_id_map_changed = false;
   std::lock_guard<std::mutex> lock(mutex_);
   if (iface_name == std::string(adk::dbus::kStreamConfigIface)) {
+  }
+  if (iface_name == std::string(adk::dbus::kQahwModuleIface)) {
+    std::unordered_set<std::string> stopStream_obj_paths =
+        obj_id_map_[std::string(adk::kStopStream)];
+    if (stopStream_obj_paths.find(obj_path) == stopStream_obj_paths.end()) {
+      stopStream_obj_paths.emplace(obj_path);
+      obj_id_map_[std::string(adk::kStopStream)] = stopStream_obj_paths;
+      obj_id_map_changed = true;
+    }
+    std::unordered_set<std::string> createSource_obj_paths =
+        obj_id_map_[std::string(adk::kCreateSource)];
+    if (createSource_obj_paths.find(obj_path) == createSource_obj_paths.end()) {
+      createSource_obj_paths.emplace(obj_path);
+      obj_id_map_[std::string(adk::kCreateSource)] = createSource_obj_paths;
+      obj_id_map_changed = true;
+    }
   }
 
   if (obj_id_map_changed) {
@@ -912,7 +928,46 @@ ErrorCode MethodsHandler::hdmiDecodeRestart(std::string &in_arg) {
       adk::dbus::kHdmiConfigService, adk::dbus::kStreamConfigObjPath,
       adk::dbus::kStreamConfigIface, "DecRestart",
       g_variant_builder_end(&input_builder));
+  return result;
+}
+ErrorCode MethodsHandler::stopStream(const std::string &obj_id) {
 
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  std::tie(result, response) = dbus_->gdbusAddressMethodCall(
+      "unix:path=/var/run/pulse/dbus-socket", adk::dbus::kQahwModuleService,
+      obj_id, adk::dbus::kQahwModuleIface, "StopStream", nullptr);
+  return result;
+}
+ErrorCode MethodsHandler::createSource(CreateSourceIn &in_arg,
+                                       const std::string &obj_id) {
+  GVariantBuilder input_builder;
+  g_variant_builder_init(&input_builder, G_VARIANT_TYPE("(sussa{su})"));
+
+  std::string encoding_str = in_arg.getEncoding();
+  g_variant_builder_add(&input_builder, "s", encoding_str.c_str());
+  g_variant_builder_add(&input_builder, "u", in_arg.getRate());
+  std::string format_str = in_arg.getFormat();
+  g_variant_builder_add(&input_builder, "s", format_str.c_str());
+  std::string channel_map_str = in_arg.getChannelMap();
+  g_variant_builder_add(&input_builder, "s", channel_map_str.c_str());
+  g_variant_builder_open(&input_builder, G_VARIANT_TYPE("a{su}"));
+  for (auto &i : in_arg.getExtraConfigs()) {
+    std::string key = i.first;
+    uint32_t value = i.second;
+    g_variant_builder_open(&input_builder, G_VARIANT_TYPE("{su}"));
+    g_variant_builder_add(&input_builder, key.c_str());
+    g_variant_builder_add(&input_builder, "u", value);
+    g_variant_builder_close(&input_builder);
+  }
+  g_variant_builder_close(&input_builder);
+
+  ErrorCode result = ADK_SI_OK;
+  GVariant *response = nullptr;
+  std::tie(result, response) = dbus_->gdbusAddressMethodCall(
+      "unix:path=/var/run/pulse/dbus-socket", adk::dbus::kQahwModuleService,
+      obj_id, adk::dbus::kQahwModuleIface, "StartCompressedStream",
+      g_variant_builder_end(&input_builder));
   return result;
 }
 

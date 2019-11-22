@@ -28,7 +28,8 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 -->
 <node name="com.qti.loopback.stream.LINEIN.config"
     xmlns="http://adkcodegen/dbus_interface"
-    xmlns:adk="http://adkcodegen/dbus_interface/adk_types" namespace="LineinConfig">
+    xmlns:adk="http://adkcodegen/dbus_interface/adk_types"
+    namespace="LineinConfig" bustype="session">
 
     <object path="/com/qti/loopback/stream/config">
         <interface name="com.qti.loopback.stream.config">
