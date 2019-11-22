@@ -66,7 +66,7 @@ PropertiesAttr PropertiesHandler::process{{get_const_string_def(iface=iface)[1:]
     changed_properties.clearChangedProperties();
     while (g_variant_iter_loop(iter, "{sv}", &key, &tmp)) {
         {% for prop_name, prop_info in user_def["properties"].items() %}
-        {% if prop_info.iface == iface %}
+        {% if prop_info.iface == iface and prop_info.bustype == "session" %}
         if (std::string(key) == "{{prop_info.name}}") {
             {% if has_path_ids(prop_info) %}
             std::unordered_set<std::string> obj_paths = obj_id_map_[std::string(adk::{{get_const_string_attr(prop_name)}})];
@@ -117,6 +117,7 @@ PropertiesAttr PropertiesHandler::process{{get_const_string_def(iface=iface)[1:]
 {% endfor %}
 
 {% for prop_name, prop_info in user_def["properties"].items() %}
+{% if prop_info.bustype == "session" %}
 std::tuple<ErrorCode, {{prop_info.type_desc.complete_cpp_type()}}> PropertiesHandler::read{{prop_name|upper_camel_case}}({% if has_path_ids(prop_info) %}const std::string &obj_id{% endif %}) {
     ErrorCode result = ADK_SI_OK;
     GVariant * response = nullptr;
@@ -202,10 +203,11 @@ ErrorCode PropertiesHandler::update{{prop_name|upper_camel_case}}(
             g_variant_new("{{prop_info.type_desc.dbus_fmt}}", {{prop_name|lower_snake_case}})
             {% endif %}
             {% else %}
-            g_variant_new("{{prop_info.type_desc.dbus_fmt}}", &{{prop_name|lower_snake_case}})
+            g_variant_new("{{prop_info.type_desc.dbus_fmt}}", &{{prop_name|lower_snake_case}}_builder)
             {% endif %}));
     return result;
 }
+{% endif %}
 {% endif %}
 {% endfor %}
 
@@ -254,11 +256,11 @@ ErrorCode
 {% endif %}
 MethodsHandler::{{method|lower_camel_case}}(
     {% if method_info.in_args.len() == 1 %}
-    {{method_info.in_args.at(0).complete_cpp_type()}}
+    {{method_info.in_args.at(0).complete_cpp_type()}} &in_arg
     {% elif method_info.in_args.len() > 1 %}
-    {{method|upper_camel_case}}In
+    {{method|upper_camel_case}}In &in_arg
     {% endif %}
-    & in_arg{% if has_path_ids(method_info) %},
+    {% if has_path_ids(method_info) %}{% if method_info.in_args.len() > 0 %},{% endif %}
     const std::string &obj_id
     {% endif %}) {
     {% if method_info.in_args.len() > 0 %}
@@ -272,7 +274,20 @@ MethodsHandler::{{method|lower_camel_case}}(
     {% if in_arg_info.is_array == True %}
     g_variant_builder_open (&input_builder, G_VARIANT_TYPE("{{in_arg_info.dbus_fmt}}"));
     for (auto &i : in_arg.get{{in_arg}}()) {
-        {% if in_arg_info.dbus_fmt == "ab" %}
+        {% if in_arg_info.is_dict == True %}
+        std::string key = i.first;
+        {{in_arg_info.cpp_type}} value = i.second;
+        g_variant_builder_open(&input_builder, G_VARIANT_TYPE("{{in_arg_info.dbus_fmt[1:]}}"));
+        g_variant_builder_add(&input_builder, key.c_str());
+        {% if "bool" == in_arg_info.cpp_type %}
+        g_variant_builder_add(&input_builder, "b", static_cast<uint8_t>(value));
+        {% elif "string" in in_arg_info.cpp_type %}
+        g_variant_builder_add(&input_builder, "s", value.c_str());
+        {% else %}
+        g_variant_builder_add(&input_builder, "{{in_arg_info.dbus_fmt[3]}}", value);
+        {% endif %}
+        g_variant_builder_close(&input_builder);
+        {% elif in_arg_info.dbus_fmt == "ab" %}
         g_variant_builder_add(&input_builder, "b", static_cast<uint8_t>(i));
         {% elif in_arg_info.dbus_fmt == "as" %}
         g_variant_builder_add(&input_builder, "s", i.c_str());
@@ -319,9 +334,10 @@ MethodsHandler::{{method|lower_camel_case}}(
 
     ErrorCode result = ADK_SI_OK;
     GVariant *response = nullptr;
+    {% if method_info.bustype == "session" %}
     std::tie(result, response) = dbus_->gdbusMethodCall(adk::dbus::{{get_const_string_def(svc=method_info.svc)}},
         {% if has_path_ids(method_info) %}
-        obj_path,
+        obj_id,
         {% else %}
         adk::dbus::{{get_const_string_def(obj_path=method_info.obj_path)}},
         {% endif %}
@@ -332,7 +348,23 @@ MethodsHandler::{{method|lower_camel_case}}(
         {% else %}
         nullptr
         {% endif %});
-
+    {% elif method_info.bustype == "address" %}
+    std::tie(result, response) = dbus_->gdbusAddressMethodCall(
+        "unix:path=/var/run/pulse/dbus-socket",
+        adk::dbus::{{get_const_string_def(svc=method_info.svc)}},
+        {% if has_path_ids(method_info) %}
+        obj_id,
+        {% else %}
+        adk::dbus::{{get_const_string_def(obj_path=method_info.obj_path)}},
+        {% endif %}
+        adk::dbus::{{get_const_string_def(iface=method_info.iface)}},
+        "{{method_info.name}}",
+        {% if method_info.in_args.len() > 0 %}
+        g_variant_builder_end(&input_builder)
+        {% else %}
+        nullptr
+        {% endif %});
+    {% endif %}
     {% if method_info.out_args.len() == 0 %}
         return result;
     {% endif %}

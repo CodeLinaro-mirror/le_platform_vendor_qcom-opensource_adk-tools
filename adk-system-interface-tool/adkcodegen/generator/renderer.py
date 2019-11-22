@@ -163,7 +163,7 @@ def get_ipc_ifaces(context, iface_def):
     ifaces = []
     for iface, iface_info in iface_def.items():
         try:
-            if not hasattr(iface_info, 'path_ids'):
+            if not hasattr(iface_info, 'path_ids') and iface_info.bustype == "session":
                 iface = SimpleNamespace()
                 iface.name = iface_info.iface
                 iface.svc = iface_info.svc

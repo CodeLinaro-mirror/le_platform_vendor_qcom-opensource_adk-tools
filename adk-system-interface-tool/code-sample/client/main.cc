@@ -132,7 +132,7 @@ bool startAdkSystemInterface() {
             }
             if (changed_properties.find(std::string(adk::kHdmiPCMChConfig)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb hdmi pcm ChConfig status %s \n",
-                        (prop_attr.getHdmiPCMChConfig()));
+                    (prop_attr.getHdmiPCMChConfig()));
             }
             if (changed_properties.find(std::string(adk::kHdmiMATFbbch)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb hdmi mat fbbch status %d \n",
@@ -158,7 +158,7 @@ bool startAdkSystemInterface() {
                 g_print("main::propertiesChangedCb Spdif Decode Channel Configuration %d \n",
                     static_cast<int>(prop_attr.getSpdifDecChConfig()));
             }
-	    if (changed_properties.find(std::string(adk::kSpdifDDPDualMono)) != changed_properties.end()) {
+            if (changed_properties.find(std::string(adk::kSpdifDDPDualMono)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif ddp dual mono %d \n",
                     static_cast<int>(prop_attr.getSpdifDDPDualMono()));
             }
@@ -261,7 +261,7 @@ bool startAdkSystemInterface() {
                 }
                 std::string format = "DDP";
                 methods_handler->hdmiDecodeRestart(format);
-            }else if (detected_format == "DD") {
+            } else if (detected_format == "DD") {
                 ErrorCode result = ADK_SI_OK;
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readHdmiDDPCustomChMap();
@@ -293,14 +293,14 @@ bool startAdkSystemInterface() {
                 std::string format = "DD";
                 methods_handler->hdmiDecodeRestart(format);
 
-                std::vector<int32_t> valued (1);
-		valued[0] = 1;
-		g_print("DRC Value Before -> %d Next Value %d \n",valued[0], valued);
-		result = properties_handler->updateHdmiDDPDrcmode(valued);
+                std::vector<int32_t> valued(1);
+                valued[0] = 1;
+                g_print("DRC Value Before -> %d Next Value %d \n", valued[0], valued);
+                result = properties_handler->updateHdmiDDPDrcmode(valued);
                 // if (result == ADK_SI_OK) {
-                g_print("DRC Value Result -> %d \n",result);
+                g_print("DRC Value Result -> %d \n", result);
                 // }
-            }else if (detected_format == "PCM") {
+            } else if (detected_format == "PCM") {
                 ErrorCode result = ADK_SI_OK;
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readHdmiPCMsamplingRate();
@@ -310,11 +310,11 @@ bool startAdkSystemInterface() {
                 std::string props_value;
                 std::tie(result, props_value) = properties_handler->readHdmiPCMChConfig();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi PCM ChConfig Signal -> %s \n",props_value.c_str());
+                    g_print("Hdmi PCM ChConfig Signal -> %s \n", props_value.c_str());
                 }
-		std::string format = "PCM";
+                std::string format = "PCM";
                 methods_handler->hdmiDecodeRestart(format);
-            }else if ((detected_format == "MAT")||(detected_format == "THD CH")||(detected_format == "THD ATMOS")) {
+            } else if ((detected_format == "MAT") || (detected_format == "THD CH") || (detected_format == "THD ATMOS")) {
                 ErrorCode result = ADK_SI_OK;
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readHdmiMATFbbch();
@@ -334,9 +334,9 @@ bool startAdkSystemInterface() {
                 if (result == ADK_SI_OK) {
                     g_print("Hdmi MAT Stream type Signal -> %s \n", props_value.c_str());
                 }
-	        std::string format = detected_format;
+                std::string format = detected_format;
                 methods_handler->hdmiDecodeRestart(format);
-            }else{
+            } else {
                 g_print("*********PCM Zero Packet************\n");
                 g_print("Hdmi format detected on %s obj_path \n", obj_path.c_str());
                 g_print("Hdmi Detected Format : %s \n", detected_format.c_str());
@@ -375,8 +375,7 @@ bool startAdkSystemInterface() {
                 }
                 std::string format = "DDP";
                 methods_handler->hdmiDecodeRestart(format);
-            }
-            else if(detected_format == "DD") {
+            } else if (detected_format == "DD") {
                 ErrorCode result = ADK_SI_OK;
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readSpdifDDPCustomChMap();
@@ -407,8 +406,7 @@ bool startAdkSystemInterface() {
                 }
                 std::string format = "DD";
                 methods_handler->hdmiDecodeRestart(format);
-            }
-            else if (detected_format == "PCM") {
+            } else if (detected_format == "PCM") {
                 ErrorCode result = ADK_SI_OK;
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readSpdifPCMsamplingRate();
@@ -418,12 +416,11 @@ bool startAdkSystemInterface() {
                 std::string props_value;
                 std::tie(result, props_value) = properties_handler->readSpdifPCMChConfig();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif PCM ChConfig Signal -> %s \n",props_value.c_str());
+                    g_print("Spdif PCM ChConfig Signal -> %s \n", props_value.c_str());
                 }
                 std::string format = "PCM";
                 methods_handler->hdmiDecodeRestart(format);
-            }
-            else if ((detected_format == "MAT")||(detected_format == "THD CH")||(detected_format == "THD ATMOS")){
+            } else if ((detected_format == "MAT") || (detected_format == "THD CH") || (detected_format == "THD ATMOS")) {
                 ErrorCode result = ADK_SI_OK;
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readSpdifMATFbbch();
@@ -445,7 +442,7 @@ bool startAdkSystemInterface() {
                 }
                 std::string format = detected_format;
                 methods_handler->hdmiDecodeRestart(format);
-            }else{
+            } else {
                 g_print("*********PCM Zero Packet************\n");
                 g_print("Spdif format detected on %s obj_path \n", obj_path.c_str());
                 g_print("Spdif Detected Format : %s \n", detected_format.c_str());
@@ -468,7 +465,15 @@ bool startAdkSystemInterface() {
         g_print("HDMI DualMono %d \n", static_cast<int>(value));
     }
 
-     //std::string format = "DDP";
+    CreateSourceIn in_arg;
+    in_arg.setEncoding("pcm");
+    in_arg.setRate(48000);
+    in_arg.setFormat("s24le");
+    in_arg.setChannelMap("front-left,front-right");
+    result = methods_handler->createSource(in_arg, "org/pulseaudio/ext/qahw/port/hdmi_in");
+
+    g_print("CreateSource result %d \n", result);
+    //std::string format = "DDP";
     // methods_handler->hdmiDecodeRestart(format);
     // Run mainloop
     siginfo_t sig_info;
