@@ -50,19 +50,14 @@ public:
   PropertiesAttr() = default;
   ~PropertiesAttr() = default;
 
-  uint32_t getSpdifDDPCustomChMap() { return spdif_ddpcustom_ch_map_; }
-  void setSpdifDDPCustomChMap(uint32_t spdif_ddpcustom_ch_map) {
-    spdif_ddpcustom_ch_map_ = spdif_ddpcustom_ch_map;
+  uint32_t getHdmiMATFbbch() { return hdmi_matfbbch_; }
+  void setHdmiMATFbbch(uint32_t hdmi_matfbbch) {
+    hdmi_matfbbch_ = hdmi_matfbbch;
     changed_properties_.emplace();
   }
-  int32_t getSpdifDDPDualMono() { return spdif_ddpdual_mono_; }
-  void setSpdifDDPDualMono(int32_t spdif_ddpdual_mono) {
-    spdif_ddpdual_mono_ = spdif_ddpdual_mono;
-    changed_properties_.emplace();
-  }
-  int32_t getSpdifDDPLfe() { return spdif_ddplfe_; }
-  void setSpdifDDPLfe(int32_t spdif_ddplfe) {
-    spdif_ddplfe_ = spdif_ddplfe;
+  uint32_t getHdmiDecSamplFreq() { return hdmi_dec_sampl_freq_; }
+  void setHdmiDecSamplFreq(uint32_t hdmi_dec_sampl_freq) {
+    hdmi_dec_sampl_freq_ = hdmi_dec_sampl_freq;
     changed_properties_.emplace();
   }
   std::vector<int32_t> getSpdifDDPDrcmode() { return spdif_ddpdrcmode_; }
@@ -70,94 +65,9 @@ public:
     spdif_ddpdrcmode_ = spdif_ddpdrcmode;
     changed_properties_.emplace();
   }
-  int32_t getSpdifDDPAudioCodingMode() { return spdif_ddpaudio_coding_mode_; }
-  void setSpdifDDPAudioCodingMode(int32_t spdif_ddpaudio_coding_mode) {
-    spdif_ddpaudio_coding_mode_ = spdif_ddpaudio_coding_mode;
-    changed_properties_.emplace();
-  }
-  std::string getHdmiPCMChConfig() { return hdmi_pcmch_config_; }
-  void setHdmiPCMChConfig(std::string hdmi_pcmch_config) {
-    hdmi_pcmch_config_ = hdmi_pcmch_config;
-    changed_properties_.emplace();
-  }
-  uint32_t getSpdifDecSamplFreq() { return spdif_dec_sampl_freq_; }
-  void setSpdifDecSamplFreq(uint32_t spdif_dec_sampl_freq) {
-    spdif_dec_sampl_freq_ = spdif_dec_sampl_freq;
-    changed_properties_.emplace();
-  }
-  int32_t getHdmiDDPLfe() { return hdmi_ddplfe_; }
-  void setHdmiDDPLfe(int32_t hdmi_ddplfe) {
-    hdmi_ddplfe_ = hdmi_ddplfe;
-    changed_properties_.emplace();
-  }
-  int32_t getHdmiDDPAudioCodingMode() { return hdmi_ddpaudio_coding_mode_; }
-  void setHdmiDDPAudioCodingMode(int32_t hdmi_ddpaudio_coding_mode) {
-    hdmi_ddpaudio_coding_mode_ = hdmi_ddpaudio_coding_mode;
-    changed_properties_.emplace();
-  }
-  uint32_t getHdmiMATFbbch() { return hdmi_matfbbch_; }
-  void setHdmiMATFbbch(uint32_t hdmi_matfbbch) {
-    hdmi_matfbbch_ = hdmi_matfbbch;
-    changed_properties_.emplace();
-  }
-  int32_t getHdmiDecChConfig() { return hdmi_dec_ch_config_; }
-  void setHdmiDecChConfig(int32_t hdmi_dec_ch_config) {
-    hdmi_dec_ch_config_ = hdmi_dec_ch_config;
-    changed_properties_.emplace();
-  }
-  std::string getSpdifPCMChConfig() { return spdif_pcmch_config_; }
-  void setSpdifPCMChConfig(std::string spdif_pcmch_config) {
-    spdif_pcmch_config_ = spdif_pcmch_config;
-    changed_properties_.emplace();
-  }
-  uint32_t getHdmiMATFbach() { return hdmi_matfbach_; }
-  void setHdmiMATFbach(uint32_t hdmi_matfbach) {
-    hdmi_matfbach_ = hdmi_matfbach;
-    changed_properties_.emplace();
-  }
-  std::string getSpdifDDPStreamType() { return spdif_ddpstream_type_; }
-  void setSpdifDDPStreamType(std::string spdif_ddpstream_type) {
-    spdif_ddpstream_type_ = spdif_ddpstream_type;
-    changed_properties_.emplace();
-  }
-  uint32_t getHdmiDDPCustomChMap() { return hdmi_ddpcustom_ch_map_; }
-  void setHdmiDDPCustomChMap(uint32_t hdmi_ddpcustom_ch_map) {
-    hdmi_ddpcustom_ch_map_ = hdmi_ddpcustom_ch_map;
-    changed_properties_.emplace();
-  }
   std::string getHdmiMATStreamtype() { return hdmi_matstreamtype_; }
   void setHdmiMATStreamtype(std::string hdmi_matstreamtype) {
     hdmi_matstreamtype_ = hdmi_matstreamtype;
-    changed_properties_.emplace();
-  }
-  std::string getSpdifMATStreamtype() { return spdif_matstreamtype_; }
-  void setSpdifMATStreamtype(std::string spdif_matstreamtype) {
-    spdif_matstreamtype_ = spdif_matstreamtype;
-    changed_properties_.emplace();
-  }
-  int32_t getSpdifDecChConfig() { return spdif_dec_ch_config_; }
-  void setSpdifDecChConfig(int32_t spdif_dec_ch_config) {
-    spdif_dec_ch_config_ = spdif_dec_ch_config;
-    changed_properties_.emplace();
-  }
-  std::string getHdmiDDPStreamType() { return hdmi_ddpstream_type_; }
-  void setHdmiDDPStreamType(std::string hdmi_ddpstream_type) {
-    hdmi_ddpstream_type_ = hdmi_ddpstream_type;
-    changed_properties_.emplace();
-  }
-  uint32_t getSpdifMATFbach() { return spdif_matfbach_; }
-  void setSpdifMATFbach(uint32_t spdif_matfbach) {
-    spdif_matfbach_ = spdif_matfbach;
-    changed_properties_.emplace();
-  }
-  uint32_t getSpdifPCMsamplingRate() { return spdif_pcmsampling_rate_; }
-  void setSpdifPCMsamplingRate(uint32_t spdif_pcmsampling_rate) {
-    spdif_pcmsampling_rate_ = spdif_pcmsampling_rate;
-    changed_properties_.emplace();
-  }
-  uint32_t getHdmiPCMsamplingRate() { return hdmi_pcmsampling_rate_; }
-  void setHdmiPCMsamplingRate(uint32_t hdmi_pcmsampling_rate) {
-    hdmi_pcmsampling_rate_ = hdmi_pcmsampling_rate;
     changed_properties_.emplace();
   }
   std::vector<int32_t> getHdmiDDPDrcmode() { return hdmi_ddpdrcmode_; }
@@ -165,9 +75,89 @@ public:
     hdmi_ddpdrcmode_ = hdmi_ddpdrcmode;
     changed_properties_.emplace();
   }
+  uint32_t getSpdifDecSamplFreq() { return spdif_dec_sampl_freq_; }
+  void setSpdifDecSamplFreq(uint32_t spdif_dec_sampl_freq) {
+    spdif_dec_sampl_freq_ = spdif_dec_sampl_freq;
+    changed_properties_.emplace();
+  }
+  uint32_t getSpdifDDPCustomChMap() { return spdif_ddpcustom_ch_map_; }
+  void setSpdifDDPCustomChMap(uint32_t spdif_ddpcustom_ch_map) {
+    spdif_ddpcustom_ch_map_ = spdif_ddpcustom_ch_map;
+    changed_properties_.emplace();
+  }
+  uint32_t getSpdifMATFbach() { return spdif_matfbach_; }
+  void setSpdifMATFbach(uint32_t spdif_matfbach) {
+    spdif_matfbach_ = spdif_matfbach;
+    changed_properties_.emplace();
+  }
+  int32_t getSpdifDDPDualMono() { return spdif_ddpdual_mono_; }
+  void setSpdifDDPDualMono(int32_t spdif_ddpdual_mono) {
+    spdif_ddpdual_mono_ = spdif_ddpdual_mono;
+    changed_properties_.emplace();
+  }
+  uint32_t getSpdifMATTrueHdSync() { return spdif_mattrue_hd_sync_; }
+  void setSpdifMATTrueHdSync(uint32_t spdif_mattrue_hd_sync) {
+    spdif_mattrue_hd_sync_ = spdif_mattrue_hd_sync;
+    changed_properties_.emplace();
+  }
+  int32_t getSpdifDDPLfe() { return spdif_ddplfe_; }
+  void setSpdifDDPLfe(int32_t spdif_ddplfe) {
+    spdif_ddplfe_ = spdif_ddplfe;
+    changed_properties_.emplace();
+  }
+  int32_t getHdmiDecChConfig() { return hdmi_dec_ch_config_; }
+  void setHdmiDecChConfig(int32_t hdmi_dec_ch_config) {
+    hdmi_dec_ch_config_ = hdmi_dec_ch_config;
+    changed_properties_.emplace();
+  }
+  std::string getSpdifDDPStreamType() { return spdif_ddpstream_type_; }
+  void setSpdifDDPStreamType(std::string spdif_ddpstream_type) {
+    spdif_ddpstream_type_ = spdif_ddpstream_type;
+    changed_properties_.emplace();
+  }
+  int32_t getSpdifDecChConfig() { return spdif_dec_ch_config_; }
+  void setSpdifDecChConfig(int32_t spdif_dec_ch_config) {
+    spdif_dec_ch_config_ = spdif_dec_ch_config;
+    changed_properties_.emplace();
+  }
+  std::string getSpdifMATStreamtype() { return spdif_matstreamtype_; }
+  void setSpdifMATStreamtype(std::string spdif_matstreamtype) {
+    spdif_matstreamtype_ = spdif_matstreamtype;
+    changed_properties_.emplace();
+  }
+  std::string getHdmiDDPStreamType() { return hdmi_ddpstream_type_; }
+  void setHdmiDDPStreamType(std::string hdmi_ddpstream_type) {
+    hdmi_ddpstream_type_ = hdmi_ddpstream_type;
+    changed_properties_.emplace();
+  }
+  int32_t getHdmiDDPAudioCodingMode() { return hdmi_ddpaudio_coding_mode_; }
+  void setHdmiDDPAudioCodingMode(int32_t hdmi_ddpaudio_coding_mode) {
+    hdmi_ddpaudio_coding_mode_ = hdmi_ddpaudio_coding_mode;
+    changed_properties_.emplace();
+  }
+  int32_t getHdmiDDPLfe() { return hdmi_ddplfe_; }
+  void setHdmiDDPLfe(int32_t hdmi_ddplfe) {
+    hdmi_ddplfe_ = hdmi_ddplfe;
+    changed_properties_.emplace();
+  }
   uint32_t getHdmiMATTrueHdSync() { return hdmi_mattrue_hd_sync_; }
   void setHdmiMATTrueHdSync(uint32_t hdmi_mattrue_hd_sync) {
     hdmi_mattrue_hd_sync_ = hdmi_mattrue_hd_sync;
+    changed_properties_.emplace();
+  }
+  int32_t getSpdifDDPAudioCodingMode() { return spdif_ddpaudio_coding_mode_; }
+  void setSpdifDDPAudioCodingMode(int32_t spdif_ddpaudio_coding_mode) {
+    spdif_ddpaudio_coding_mode_ = spdif_ddpaudio_coding_mode;
+    changed_properties_.emplace();
+  }
+  uint32_t getHdmiPCMsamplingRate() { return hdmi_pcmsampling_rate_; }
+  void setHdmiPCMsamplingRate(uint32_t hdmi_pcmsampling_rate) {
+    hdmi_pcmsampling_rate_ = hdmi_pcmsampling_rate;
+    changed_properties_.emplace();
+  }
+  std::string getSpdifPCMChConfig() { return spdif_pcmch_config_; }
+  void setSpdifPCMChConfig(std::string spdif_pcmch_config) {
+    spdif_pcmch_config_ = spdif_pcmch_config;
     changed_properties_.emplace();
   }
   int32_t getHdmiDDPDualMono() { return hdmi_ddpdual_mono_; }
@@ -180,14 +170,24 @@ public:
     spdif_matfbbch_ = spdif_matfbbch;
     changed_properties_.emplace();
   }
-  uint32_t getSpdifMATTrueHdSync() { return spdif_mattrue_hd_sync_; }
-  void setSpdifMATTrueHdSync(uint32_t spdif_mattrue_hd_sync) {
-    spdif_mattrue_hd_sync_ = spdif_mattrue_hd_sync;
+  std::string getHdmiPCMChConfig() { return hdmi_pcmch_config_; }
+  void setHdmiPCMChConfig(std::string hdmi_pcmch_config) {
+    hdmi_pcmch_config_ = hdmi_pcmch_config;
     changed_properties_.emplace();
   }
-  uint32_t getHdmiDecSamplFreq() { return hdmi_dec_sampl_freq_; }
-  void setHdmiDecSamplFreq(uint32_t hdmi_dec_sampl_freq) {
-    hdmi_dec_sampl_freq_ = hdmi_dec_sampl_freq;
+  uint32_t getHdmiMATFbach() { return hdmi_matfbach_; }
+  void setHdmiMATFbach(uint32_t hdmi_matfbach) {
+    hdmi_matfbach_ = hdmi_matfbach;
+    changed_properties_.emplace();
+  }
+  uint32_t getSpdifPCMsamplingRate() { return spdif_pcmsampling_rate_; }
+  void setSpdifPCMsamplingRate(uint32_t spdif_pcmsampling_rate) {
+    spdif_pcmsampling_rate_ = spdif_pcmsampling_rate;
+    changed_properties_.emplace();
+  }
+  uint32_t getHdmiDDPCustomChMap() { return hdmi_ddpcustom_ch_map_; }
+  void setHdmiDDPCustomChMap(uint32_t hdmi_ddpcustom_ch_map) {
+    hdmi_ddpcustom_ch_map_ = hdmi_ddpcustom_ch_map;
     changed_properties_.emplace();
   }
 
@@ -197,34 +197,34 @@ public:
   }
 
 private:
-  uint32_t spdif_ddpcustom_ch_map_;
-  int32_t spdif_ddpdual_mono_;
-  int32_t spdif_ddplfe_;
-  std::vector<int32_t> spdif_ddpdrcmode_;
-  int32_t spdif_ddpaudio_coding_mode_;
-  std::string hdmi_pcmch_config_;
-  uint32_t spdif_dec_sampl_freq_;
-  int32_t hdmi_ddplfe_;
-  int32_t hdmi_ddpaudio_coding_mode_;
   uint32_t hdmi_matfbbch_;
-  int32_t hdmi_dec_ch_config_;
-  std::string spdif_pcmch_config_;
-  uint32_t hdmi_matfbach_;
-  std::string spdif_ddpstream_type_;
-  uint32_t hdmi_ddpcustom_ch_map_;
+  uint32_t hdmi_dec_sampl_freq_;
+  std::vector<int32_t> spdif_ddpdrcmode_;
   std::string hdmi_matstreamtype_;
-  std::string spdif_matstreamtype_;
-  int32_t spdif_dec_ch_config_;
-  std::string hdmi_ddpstream_type_;
-  uint32_t spdif_matfbach_;
-  uint32_t spdif_pcmsampling_rate_;
-  uint32_t hdmi_pcmsampling_rate_;
   std::vector<int32_t> hdmi_ddpdrcmode_;
+  uint32_t spdif_dec_sampl_freq_;
+  uint32_t spdif_ddpcustom_ch_map_;
+  uint32_t spdif_matfbach_;
+  int32_t spdif_ddpdual_mono_;
+  uint32_t spdif_mattrue_hd_sync_;
+  int32_t spdif_ddplfe_;
+  int32_t hdmi_dec_ch_config_;
+  std::string spdif_ddpstream_type_;
+  int32_t spdif_dec_ch_config_;
+  std::string spdif_matstreamtype_;
+  std::string hdmi_ddpstream_type_;
+  int32_t hdmi_ddpaudio_coding_mode_;
+  int32_t hdmi_ddplfe_;
   uint32_t hdmi_mattrue_hd_sync_;
+  int32_t spdif_ddpaudio_coding_mode_;
+  uint32_t hdmi_pcmsampling_rate_;
+  std::string spdif_pcmch_config_;
   int32_t hdmi_ddpdual_mono_;
   uint32_t spdif_matfbbch_;
-  uint32_t spdif_mattrue_hd_sync_;
-  uint32_t hdmi_dec_sampl_freq_;
+  std::string hdmi_pcmch_config_;
+  uint32_t hdmi_matfbach_;
+  uint32_t spdif_pcmsampling_rate_;
+  uint32_t hdmi_ddpcustom_ch_map_;
 
   std::unordered_set<std::string> changed_properties_;
 };
@@ -233,6 +233,14 @@ class CreateSourceIn {
 public:
   CreateSourceIn() = default;
   ~CreateSourceIn() = default;
+
+  std::string getFormat() { return format_; }
+  void setFormat(const std::string &format) { format_ = format; }
+
+  std::string getChannelMap() { return channel_map_; }
+  void setChannelMap(const std::string &channel_map) {
+    channel_map_ = channel_map;
+  }
 
   std::string getEncoding() { return encoding_; }
   void setEncoding(const std::string &encoding) { encoding_ = encoding; }
@@ -248,20 +256,12 @@ public:
   uint32_t getRate() { return rate_; }
   void setRate(const uint32_t &rate) { rate_ = rate; }
 
-  std::string getFormat() { return format_; }
-  void setFormat(const std::string &format) { format_ = format; }
-
-  std::string getChannelMap() { return channel_map_; }
-  void setChannelMap(const std::string &channel_map) {
-    channel_map_ = channel_map;
-  }
-
 private:
+  std::string format_;
+  std::string channel_map_;
   std::string encoding_;
   std::unordered_map<std::string, uint32_t> extra_configs_;
   uint32_t rate_;
-  std::string format_;
-  std::string channel_map_;
 };
 
 } // namespace adk
