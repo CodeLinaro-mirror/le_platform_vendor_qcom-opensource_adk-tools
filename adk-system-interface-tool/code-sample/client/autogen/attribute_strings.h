@@ -31,39 +31,39 @@
 #define AUTOGEN_ATTRIBUTE_STRINGS_H_
 
 namespace adk {
-const char kSpdifDDPCustomChMap[] = "spdifDDPCustomChMap";
-const char kSpdifDDPDualMono[] = "spdifDDPDualMono";
-const char kSpdifDDPLfe[] = "spdifDDPLfe";
-const char kSpdifDDPDrcmode[] = "spdifDDPDrcmode";
-const char kSpdifDDPAudioCodingMode[] = "spdifDDPAudioCodingMode";
-const char kHdmiPCMChConfig[] = "hdmiPCMChConfig";
-const char kSpdifDecSamplFreq[] = "spdifDecSamplFreq";
-const char kHdmiDDPLfe[] = "hdmiDDPLfe";
-const char kHdmiDDPAudioCodingMode[] = "hdmiDDPAudioCodingMode";
 const char kHdmiMATFbbch[] = "hdmiMATFbbch";
-const char kHdmiDecChConfig[] = "hdmiDecChConfig";
-const char kSpdifPCMChConfig[] = "spdifPCMChConfig";
-const char kHdmiMATFbach[] = "hdmiMATFbach";
-const char kSpdifDDPStreamType[] = "spdifDDPStreamType";
-const char kHdmiDDPCustomChMap[] = "hdmiDDPCustomChMap";
+const char kHdmiDecSamplFreq[] = "hdmiDecSamplFreq";
+const char kSpdifDDPDrcmode[] = "spdifDDPDrcmode";
 const char kHdmiMATStreamtype[] = "hdmiMATStreamtype";
-const char kSpdifMATStreamtype[] = "spdifMATStreamtype";
-const char kSpdifDecChConfig[] = "spdifDecChConfig";
-const char kHdmiDDPStreamType[] = "hdmiDDPStreamType";
-const char kSpdifMATFbach[] = "spdifMATFbach";
-const char kSpdifPCMsamplingRate[] = "spdifPCMsamplingRate";
-const char kHdmiPCMsamplingRate[] = "hdmiPCMsamplingRate";
 const char kHdmiDDPDrcmode[] = "hdmiDDPDrcmode";
+const char kSpdifDecSamplFreq[] = "spdifDecSamplFreq";
+const char kSpdifDDPCustomChMap[] = "spdifDDPCustomChMap";
+const char kSpdifMATFbach[] = "spdifMATFbach";
+const char kSpdifDDPDualMono[] = "spdifDDPDualMono";
+const char kSpdifMATTrueHdSync[] = "spdifMATTrueHdSync";
+const char kSpdifDDPLfe[] = "spdifDDPLfe";
+const char kHdmiDecChConfig[] = "hdmiDecChConfig";
+const char kSpdifDDPStreamType[] = "spdifDDPStreamType";
+const char kSpdifDecChConfig[] = "spdifDecChConfig";
+const char kSpdifMATStreamtype[] = "spdifMATStreamtype";
+const char kHdmiDDPStreamType[] = "hdmiDDPStreamType";
+const char kHdmiDDPAudioCodingMode[] = "hdmiDDPAudioCodingMode";
+const char kHdmiDDPLfe[] = "hdmiDDPLfe";
 const char kHdmiMATTrueHdSync[] = "hdmiMATTrueHdSync";
+const char kSpdifDDPAudioCodingMode[] = "spdifDDPAudioCodingMode";
+const char kHdmiPCMsamplingRate[] = "hdmiPCMsamplingRate";
+const char kSpdifPCMChConfig[] = "spdifPCMChConfig";
 const char kHdmiDDPDualMono[] = "hdmiDDPDualMono";
 const char kSpdifMATFbbch[] = "spdifMATFbbch";
-const char kSpdifMATTrueHdSync[] = "spdifMATTrueHdSync";
-const char kHdmiDecSamplFreq[] = "hdmiDecSamplFreq";
+const char kHdmiPCMChConfig[] = "hdmiPCMChConfig";
+const char kHdmiMATFbach[] = "hdmiMATFbach";
+const char kSpdifPCMsamplingRate[] = "spdifPCMsamplingRate";
+const char kHdmiDDPCustomChMap[] = "hdmiDDPCustomChMap";
+const char kDeleteSource[] = "deleteSource";
 const char kHdmiDecodeRestart[] = "hdmiDecodeRestart";
-const char kStopStream[] = "stopStream";
 const char kCreateSource[] = "createSource";
-const char kHdmiDetectedFormat[] = "hdmiDetectedFormat";
 const char kSpdifDetectedFormat[] = "spdifDetectedFormat";
+const char kHdmiDetectedFormat[] = "hdmiDetectedFormat";
 } // namespace adk
 
 #endif // AUTOGEN_ATTRIBUTE_STRINGS_H_

@@ -33,7 +33,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
     <object path="/com/qualcomm/qti/adk/audiomanager/'source'">
         <interface name="org.PulseAudio.Ext.Qahw.Module">
-            <method name="StartCompressedStream"
+            <method name="StartCompressStream"
                 description="Support for external jack detection of HDMI/SPDIF">
                 <arg name="Encoding" type="s" direction="in"/>
                 <arg name="Rate" type="u" direction="in"/>
