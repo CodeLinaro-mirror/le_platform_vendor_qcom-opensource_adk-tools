@@ -51,51 +51,25 @@ public:
   explicit PropertiesHandler(Dbus *dbus);
   ~PropertiesHandler() = default;
 
-  std::tuple<ErrorCode, std::string> readSpdifDDPStreamType();
-
-  std::tuple<ErrorCode, uint32_t> readSpdifMATFbbch();
-
-  std::tuple<ErrorCode, int32_t> readHdmiDecChConfig();
-
-  ErrorCode updateHdmiDecChConfig(int32_t hdmi_dec_ch_config);
-
-  std::tuple<ErrorCode, int32_t> readHdmiDDPAudioCodingMode();
-
-  std::tuple<ErrorCode, uint32_t> readHdmiMATTrueHdSync();
-
-  std::tuple<ErrorCode, uint32_t> readSpdifPCMsamplingRate();
-
-  std::tuple<ErrorCode, std::string> readHdmiPCMChConfig();
-
-  std::tuple<ErrorCode, uint32_t> readHdmiPCMsamplingRate();
-
-  std::tuple<ErrorCode, std::string> readHdmiDDPStreamType();
+  std::tuple<ErrorCode, uint32_t> readHdmiDecSamplFreq();
 
   std::tuple<ErrorCode, std::string> readSpdifMATStreamtype();
 
-  std::tuple<ErrorCode, int32_t> readHdmiDDPLfe();
+  std::tuple<ErrorCode, uint32_t> readSpdifDecSamplFreq();
 
-  std::tuple<ErrorCode, int32_t> readHdmiDDPDualMono();
+  std::tuple<ErrorCode, int32_t> readSpdifDDPDualMono();
 
-  ErrorCode updateHdmiDDPDualMono(int32_t hdmi_ddpdual_mono);
-
-  std::tuple<ErrorCode, std::string> readHdmiMATStreamtype();
+  ErrorCode updateSpdifDDPDualMono(int32_t spdif_ddpdual_mono);
 
   std::tuple<ErrorCode, uint32_t> readSpdifMATFbach();
 
-  std::tuple<ErrorCode, int32_t> readSpdifDDPAudioCodingMode();
+  std::tuple<ErrorCode, std::string> readHdmiDDPStreamType();
 
-  std::tuple<ErrorCode, uint32_t> readHdmiMATFbach();
+  std::tuple<ErrorCode, std::string> readHdmiMATStreamtype();
 
-  std::tuple<ErrorCode, int32_t> readSpdifDDPLfe();
+  std::tuple<ErrorCode, uint32_t> readSpdifDDPCustomChMap();
 
-  std::tuple<ErrorCode, uint32_t> readHdmiDecSamplFreq();
-
-  std::tuple<ErrorCode, std::vector<int32_t>> readSpdifDDPDrcmode();
-
-  ErrorCode updateSpdifDDPDrcmode(std::vector<int32_t> spdif_ddpdrcmode);
-
-  std::tuple<ErrorCode, uint32_t> readSpdifDecSamplFreq();
+  std::tuple<ErrorCode, std::string> readHdmiPCMChConfig();
 
   std::tuple<ErrorCode, int32_t> readSpdifDecChConfig();
 
@@ -105,19 +79,45 @@ public:
 
   ErrorCode updateHdmiDDPDrcmode(std::vector<int32_t> hdmi_ddpdrcmode);
 
+  std::tuple<ErrorCode, int32_t> readSpdifDDPLfe();
+
+  std::tuple<ErrorCode, int32_t> readHdmiDDPLfe();
+
+  std::tuple<ErrorCode, uint32_t> readHdmiMATFbbch();
+
+  std::tuple<ErrorCode, int32_t> readHdmiDecChConfig();
+
+  ErrorCode updateHdmiDecChConfig(int32_t hdmi_dec_ch_config);
+
+  std::tuple<ErrorCode, uint32_t> readHdmiMATFbach();
+
+  std::tuple<ErrorCode, uint32_t> readHdmiMATTrueHdSync();
+
+  std::tuple<ErrorCode, std::vector<int32_t>> readSpdifDDPDrcmode();
+
+  ErrorCode updateSpdifDDPDrcmode(std::vector<int32_t> spdif_ddpdrcmode);
+
   std::tuple<ErrorCode, uint32_t> readSpdifMATTrueHdSync();
 
-  std::tuple<ErrorCode, std::string> readSpdifPCMChConfig();
+  std::tuple<ErrorCode, uint32_t> readSpdifPCMsamplingRate();
+
+  std::tuple<ErrorCode, uint32_t> readSpdifMATFbbch();
+
+  std::tuple<ErrorCode, std::string> readSpdifDDPStreamType();
 
   std::tuple<ErrorCode, uint32_t> readHdmiDDPCustomChMap();
 
-  std::tuple<ErrorCode, uint32_t> readSpdifDDPCustomChMap();
+  std::tuple<ErrorCode, int32_t> readHdmiDDPAudioCodingMode();
 
-  std::tuple<ErrorCode, int32_t> readSpdifDDPDualMono();
+  std::tuple<ErrorCode, int32_t> readHdmiDDPDualMono();
 
-  ErrorCode updateSpdifDDPDualMono(int32_t spdif_ddpdual_mono);
+  ErrorCode updateHdmiDDPDualMono(int32_t hdmi_ddpdual_mono);
 
-  std::tuple<ErrorCode, uint32_t> readHdmiMATFbbch();
+  std::tuple<ErrorCode, std::string> readSpdifPCMChConfig();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDDPAudioCodingMode();
+
+  std::tuple<ErrorCode, uint32_t> readHdmiPCMsamplingRate();
 
   // obj_path and set of strings that suggest the changed properties.
   void setPropertiesChangedListener(
@@ -137,12 +137,12 @@ private:
   void propertiesChangedCb(const std::string &obj_path,
                            const std::string &iface_name, GVariantIter *iter);
 
-  PropertiesAttr processDdpConfigIfaceResponse(const std::string &obj_path,
-                                               GVariantIter *iter);
-  PropertiesAttr processMatConfigIfaceResponse(const std::string &obj_path,
-                                               GVariantIter *iter);
   PropertiesAttr processStreamConfigIfaceResponse(const std::string &obj_path,
                                                   GVariantIter *iter);
+  PropertiesAttr processMatConfigIfaceResponse(const std::string &obj_path,
+                                               GVariantIter *iter);
+  PropertiesAttr processDdpConfigIfaceResponse(const std::string &obj_path,
+                                               GVariantIter *iter);
   PropertiesAttr processPcmConfigIfaceResponse(const std::string &obj_path,
                                                GVariantIter *iter);
 
@@ -171,8 +171,9 @@ public:
     obj_id_map_changed_listeners_.emplace_back(listener);
   }
   ErrorCode deleteSource(const std::string &obj_id);
-  ErrorCode hdmiDecodeRestart(std::string &in_arg);
   ErrorCode createSource(CreateSourceIn &in_arg, const std::string &obj_id);
+  ErrorCode hdmiDsdPath(std::string &in_arg);
+  ErrorCode hdmiDecodeRestart(std::string &in_arg);
 
 private:
   void interfacesAddedCb(const std::string &obj_path,

@@ -236,15 +236,15 @@ void Dbus::getManagedObjects() {
 
   ErrorCode result = ADK_SI_OK;
   // GetManagedObjects call for all required services
-  GVariant *spdif_config_service_response = nullptr;
-  std::tie(result, spdif_config_service_response) =
-      gdbusMethodCall(adk::dbus::kSpdifConfigService,
+  GVariant *hdmi_config_service_response = nullptr;
+  std::tie(result, hdmi_config_service_response) =
+      gdbusMethodCall(adk::dbus::kHdmiConfigService,
                       adk::dbus::kFreedesktopDBusObjectManagerObjPath,
                       adk::dbus::kFreedesktopDBusObjectManagerIface,
                       "GetManagedObjects", nullptr);
-  if (result == ADK_SI_OK && spdif_config_service_response) {
+  if (result == ADK_SI_OK && hdmi_config_service_response) {
     GVariantIter *objects_iter;
-    g_variant_get(spdif_config_service_response, "(a{oa{sa{sv}}})",
+    g_variant_get(hdmi_config_service_response, "(a{oa{sa{sv}}})",
                   &objects_iter);
     char *obj_path;
     GVariantIter *iface_iter;
@@ -255,15 +255,15 @@ void Dbus::getManagedObjects() {
   }
 
   // GetManagedObjects call for all required services
-  GVariant *hdmi_config_service_response = nullptr;
-  std::tie(result, hdmi_config_service_response) =
-      gdbusMethodCall(adk::dbus::kHdmiConfigService,
+  GVariant *spdif_config_service_response = nullptr;
+  std::tie(result, spdif_config_service_response) =
+      gdbusMethodCall(adk::dbus::kSpdifConfigService,
                       adk::dbus::kFreedesktopDBusObjectManagerObjPath,
                       adk::dbus::kFreedesktopDBusObjectManagerIface,
                       "GetManagedObjects", nullptr);
-  if (result == ADK_SI_OK && hdmi_config_service_response) {
+  if (result == ADK_SI_OK && spdif_config_service_response) {
     GVariantIter *objects_iter;
-    g_variant_get(hdmi_config_service_response, "(a{oa{sa{sv}}})",
+    g_variant_get(spdif_config_service_response, "(a{oa{sa{sv}}})",
                   &objects_iter);
     char *obj_path;
     GVariantIter *iface_iter;
