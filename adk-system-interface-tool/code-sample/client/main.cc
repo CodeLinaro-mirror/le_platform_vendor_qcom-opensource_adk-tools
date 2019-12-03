@@ -476,6 +476,9 @@ bool startAdkSystemInterface() {
     //std::string format = "DDP";
     // methods_handler->hdmiDecodeRestart(format);
     // Run mainloop
+
+    std::string dsd_path = "Native";
+    result = methods_handler->hdmiDsdPath(dsd_path);
     siginfo_t sig_info;
     int sig;
     do {
