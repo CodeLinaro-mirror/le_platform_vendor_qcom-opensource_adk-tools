@@ -34,8 +34,8 @@ namespace adk {
 namespace dbus {
 // dbus service destinations
 const char kFreedesktopDBusService[] = "org.freedesktop.DBus";
-const char kHdmiConfigService[] = "com.qti.loopback.stream.HDMI.config";
 const char kSpdifConfigService[] = "com.qti.loopback.stream.SPDIF.config";
+const char kHdmiConfigService[] = "com.qti.loopback.stream.HDMI.config";
 const char kQahwModuleService[] = "org.PulseAudio.Ext.Qahw.Module";
 
 // dbus mandatory object paths
@@ -49,9 +49,9 @@ const char kFreedesktopDBusPropertiesIface[] =
     "org.freedesktop.DBus.Properties";
 const char kFreedesktopDBusObjectManagerIface[] =
     "org.freedesktop.DBus.ObjectManager";
+const char kDdpConfigIface[] = "com.qti.loopback.stream.DDP.config";
 const char kMatConfigIface[] = "com.qti.loopback.stream.MAT.config";
 const char kStreamConfigIface[] = "com.qti.loopback.stream.config";
-const char kDdpConfigIface[] = "com.qti.loopback.stream.DDP.config";
 const char kPcmConfigIface[] = "com.qti.loopback.stream.PCM.config";
 const char kQahwModuleIface[] = "org.PulseAudio.Ext.Qahw.Module";
 
