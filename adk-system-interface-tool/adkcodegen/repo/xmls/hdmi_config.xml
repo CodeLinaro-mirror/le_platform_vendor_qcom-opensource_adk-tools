@@ -47,6 +47,10 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
                 description="Select the decoder to restart for a HDMI stream">
                 <arg name="Format" type="s" direction="in" />
             </method>
+            <method name="DSDPath"
+                description="Selection of Native/Non-Native DSD decoding for a HDMI stream">
+                <arg name="DsdChosenPath" type="s" direction="in" />
+            </method>
 
             <signal name="DetectedFormat"
                 description="Signal for the detected format of a HDMI stream">
