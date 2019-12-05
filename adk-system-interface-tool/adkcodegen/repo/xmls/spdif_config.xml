@@ -143,7 +143,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             <property name="CustomChMap" type="u" access="read"
                 description="Custom channel map of DDP stream on SPDIF source">
             </property>
-            <property name="Bitrate" type="i" access="read"
+            <property name="BitRate" type="i" access="read"
                 description="AC3 bitrate of Dolby stream on SPDIF source">
             </property>
             <property name="DrcMode" type="ai" access="write"
