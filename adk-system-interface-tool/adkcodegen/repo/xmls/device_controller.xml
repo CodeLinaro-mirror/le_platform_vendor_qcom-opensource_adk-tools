@@ -28,7 +28,8 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 -->
 <node name="com.qualcomm.qti.adk.audiomanager"
     xmlns="http://adkcodegen/dbus_interface"
-    xmlns:adk="http://adkcodegen/dbus_interface/adk_types" namespace="DeviceController">
+    xmlns:adk="http://adkcodegen/dbus_interface/adk_types"
+    namespace="DeviceController" bustype="session">
 
     <object path="/com/qualcomm/qti/adk/audiomanager/device_controller">
         <interface name="com.qualcomm.qti.adk.audiomanager.device_controller">

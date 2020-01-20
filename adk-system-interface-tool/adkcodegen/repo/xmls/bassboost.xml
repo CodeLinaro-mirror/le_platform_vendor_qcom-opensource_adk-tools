@@ -28,7 +28,8 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 -->
 <node name="com.qualcomm.qti.adk.audiomanager"
     xmlns="http://adkcodegen/dbus_interface"
-    xmlns:adk="http://adkcodegen/dbus_interface/adk_types" namespace="Bassboost">
+    xmlns:adk="http://adkcodegen/dbus_interface/adk_types" namespace="Bassboost"
+    bustype="session">
     <adk:types>
         <adk:type name="Range"
             description="Support type for bassboost Range">

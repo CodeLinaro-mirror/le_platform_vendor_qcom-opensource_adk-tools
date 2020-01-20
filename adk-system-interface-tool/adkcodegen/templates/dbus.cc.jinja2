@@ -299,7 +299,17 @@ void Dbus::propertiesChangedCb(GDBusConnection * /*connection*/,
     gchar *iface_name;
     GVariantIter *iter_for_dict_sv;
     GVariantIter *iter_for_as;
-    g_variant_get(parameters, "(sa{sv}as)", &iface_name, &iter_for_dict_sv, &iter_for_as);
+    if (g_variant_is_of_type(parameters, (const GVariantType *)"(sa{sv}as)")) {
+        g_variant_get(parameters, "(sa{sv}as)", &iface_name, &iter_for_dict_sv, &iter_for_as);
+    } else if (g_variant_is_of_type(parameters, (const GVariantType *)"(sa{sv})")) {
+        // FixMe: The specification provides the first case as the actual signature
+        // Some message definitions ignore the invalidated properties field.
+        // Hence the second else condition.
+        g_variant_get(parameters, "(sa{sv})", &iface_name, &iter_for_dict_sv);
+    }
+    else {
+        return;
+    }
     for (auto &f : dbus_obj->properties_listeners_) {
         f(object_path, iface_name, iter_for_dict_sv);
     }

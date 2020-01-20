@@ -28,20 +28,28 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 -->
 <node name="com.qti.loopback.stream.HDMI.config"
     xmlns="http://adkcodegen/dbus_interface"
-    xmlns:adk="http://adkcodegen/dbus_interface/adk_types" namespace="HdmiConfig">
+    xmlns:adk="http://adkcodegen/dbus_interface/adk_types"
+    namespace="HdmiConfig" bustype="session">
 
     <object path="/com/qti/loopback/stream/config">
         <interface name="com.qti.loopback.stream.config">
             <property name="DecSamplFreq" type="u" access="read"
                 description="Actual decoded sampling frequency information on HDMI stream">
             </property>
-            <property name="DecChConfig" type="u" access="readwrite"
-                description="Decoded channel configuration recognition. check gst-inspect of decoder plugin for ch config">
+            <property name="DecChConfig" type="i" access="readwrite"
+                description="Decoded channel configuration recognition of HDMI stream. check gst-inspect of decoder plugin for ch config">
+            </property>
+            <property name="OutputSamplingFrequency" type="u" access="read"
+                description="Supported frequencies for DSP processing on HDMI source">
             </property>
 
-            <method name="DecodeRestart"
+            <method name="DecRestart"
                 description="Select the decoder to restart for a HDMI stream">
                 <arg name="Format" type="s" direction="in" />
+            </method>
+            <method name="DSDPath"
+                description="Selection of Native/Non-Native DSD decoding for a HDMI stream">
+                <arg name="DsdChosenPath" type="s" direction="in" />
             </method>
 
             <signal name="DetectedFormat"
@@ -50,36 +58,117 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             </signal>
         </interface>
 
-        <interface name="com.qti.loopback.stream.DDP.config">
-            <property name="StreamType" type="i" access="read"
-                description="Detail type of Dolby stream">
+        <interface name="com.qti.loopback.stream.DTSX.config">
+            <property name="BitRate" type="i" access="read"
+                description="DTS/DTSHD bitrate index on HDMI stream">
             </property>
-            <property name="DualMono" type="i" access="read"
-                description="Dual mono stream recognition">
+            <property name="EsMatrixFlag" type="i" access="read"
+                description="ES matrix flag on HDMI stream">
+            </property>
+            <property name="XchFlag" type="i" access="read"
+                description="xCh SyncWord/Framesize validity of DTS stream on HDMI source">
+            </property>
+            <property name="X96Flag" type="i" access="read"
+                description="96/24 validity of DTS stream on HDMI source">
+            </property>
+            <property name ="DialogueNormalization" type="i" access="read"
+                description="Dialogue normalization info of a DTS stream on HDMI source">
+            </property>
+            <property name="ExtensionMask" type="i" access="read"
+                description="Extension mask - Detail type of DTSX stream on HDMI source">
+            </property>
+            <property name="ProgChMask" type="u" access="read"
+                description="Channel setting for DTSX decoder and post processing on HDMI stream">
+            </property>
+            <property name="XllSampleRate" type="i" access="read"
+                description="XLL sample rate of DTS stream on HDMI source">
+            </property>
+            <property name="EmbeddedDownMixSelect" type="i" access="read"
+                description="Downmix coefficients of DTS stream on HDMI source">
+            </property>
+            <property name="SampleRate" type="u" access="read"
+                description="Sample rate recognition of DTS stream on HDMI stream">
+            </property>
+            <property name="StreamType" type="i" access="read"
+                description="Detail type of DTS stream on HDMI source">
+            </property>
+            <property name="DecodeInfo" type="i" access="read"
+                description="Down Mix coefficients type, Including LtRt, Including LhRh, Blind Parma stream of DTS stream on HDMI source">
+            </property>
+            <property name="CoreBitRate" type="i" access="read"
+                description="Bitrate value in kbps of DTS stream on HDMI source">
+            </property>
+            <property name="ObjectNum" type="i" access="read"
+                description="Object channel number of DTS stream on HDMI source">
+            </property>
+            <property name="DialogueControlAvailability" type="i" access="read"
+                description="Dialogue control availability for DTS stream on HDMI source">
+            </property>
+            <property name="AnalogCompensationGain" type="i" access="read"
+                description="Gain adjustment of DTS stream on HDMI source">
+            </property>
+            <property name="DrcPercent" type="i" access="write"
+                description="Dynamic range control percent of DTS stream on HDMI source">
+            </property>
+        </interface>
+
+        <interface name="com.qti.loopback.stream.DDP.config">
+            <property name="StreamType" type="s" access="read"
+                description="Detail type of Dolby stream on HDMI source">
+            </property>
+            <property name="SurroundEx" type="i" access="read"
+                description="SurroundEx: yes/no of Dolby stream on HDMI source">
+            </property>
+            <property name="DualMono" type="i" access="readwrite"
+                description="Dual mono recognition of Dolby stream on HDMI source">
+            </property>
+            <property name="Karaoke" type="i" access="read"
+                description="Karaoke availability of Dolby stream on HDMI source">
+            </property>
+            <property name="CenterDownmixLevel" type="i" access="read"
+                description="Center downmix level of Dolby stream on HDMI source">
+            </property>
+            <property name="SurroundDownmixLevel" type="i" access="read"
+                description="Surround downmix level of Dolby stream on HDMI source">
+            </property>
+            <property name="DialogueNormalization" type="i" access="read"
+                description="Dialogue normalization info of Dolby stream on HDMI source">
             </property>
             <property name="AudioCodingMode" type="i" access="read"
-                descrition="Stream basic channel configuration">
+                descrition="Stream basic channel configuration of Dolby stream on HDMI source">
             </property>
             <property name="LfeOn" type="i" access="read"
-                description="Stream basic channel configuration for LFE">
+                description="Lfe on: yes/no of Dolby stream on HDMI source">
             </property>
             <property name="CustomChMap" type="u" access="read"
-                description="Custom channel map">
+                description="Custom channel map of DDP stream on HDMI source">
+            </property>
+            <property name="BitRate" type="i" access="read"
+                description="AC3 bitrate of Dolby stream on HDMI source">
             </property>
             <property name="DrcMode" type="ai" access="write"
-                description="Dynamic Range Control">
+                description="Dynamic Range Control of Dolby stream on HDMI source">
             </property>
         </interface>
 
         <interface name="com.qti.loopback.stream.MAT.config">
             <property name="StreamType" type="s" access="read"
-                description="Detail type of MAT stream">
+                description="Detail type of MAT stream on HDMI source">
+            </property>
+            <property name="GainRequired" type="i" access="read"
+                description="Required gain of MAT stream on HDMI source">
             </property>
             <property name="FbbCh" type="u" access="read"
-                description="FBB channel summary">
+                description="Combination of FBB channels of MAT stream of HDMI source">
             </property>
             <property name="FbaCh" type="u" access="read"
-                description="Fba Channel summary">
+                description="Fba Channel summary of MAT stream of HDMI source">
+            </property>
+            <property name="FbaSurroundCh" type="i" access="read"
+                description="FBA channel assignment used for extracting surround EX of MAT stream on HDMI source">
+            </property>
+            <property name="FbaDialogueNormalization" type="i" access="read"
+                description="Dialogue normalization info of FBA MAT stream on HDMI source">
             </property>
             <property name="TrueHdSync" type="u" access="read"
                 description="True HD stream type recognition">
@@ -88,12 +177,29 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
         <interface name="com.qti.loopback.stream.PCM.config">
             <property name="ChConfig" type="s" access="read"
-                description="Contents channel configuration">
+                description="PCM contents channel configuration on HDMI source">
             </property>
             <property name="SamplingRate" type="u" access="read"
-                description="Decode sampling frequency">
+                description="Decode sampling frequency of PCM stream on HDMI source">
             </property>
         </interface>
 
+        <interface name="com.qti.loopback.stream.DSD.config">
+            <property name="ChConfig" type="s" access="read"
+                description="DSD contents channel configuration on HDMI source">
+            </property>
+            <property name="SamplingRate" type="u" access="read"
+                description="Decode sampling frequency of DSD stream on HDMI source">
+            </property>
+        </interface>
+
+        <interface name="com.qti.loopback.stream.DAP.config">
+            <property name="DlbSurroundMode" type="b" access="write"
+                description="Set dolby surround mode on HDMI source">
+            </property>
+            <property name="DlbSurroundCenterSpread" type="b" access="write"
+                description="Set Dolby surround center spread on HDMI source">
+            </property>
+        </interface>
     </object>
 </node>

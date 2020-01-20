@@ -135,11 +135,13 @@ class MethodsHandler {
     {% endif %}
     {{method|lower_camel_case}}(
         {% if method_info.in_args.len() == 1 %}
-        {{method_info.in_args.at(0).complete_cpp_type()}}
+        {{method_info.in_args.at(0).complete_cpp_type()}} &in_arg
         {% elif method_info.in_args.len() > 1 %}
-        {{method|upper_camel_case}}In
+        {{method|upper_camel_case}}In &in_arg
         {% endif %}
-        & in_arg{% if has_path_ids(method_info) %}, const std::string &obj_path{% endif %});
+        {% if has_path_ids(method_info) %}{% if method_info.in_args.len() > 0 %},{% endif %}
+        const std::string &obj_id
+        {% endif %});
     {% endfor %}
  private:
     void interfacesAddedCb(const std::string &obj_path,
