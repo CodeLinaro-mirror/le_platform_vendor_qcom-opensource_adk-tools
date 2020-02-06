@@ -22,6 +22,6 @@ setuptools.setup(
                 r'adk-find = adkcodegen.generator.search_repo:main'
             ]
         },
-    install_requires=["jinja2"],
+    install_requires=["jinja2>=2.11.0,<3.0.0"],
     package_data={"adkcodegen": ["repo/repo.json", "templates/*"]}
 )
