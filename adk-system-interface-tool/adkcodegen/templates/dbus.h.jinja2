@@ -80,11 +80,7 @@ class Dbus {
             interface_name.c_str(), method_name.c_str(), parameters, nullptr,
             G_DBUS_CALL_FLAGS_NONE, -1, nullptr, &error);
         if (error) {
-            g_print("Received Error : %s for method : %s \n", g_dbus_error_get_remote_error(error),
-                method_name.c_str());
-            if (std::string(g_dbus_error_get_remote_error(error)) == "org.freedesktop.DBus.Error.ServiceUnknown") {
-                return std::make_tuple(ADK_SI_ERROR_NO_SERVICE, response);
-            }
+            g_print("Received Error : for method : %s \n", method_name.c_str());
             return std::make_tuple(ADK_SI_ERROR_FAILED, response);
         }
         return std::make_tuple(ADK_SI_OK, response);
@@ -124,7 +120,7 @@ class Dbus {
         GDBusConnection *gdbus_address_connection = nullptr;
 
         gdbus_address_connection = g_dbus_connection_new_for_address_sync(
-            address.c_str(), G_DBUS_CONNECTION_FLAGS_NONE,
+            address.c_str(), G_DBUS_CONNECTION_FLAGS_AUTHENTICATION_CLIENT,
             nullptr, nullptr, &error);
 
         if (!gdbus_address_connection || error) {
@@ -135,13 +131,13 @@ class Dbus {
             interface_name.c_str(), method_name.c_str(), parameters, nullptr,
             G_DBUS_CALL_FLAGS_NONE, -1, nullptr, &error);
         if (error) {
-            g_print("Received Error : %s for method : %s \n", g_dbus_error_get_remote_error(error),
-                method_name.c_str());
-            if (std::string(g_dbus_error_get_remote_error(error)) == "org.freedesktop.DBus.Error.ServiceUnknown") {
-                return std::make_tuple(ADK_SI_ERROR_NO_SERVICE, response);
+            if (error->message != nullptr) {
+                g_print("Received Error: %s for method : %s\n", error->message, method_name.c_str());
             }
+            g_object_unref(gdbus_address_connection);
             return std::make_tuple(ADK_SI_ERROR_FAILED, response);
         }
+        g_object_unref(gdbus_address_connection);
         return std::make_tuple(ADK_SI_OK, response);
     }
 

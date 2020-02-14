@@ -34,8 +34,8 @@ namespace adk {
 namespace dbus {
 // dbus service destinations
 const char kFreedesktopDBusService[] = "org.freedesktop.DBus";
-const char kSpdifConfigService[] = "com.qti.loopback.stream.SPDIF.config";
 const char kHdmiConfigService[] = "com.qti.loopback.stream.HDMI.config";
+const char kSpdifConfigService[] = "com.qti.loopback.stream.SPDIF.config";
 const char kQahwModuleService[] = "org.PulseAudio.Ext.Qahw.Module";
 
 // dbus mandatory object paths
@@ -45,18 +45,20 @@ const char kStreamConfigObjPath[] = "/com/qti/loopback/stream/config";
 
 // dbus interfaces
 const char kFreedesktopDBusIface[] = "org.freedesktop.DBus";
-const char kFreedesktopDBusPropertiesIface[] = "org.freedesktop.DBus.Properties";
-const char kFreedesktopDBusObjectManagerIface[] = "org.freedesktop.DBus.ObjectManager";
+const char kFreedesktopDBusPropertiesIface[] =
+    "org.freedesktop.DBus.Properties";
+const char kFreedesktopDBusObjectManagerIface[] =
+    "org.freedesktop.DBus.ObjectManager";
 const char kDtsxConfigIface[] = "com.qti.loopback.stream.DTSX.config";
 const char kDdpConfigIface[] = "com.qti.loopback.stream.DDP.config";
-const char kPcmConfigIface[] = "com.qti.loopback.stream.PCM.config";
-const char kDapConfigIface[] = "com.qti.loopback.stream.DAP.config";
-const char kMatConfigIface[] = "com.qti.loopback.stream.MAT.config";
 const char kStreamConfigIface[] = "com.qti.loopback.stream.config";
 const char kDsdConfigIface[] = "com.qti.loopback.stream.DSD.config";
+const char kMatConfigIface[] = "com.qti.loopback.stream.MAT.config";
 const char kAacConfigIface[] = "com.qti.loopback.stream.AAC.config";
+const char kDapConfigIface[] = "com.qti.loopback.stream.DAP.config";
+const char kPcmConfigIface[] = "com.qti.loopback.stream.PCM.config";
 const char kQahwModuleIface[] = "org.PulseAudio.Ext.Qahw.Module";
 
-}  // namespace dbus
-}  // namespace adk
-#endif  // AUTOGEN_INTERNAL_API_DBUS_STRINGS_H_
+} // namespace dbus
+} // namespace adk
+#endif // AUTOGEN_INTERNAL_API_DBUS_STRINGS_H_
