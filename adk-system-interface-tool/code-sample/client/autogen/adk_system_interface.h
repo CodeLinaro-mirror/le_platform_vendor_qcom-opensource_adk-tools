@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2019, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2019-2020, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -37,37 +37,37 @@
 namespace adk {
 
 class AdkSystemInterface {
-public:
-  AdkSystemInterface(const AdkSystemInterface &) = delete;
-  AdkSystemInterface &operator=(const AdkSystemInterface &) = delete;
+ public:
+    AdkSystemInterface(const AdkSystemInterface&) = delete;
+    AdkSystemInterface& operator=(const AdkSystemInterface&) = delete;
 
-  static AdkSystemInterface &getInstance() {
-    static AdkSystemInterface instance;
-    return instance;
-  }
+    static AdkSystemInterface& getInstance() {
+        static AdkSystemInterface instance;
+        return instance;
+    }
 
-  bool init(const std::string &application_name);
+    bool init(const std::string& application_name);
 
-  std::shared_ptr<PropertiesHandler> getPropertiesHandler() {
-    return properties_handler_;
-  }
+    std::shared_ptr<PropertiesHandler> getPropertiesHandler() {
+        return properties_handler_;
+    }
 
-  std::shared_ptr<MethodsHandler> getMethodsHandler() {
-    return methods_handler_;
-  }
-  std::shared_ptr<SignalsHandler> getSignalsHandler() {
-    return signals_handler_;
-  }
+    std::shared_ptr<MethodsHandler> getMethodsHandler() {
+        return methods_handler_;
+    }
+    std::shared_ptr<SignalsHandler> getSignalsHandler() {
+        return signals_handler_;
+    }
 
-private:
-  AdkSystemInterface() {}
-  ~AdkSystemInterface() {}
+ private:
+    AdkSystemInterface() {}
+    ~AdkSystemInterface() {}
 
-private:
-  std::unique_ptr<Dbus> dbus_;
-  std::shared_ptr<PropertiesHandler> properties_handler_;
-  std::shared_ptr<MethodsHandler> methods_handler_;
-  std::shared_ptr<SignalsHandler> signals_handler_;
+ private:
+    std::unique_ptr<Dbus> dbus_;
+    std::shared_ptr<PropertiesHandler> properties_handler_;
+    std::shared_ptr<MethodsHandler> methods_handler_;
+    std::shared_ptr<SignalsHandler> signals_handler_;
 };
-} // namespace adk
-#endif // AUTOGEN_ADK_SYSTEM_INTERFACE_H_
+}  // namespace adk
+#endif  // AUTOGEN_ADK_SYSTEM_INTERFACE_H_

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2019, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2019-2020, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -35,30 +35,17 @@
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <thread>
 
 #include "autogen/adk_system_interface.h"
 #include "autogen/attribute_classes.h"
 #include "autogen/attribute_strings.h"
 
 #include <iostream>
-#ifdef _WIN32
-    #include <windows.h>
-#else
-    #include <unistd.h>
-#endif // _WIN32
+
 using namespace adk;
 using namespace std;
 
-void sleepcp(int milliseconds);
-
-void sleepcp(int milliseconds) // Cross-platform sleep function
-{
-    #ifdef _WIN32
-    Sleep(milliseconds);
-    #else
-    usleep(milliseconds * 1000);
-    #endif // _WIN32
-}
 bool startAdkSystemInterface() {
     g_print("startAdkSystemInterface\n");
 
@@ -105,7 +92,7 @@ bool startAdkSystemInterface() {
         });
 
     properties_handler->setPropertiesChangedListener(
-        [&properties_handler](PropertiesAttr prop_attr, const std::string &obj_path) -> void {
+        [](PropertiesAttr prop_attr, const std::string &obj_path) -> void {
             g_print("main::propertiesChangedCb \n");
             g_print("main::propertiesChangedCb obj_path : %s\n", obj_path.c_str());
 
@@ -113,28 +100,30 @@ bool startAdkSystemInterface() {
 
             std::unordered_set<std::string> changed_properties = prop_attr.getChangedProperties();
             if (changed_properties.find(std::string(adk::kHdmiDDPDrcmode)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb hdmi Dynamic Range Control %d \n",
-                    std::vector<int32_t>(prop_attr.getHdmiDDPDrcmode()));
+                std::vector<int32_t> ddp_drc_mode = prop_attr.getHdmiDDPDrcmode();
+                for (auto &it : ddp_drc_mode) {
+                    g_print("main::propertiesChangedCb hdmi Dynamic Range Control %d \n", it);
+                }
             }
             if (changed_properties.find(std::string(adk::kHdmiDDPDualMono)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb hdmi ddp dual mono %d \n",
-                    static_cast<int>(prop_attr.getHdmiDDPDualMono()));
+                    prop_attr.getHdmiDDPDualMono());
             }
             if (changed_properties.find(std::string(adk::kHdmiDecChConfig)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb hdmi Decode Channel Configuration %d \n",
-                    static_cast<int>(prop_attr.getHdmiDecChConfig()));
+                    prop_attr.getHdmiDecChConfig());
             }
             if (changed_properties.find(std::string(adk::kHdmiDDPCustomChMap)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb hdmi ddp custom channel map %d \n",
-                    static_cast<int>(prop_attr.getHdmiDDPCustomChMap()));
+                g_print("main::propertiesChangedCb hdmi ddp custom channel map %u \n",
+                    prop_attr.getHdmiDDPCustomChMap());
             }
             if (changed_properties.find(std::string(adk::kHdmiDDPLfe)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb hdmi ddp lfe status %d \n",
-                    static_cast<int>(prop_attr.getHdmiDDPLfe()));
+                    prop_attr.getHdmiDDPLfe());
             }
             if (changed_properties.find(std::string(adk::kHdmiDDPAudioCodingMode)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb hdmi ddp AudioCodingMode status %d \n",
-                    static_cast<int>(prop_attr.getHdmiDDPAudioCodingMode()));
+                    prop_attr.getHdmiDDPAudioCodingMode());
             }
             if (changed_properties.find(std::string(adk::kHdmiDDPStreamType)) != changed_properties.end()) {
                 std::string stream_type = prop_attr.getHdmiDDPStreamType();
@@ -142,144 +131,146 @@ bool startAdkSystemInterface() {
                     stream_type.c_str());
             }
             if (changed_properties.find(std::string(adk::kHdmiDecSamplFreq)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb hdmi DecSamplFreq status %d \n",
-                    static_cast<int>(prop_attr.getHdmiDecSamplFreq()));
+                g_print("main::propertiesChangedCb hdmi DecSamplFreq status %u \n",
+                    prop_attr.getHdmiDecSamplFreq());
             }
             if (changed_properties.find(std::string(adk::kHdmiPCMsamplingRate)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb hdmi pcm sampling rate status %d \n",
-                    static_cast<int>(prop_attr.getHdmiPCMsamplingRate()));
+                g_print("main::propertiesChangedCb hdmi pcm sampling rate status %u \n",
+                    prop_attr.getHdmiPCMsamplingRate());
             }
             if (changed_properties.find(std::string(adk::kHdmiPCMChConfig)) != changed_properties.end()) {
+                std::string pcm_ch_config = prop_attr.getHdmiPCMChConfig();
                 g_print("main::propertiesChangedCb hdmi pcm ChConfig status %s \n",
-                    (prop_attr.getHdmiPCMChConfig()));
+                    pcm_ch_config.c_str());
             }
             if (changed_properties.find(std::string(adk::kHdmiMATFbbch)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb hdmi mat fbbch status %d \n",
-                    static_cast<int>(prop_attr.getHdmiMATFbbch()));
+                g_print("main::propertiesChangedCb hdmi mat fbbch status %u \n",
+                    prop_attr.getHdmiMATFbbch());
             }
             if (changed_properties.find(std::string(adk::kHdmiMATTrueHdSync)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb hdmi mat TrueHdSync status %d \n",
-                    static_cast<int>(prop_attr.getHdmiMATTrueHdSync()));
+                g_print("main::propertiesChangedCb hdmi mat TrueHdSync status %u \n",
+                    prop_attr.getHdmiMATTrueHdSync());
             }
             if (changed_properties.find(std::string(adk::kHdmiMATStreamtype)) != changed_properties.end()) {
+                std::string mat_stream_type = prop_attr.getHdmiMATStreamtype();
                 g_print("main::propertiesChangedCb hdmi mat stream type status %s \n",
-                    (prop_attr.getHdmiMATStreamtype()));
+                    mat_stream_type.c_str());
             }
             if (changed_properties.find(std::string(adk::kHdmiMATFbach)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb hdmi mat Fbach status %d \n",
-                    static_cast<int>(prop_attr.getHdmiMATFbach()));
+                g_print("main::propertiesChangedCb hdmi mat Fbach status %u \n",
+                    prop_attr.getHdmiMATFbach());
             }
             if (changed_properties.find(std::string(adk::kHdmiOutputsamplingfrequency)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb hdmi Output sampling frequency status %d \n",
-                    static_cast<int>(prop_attr.getHdmiOutputsamplingfrequency()));
+                g_print("main::propertiesChangedCb hdmi Output sampling frequency status %u \n",
+                    prop_attr.getHdmiOutputsamplingfrequency());
             }
             if (changed_properties.find(std::string(adk::kHdmiDTSBitrate)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb hdmi DTS BitRate status %d \n",
-                    static_cast<int>(prop_attr.getHdmiDTSBitrate()));
+                    prop_attr.getHdmiDTSBitrate());
             }
             if (changed_properties.find(std::string(adk::kHdmiDTSEsMatrixFlag)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb hdmi DTS EsMatrix Flag status %d \n",
-                    static_cast<int>(prop_attr.getHdmiDTSEsMatrixFlag()));
+                    prop_attr.getHdmiDTSEsMatrixFlag());
             }
             if (changed_properties.find(std::string(adk::kHdmiDTSXchFlag)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb hdmi DTS XchFlag status %d \n",
-                    static_cast<int>(prop_attr.getHdmiDTSXchFlag()));
+                    prop_attr.getHdmiDTSXchFlag());
             }
             if (changed_properties.find(std::string(adk::kHdmiDTSX96Flag)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb hdmi DTS X96Flag status %d \n",
-                    static_cast<int>(prop_attr.getHdmiDTSX96Flag()));
+                    prop_attr.getHdmiDTSX96Flag());
             }
             if (changed_properties.find(std::string(adk::kHdmiDTSDialogueNormalization)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi DTS Dialogue Normalization status %d \n",
-                    static_cast<int>(prop_attr.getHdmiDTSDialogueNormalization()));
+                    prop_attr.getHdmiDTSDialogueNormalization());
             }
             if (changed_properties.find(std::string(adk::kHdmiDTSExtensionMask)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi DTS Extension Mask %d \n",
                     static_cast<int>(prop_attr.getHdmiDTSExtensionMask()));
             }
             if (changed_properties.find(std::string(adk::kHdmiDTSProgChMask)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Hdmi DTS ProgChMask %d \n",
-                    static_cast<int>(prop_attr.getHdmiDTSProgChMask()));
+                g_print("main::propertiesChangedCb Hdmi DTS ProgChMask %u \n",
+                    prop_attr.getHdmiDTSProgChMask());
             }
             if (changed_properties.find(std::string(adk::kHdmiDTSXllsamplerate)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi DTS Xll samplerate %d \n",
-                    static_cast<int>(prop_attr.getHdmiDTSXllsamplerate()));
+                    prop_attr.getHdmiDTSXllsamplerate());
             }
             if (changed_properties.find(std::string(adk::kHdmiDTSEmbeddeddownmixselect)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi DTS Embedded downmixselect %d \n",
-                    static_cast<int>(prop_attr.getHdmiDTSEmbeddeddownmixselect()));
+                    prop_attr.getHdmiDTSEmbeddeddownmixselect());
             }
             if (changed_properties.find(std::string(adk::kHdmiDTSSamplerate)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Hdmi DTS Sample rate %d \n",
-                    static_cast<int>(prop_attr.getHdmiDTSSamplerate()));
+                g_print("main::propertiesChangedCb Hdmi DTS Sample rate %u \n",
+                    prop_attr.getHdmiDTSSamplerate());
             }
             if (changed_properties.find(std::string(adk::kHdmiDTSStreamType)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi DTS StreamType %d \n",
-                    static_cast<int>(prop_attr.getHdmiDTSStreamType()));
+                    prop_attr.getHdmiDTSStreamType());
             }
             if (changed_properties.find(std::string(adk::kHdmiDTSDecodeInfo)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi DTS Decode Info %d \n",
-                    static_cast<int>(prop_attr.getHdmiDTSDecodeInfo()));
+                    prop_attr.getHdmiDTSDecodeInfo());
             }
             if (changed_properties.find(std::string(adk::kHdmiDTSProgChMask)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Hdmi DTS ProgChMask %d \n",
-                    static_cast<int>(prop_attr.getHdmiDTSProgChMask()));
+                g_print("main::propertiesChangedCb Hdmi DTS ProgChMask %u \n",
+                    prop_attr.getHdmiDTSProgChMask());
             }
             if (changed_properties.find(std::string(adk::kHdmiDTSCoreBitRate)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi DTS Core BitRate %d \n",
-                    static_cast<int>(prop_attr.getHdmiDTSCoreBitRate()));
+                    prop_attr.getHdmiDTSCoreBitRate());
             }
             if (changed_properties.find(std::string(adk::kHdmiDTSObjectNum)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi DTS ObjectNum %d \n",
-                    static_cast<int>(prop_attr.getHdmiDTSObjectNum()));
+                    prop_attr.getHdmiDTSObjectNum());
             }
             if (changed_properties.find(std::string(adk::kHdmiDTSDialogueControlAvailability)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi DTS Dialogue Control Availability %d \n",
-                    static_cast<int>(prop_attr.getHdmiDTSDialogueControlAvailability()));
+                    prop_attr.getHdmiDTSDialogueControlAvailability());
             }
             if (changed_properties.find(std::string(adk::kHdmiDTSAnalogCompensationGain)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi DTS Analog Compensation Gain %d \n",
-                    static_cast<int>(prop_attr.getHdmiDTSAnalogCompensationGain()));
+                    prop_attr.getHdmiDTSAnalogCompensationGain());
             }
             if (changed_properties.find(std::string(adk::kHdmiDDPSurroundex)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi DDP Surroundex %d \n",
-                    static_cast<int>(prop_attr.getHdmiDDPSurroundex()));
+                    prop_attr.getHdmiDDPSurroundex());
             }
             if (changed_properties.find(std::string(adk::kHdmiDDPKaraoke)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi DDP Karaoke %d \n",
-                    static_cast<int>(prop_attr.getHdmiDDPKaraoke()));
+                    prop_attr.getHdmiDDPKaraoke());
             }
             if (changed_properties.find(std::string(adk::kHdmiDDPCenterDownmixLevel)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi DDP Center Downmix Level %d \n",
-                    static_cast<int>(prop_attr.getHdmiDDPCenterDownmixLevel()));
+                    prop_attr.getHdmiDDPCenterDownmixLevel());
             }
             if (changed_properties.find(std::string(adk::kHdmiDDPSurroundDownmixLevel)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi DDP Surround Downmix Level %d \n",
-                    static_cast<int>(prop_attr.getHdmiDDPSurroundDownmixLevel()));
+                    prop_attr.getHdmiDDPSurroundDownmixLevel());
             }
             if (changed_properties.find(std::string(adk::kHdmiDDPDialoguenormalization)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi DDP Dialogue normalization %d \n",
-                    static_cast<int>(prop_attr.getHdmiDDPDialoguenormalization()));
+                    prop_attr.getHdmiDDPDialoguenormalization());
             }
             if (changed_properties.find(std::string(adk::kHdmiDDPBitrate)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi DDP Bitrate %d \n",
-                    static_cast<int>(prop_attr.getHdmiDDPBitrate()));
+                    prop_attr.getHdmiDDPBitrate());
             }
             if (changed_properties.find(std::string(adk::kHdmiMATGainRequired)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi MAT GainRequired %d \n",
-                    static_cast<int>(prop_attr.getHdmiMATGainRequired()));
+                    prop_attr.getHdmiMATGainRequired());
             }
             if (changed_properties.find(std::string(adk::kHdmiMATFbaSurroundCh)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi MAT Fba SurroundEX %d \n",
-                    static_cast<int>(prop_attr.getHdmiMATFbaSurroundCh()));
+                    prop_attr.getHdmiMATFbaSurroundCh());
             }
             if (changed_properties.find(std::string(adk::kHdmiMATFbaDialogueNormalization)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi MAT Fba Dialogue Normalization %d \n",
-                    static_cast<int>(prop_attr.getHdmiMATFbaDialogueNormalization()));
+                    prop_attr.getHdmiMATFbaDialogueNormalization());
             }
             if (changed_properties.find(std::string(adk::kHdmiDSDSamplingrate)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Hdmi DSD Sampling rate %d \n",
-                    static_cast<int>(prop_attr.getHdmiDSDSamplingrate()));
+                g_print("main::propertiesChangedCb Hdmi DSD Sampling rate %u \n",
+                    prop_attr.getHdmiDSDSamplingrate());
             }
             if (changed_properties.find(std::string(adk::kHdmiDSDChConfig)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi DSD ChDConfig %d \n",
@@ -287,15 +278,17 @@ bool startAdkSystemInterface() {
             }
             if (changed_properties.find(std::string(adk::kHdmiDtsxDrcpercent)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi Dtsx Drcpercent %d \n",
-                    (prop_attr.getHdmiDtsxDrcpercent()));
+                    prop_attr.getHdmiDtsxDrcpercent());
             }
             if (changed_properties.find(std::string(adk::kHdmiDAPDlbsurroundmode)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Hdmi DAP Dlbsurroundmode %d \n",
-                    (prop_attr.getHdmiDAPDlbsurroundmode()));
+                bool dlb_surround_mode = prop_attr.getHdmiDAPDlbsurroundmode();
+                g_print("main::propertiesChangedCb Hdmi DAP Dlbsurroundmode %s \n",
+                    dlb_surround_mode ? "Enabled" : "Disabled");
             }
             if (changed_properties.find(std::string(adk::kHdmiDlbsurroundcenterspread)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Hdmi Dlbsurround centerspread %d \n",
-                    (prop_attr.getHdmiDlbsurroundcenterspread()));
+                bool dlb_surround_center_spread = prop_attr.getHdmiDlbsurroundcenterspread();
+                g_print("main::propertiesChangedCb Hdmi Dlbsurround centerspread %s \n",
+                    dlb_surround_center_spread ? "Enabled" : "Disabled");
             }
             if (changed_properties.find(std::string(adk::kHdmiAacDualMonoChannelMode)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi AAC DualMono Channel Mode %d \n",
@@ -305,28 +298,30 @@ bool startAdkSystemInterface() {
             /* Get and Set Properties for Spdif */
 
             if (changed_properties.find(std::string(adk::kSpdifDDPDrcmode)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Spdif Dynamic Range Control %d \n",
-                    std::vector<int32_t>(prop_attr.getSpdifDDPDrcmode()));
+                std::vector<int32_t> ddp_drc_mode = prop_attr.getSpdifDDPDrcmode();
+                for (auto &it : ddp_drc_mode) {
+                    g_print("main::propertiesChangedCb Spdif Dynamic Range Control %d \n", it);
+                }
             }
             if (changed_properties.find(std::string(adk::kSpdifDDPDualMono)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif ddp dual mono %d \n",
-                    static_cast<int>(prop_attr.getSpdifDDPDualMono()));
+                    prop_attr.getSpdifDDPDualMono());
             }
             if (changed_properties.find(std::string(adk::kSpdifDecChConfig)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif Decode Channel Configuration %d \n",
-                    static_cast<int>(prop_attr.getSpdifDecChConfig()));
+                    prop_attr.getSpdifDecChConfig());
             }
             if (changed_properties.find(std::string(adk::kSpdifDDPCustomChMap)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Spdif ddp custom channel map %d \n",
-                    static_cast<int>(prop_attr.getSpdifDDPCustomChMap()));
+                g_print("main::propertiesChangedCb Spdif ddp custom channel map %u \n",
+                    prop_attr.getSpdifDDPCustomChMap());
             }
             if (changed_properties.find(std::string(adk::kSpdifDDPLfe)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif ddp lfe status %d \n",
-                    static_cast<int>(prop_attr.getSpdifDDPLfe()));
+                    prop_attr.getSpdifDDPLfe());
             }
             if (changed_properties.find(std::string(adk::kSpdifDDPAudioCodingMode)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif ddp AudioCodingMode status %d \n",
-                    static_cast<int>(prop_attr.getSpdifDDPAudioCodingMode()));
+                    prop_attr.getSpdifDDPAudioCodingMode());
             }
             if (changed_properties.find(std::string(adk::kSpdifDDPStreamType)) != changed_properties.end()) {
                 std::string stream_type = prop_attr.getSpdifDDPStreamType();
@@ -334,144 +329,146 @@ bool startAdkSystemInterface() {
                     stream_type.c_str());
             }
             if (changed_properties.find(std::string(adk::kSpdifDecSamplFreq)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Spdif DecSamplFreq status %d \n",
-                    static_cast<int>(prop_attr.getSpdifDecSamplFreq()));
+                g_print("main::propertiesChangedCb Spdif DecSamplFreq status %u \n",
+                    prop_attr.getSpdifDecSamplFreq());
             }
             if (changed_properties.find(std::string(adk::kSpdifPCMsamplingRate)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Spdif pcm sampling rate status %d \n",
-                    static_cast<int>(prop_attr.getSpdifPCMsamplingRate()));
+                g_print("main::propertiesChangedCb Spdif pcm sampling rate status %u \n",
+                    prop_attr.getSpdifPCMsamplingRate());
             }
             if (changed_properties.find(std::string(adk::kSpdifPCMChConfig)) != changed_properties.end()) {
+                std::string pcm_ch_config = prop_attr.getSpdifPCMChConfig();
                 g_print("main::propertiesChangedCb Spdif pcm ChConfig status %s \n",
-                    (prop_attr.getSpdifPCMChConfig()));
+                    pcm_ch_config.c_str());
             }
             if (changed_properties.find(std::string(adk::kSpdifMATFbbch)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Spdif mat fbbch status %d \n",
-                    static_cast<int>(prop_attr.getSpdifMATFbbch()));
+                g_print("main::propertiesChangedCb Spdif mat fbbch status %u \n",
+                    prop_attr.getSpdifMATFbbch());
             }
             if (changed_properties.find(std::string(adk::kSpdifMATTrueHdSync)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Spdif mat TrueHdSync status %d \n",
-                    static_cast<int>(prop_attr.getSpdifMATTrueHdSync()));
+                g_print("main::propertiesChangedCb Spdif mat TrueHdSync status %u \n",
+                    prop_attr.getSpdifMATTrueHdSync());
             }
             if (changed_properties.find(std::string(adk::kSpdifMATStreamtype)) != changed_properties.end()) {
+                std::string stream_type = prop_attr.getSpdifMATStreamtype();
                 g_print("main::propertiesChangedCb Spdif mat stream type status %s \n",
-                    (prop_attr.getSpdifMATStreamtype()));
+                    stream_type.c_str());
             }
             if (changed_properties.find(std::string(adk::kSpdifMATFbach)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Spdif mat Fbach status %d \n",
-                    static_cast<int>(prop_attr.getSpdifMATFbach()));
+                g_print("main::propertiesChangedCb Spdif mat Fbach status %u \n",
+                    prop_attr.getSpdifMATFbach());
             }
             if (changed_properties.find(std::string(adk::kSpdifOutputsamplingfrequency)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Spdif Output sampling frequency status %d \n",
-                    static_cast<int>(prop_attr.getSpdifOutputsamplingfrequency()));
+                g_print("main::propertiesChangedCb Spdif Output sampling frequency status %u \n",
+                    prop_attr.getSpdifOutputsamplingfrequency());
             }
             if (changed_properties.find(std::string(adk::kSpdifDTSBitrate)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DTS BitRate status %d \n",
-                    static_cast<int>(prop_attr.getSpdifDTSBitrate()));
+                    prop_attr.getSpdifDTSBitrate());
             }
             if (changed_properties.find(std::string(adk::kSpdifDTSEsMatrixFlag)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DTS EsMatrix Flag status %d \n",
-                    static_cast<int>(prop_attr.getSpdifDTSEsMatrixFlag()));
+                    prop_attr.getSpdifDTSEsMatrixFlag());
             }
             if (changed_properties.find(std::string(adk::kSpdifDTSXchFlag)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DTS XchFlag status %d \n",
-                    static_cast<int>(prop_attr.getSpdifDTSXchFlag()));
+                    prop_attr.getSpdifDTSXchFlag());
             }
             if (changed_properties.find(std::string(adk::kSpdifDTSX96Flag)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DTS X96Flag status %d \n",
-                    static_cast<int>(prop_attr.getSpdifDTSX96Flag()));
+                    prop_attr.getSpdifDTSX96Flag());
             }
             if (changed_properties.find(std::string(adk::kSpdifDTSDialogueNormalization)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DTS Dialogue Normalization status %d \n",
-                    static_cast<int>(prop_attr.getSpdifDTSDialogueNormalization()));
+                    prop_attr.getSpdifDTSDialogueNormalization());
             }
             if (changed_properties.find(std::string(adk::kSpdifDTSExtensionMask)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DTS Extension Mask %d \n",
-                    static_cast<int>(prop_attr.getSpdifDTSExtensionMask()));
+                    prop_attr.getSpdifDTSExtensionMask());
             }
             if (changed_properties.find(std::string(adk::kSpdifDTSProgChMask)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Spdif DTS ProgChMask %d \n",
-                    static_cast<int>(prop_attr.getSpdifDTSProgChMask()));
+                g_print("main::propertiesChangedCb Spdif DTS ProgChMask %u \n",
+                    prop_attr.getSpdifDTSProgChMask());
             }
             if (changed_properties.find(std::string(adk::kSpdifDTSXllsamplerate)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DTS Xll samplerate %d \n",
-                    static_cast<int>(prop_attr.getSpdifDTSXllsamplerate()));
+                    prop_attr.getSpdifDTSXllsamplerate());
             }
             if (changed_properties.find(std::string(adk::kSpdifDTSEmbeddeddownmixselect)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DTS Embedded downmixselect %d \n",
-                    static_cast<int>(prop_attr.getSpdifDTSEmbeddeddownmixselect()));
+                    prop_attr.getSpdifDTSEmbeddeddownmixselect());
             }
             if (changed_properties.find(std::string(adk::kSpdifDTSSamplerate)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Spdif DTS Sample rate %d \n",
-                    static_cast<int>(prop_attr.getSpdifDTSSamplerate()));
+                g_print("main::propertiesChangedCb Spdif DTS Sample rate %u \n",
+                    prop_attr.getSpdifDTSSamplerate());
             }
             if (changed_properties.find(std::string(adk::kSpdifDTSStreamType)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DTS StreamType %d \n",
-                    static_cast<int>(prop_attr.getSpdifDTSStreamType()));
+                    prop_attr.getSpdifDTSStreamType());
             }
             if (changed_properties.find(std::string(adk::kSpdifDTSDecodeInfo)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DTS Decode Info %d \n",
-                    static_cast<int>(prop_attr.getSpdifDTSDecodeInfo()));
+                    prop_attr.getSpdifDTSDecodeInfo());
             }
             if (changed_properties.find(std::string(adk::kSpdifDTSProgChMask)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Spdif DTS ProgChMask %d \n",
-                    static_cast<int>(prop_attr.getSpdifDTSProgChMask()));
+                g_print("main::propertiesChangedCb Spdif DTS ProgChMask %u \n",
+                    prop_attr.getSpdifDTSProgChMask());
             }
             if (changed_properties.find(std::string(adk::kSpdifDTSCoreBitRate)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DTS Core BitRate %d \n",
-                    static_cast<int>(prop_attr.getSpdifDTSCoreBitRate()));
+                    prop_attr.getSpdifDTSCoreBitRate());
             }
             if (changed_properties.find(std::string(adk::kSpdifDTSObjectNum)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DTS ObjectNum %d \n",
-                    static_cast<int>(prop_attr.getSpdifDTSObjectNum()));
+                    prop_attr.getSpdifDTSObjectNum());
             }
             if (changed_properties.find(std::string(adk::kSpdifDTSDialogueControlAvailability)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DTS Dialogue Control Availability %d \n",
-                    static_cast<int>(prop_attr.getSpdifDTSDialogueControlAvailability()));
+                    prop_attr.getSpdifDTSDialogueControlAvailability());
             }
             if (changed_properties.find(std::string(adk::kSpdifDTSAnalogCompensationGain)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DTS Analog Compensation Gain %d \n",
-                    static_cast<int>(prop_attr.getSpdifDTSAnalogCompensationGain()));
+                    prop_attr.getSpdifDTSAnalogCompensationGain());
             }
             if (changed_properties.find(std::string(adk::kSpdifDDPSurroundex)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DDP Surroundex %d \n",
-                    static_cast<int>(prop_attr.getSpdifDDPSurroundex()));
+                    prop_attr.getSpdifDDPSurroundex());
             }
             if (changed_properties.find(std::string(adk::kSpdifDDPKaraoke)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DDP Karaoke %d \n",
-                    static_cast<int>(prop_attr.getSpdifDDPKaraoke()));
+                    prop_attr.getSpdifDDPKaraoke());
             }
             if (changed_properties.find(std::string(adk::kSpdifDDPCenterDownmixLevel)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DDP Center Downmix Level %d \n",
-                    static_cast<int>(prop_attr.getSpdifDDPCenterDownmixLevel()));
+                    prop_attr.getSpdifDDPCenterDownmixLevel());
             }
             if (changed_properties.find(std::string(adk::kSpdifDDPSurroundDownmixLevel)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DDP Surround Downmix Level %d \n",
-                    static_cast<int>(prop_attr.getSpdifDDPSurroundDownmixLevel()));
+                    prop_attr.getSpdifDDPSurroundDownmixLevel());
             }
             if (changed_properties.find(std::string(adk::kSpdifDDPDialoguenormalization)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DDP Dialogue normalization %d \n",
-                    static_cast<int>(prop_attr.getSpdifDDPDialoguenormalization()));
+                    prop_attr.getSpdifDDPDialoguenormalization());
             }
             if (changed_properties.find(std::string(adk::kSpdifDDPBitrate)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DDP Bitrate %d \n",
-                    static_cast<int>(prop_attr.getSpdifDDPBitrate()));
+                    prop_attr.getSpdifDDPBitrate());
             }
             if (changed_properties.find(std::string(adk::kSpdifMATGainRequired)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif MAT GainRequired %d \n",
-                    static_cast<int>(prop_attr.getSpdifMATGainRequired()));
+                    prop_attr.getSpdifMATGainRequired());
             }
             if (changed_properties.find(std::string(adk::kSpdifMATFbaSurroundCh)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif MAT Fba SurroundEX %d \n",
-                    static_cast<int>(prop_attr.getSpdifMATFbaSurroundCh()));
+                    prop_attr.getSpdifMATFbaSurroundCh());
             }
             if (changed_properties.find(std::string(adk::kSpdifMATFbaDialogueNormalization)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif MAT Fba Dialogue Normalization %d \n",
-                    static_cast<int>(prop_attr.getSpdifMATFbaDialogueNormalization()));
+                    prop_attr.getSpdifMATFbaDialogueNormalization());
             }
             if (changed_properties.find(std::string(adk::kSpdifDSDSamplingrate)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Spdif DSD Sampling rate %d \n",
-                    static_cast<int>(prop_attr.getSpdifDSDSamplingrate()));
+                g_print("main::propertiesChangedCb Spdif DSD Sampling rate %u \n",
+                    prop_attr.getSpdifDSDSamplingrate());
             }
             if (changed_properties.find(std::string(adk::kSpdifDSDChConfig)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DSChD Config %d \n",
@@ -479,15 +476,17 @@ bool startAdkSystemInterface() {
             }
             if (changed_properties.find(std::string(adk::kSpdifDtsxDrcpercent)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif Dtsx Drcpercent %d \n",
-                    (prop_attr.getSpdifDtsxDrcpercent()));
+                    prop_attr.getSpdifDtsxDrcpercent());
             }
             if (changed_properties.find(std::string(adk::kSpdifDAPDlbsurroundmode)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Spdif Dtsx Drcpercent %d \n",
-                    (prop_attr.getSpdifDAPDlbsurroundmode()));
+                bool dlb_surround_mode = prop_attr.getSpdifDAPDlbsurroundmode();
+                g_print("main::propertiesChangedCb Spdif Dtsx Drcpercent %s \n",
+                    dlb_surround_mode ? "Enabled" : "Disabled");
             }
             if (changed_properties.find(std::string(adk::kSpdifDlbsurroundcenterspread)) != changed_properties.end()) {
-                g_print("main::propertiesChangedCb Spdif Dlb surround centerspread %d \n",
-                    (prop_attr.getSpdifDlbsurroundcenterspread()));
+                bool dlb_surround_center_spread = prop_attr.getSpdifDlbsurroundcenterspread();
+                g_print("main::propertiesChangedCb Spdif Dlb surround centerspread %s \n",
+                    dlb_surround_center_spread ? "Enabled" : "Disabled");
             }
         });
 
@@ -514,7 +513,7 @@ bool startAdkSystemInterface() {
     /* Hdmi Handlers for Get and Set parameters */
 
     signals_handler->setHdmiDetectedFormatListener(
-        [&signals_handler, &properties_handler, &methods_handler](const std::string &detected_format, const std::string &obj_path) -> void {
+        [&properties_handler, &methods_handler](const std::string &detected_format, const std::string &obj_path) -> void {
             g_print("Hdmi format detected on %s obj_path \n", obj_path.c_str());
             g_print("Hdmi Detected Format : %s \n", detected_format.c_str());
 
@@ -523,56 +522,56 @@ bool startAdkSystemInterface() {
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readHdmiDecSamplFreq(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi Decode Sample Frequency Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Hdmi Decode Sample Frequency Signal -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readHdmiOutputsamplingfrequency(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi Output Sampling Frequency -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Hdmi Output Sampling Frequency -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readHdmiDDPCustomChMap();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DDP Custom Channel Map Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Hdmi DDP Custom Channel Map Signal -> %u \n", prop_value);
                 }
                 int32_t value;
                 std::tie(result, value) = properties_handler->readHdmiDDPSurroundex();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DDP SurroundEX Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DDP SurroundEX Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDDPKaraoke();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DDP karaoke Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DDP karaoke Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDDPCenterDownmixLevel();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DDP Center Downmix level Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DDP Center Downmix level Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDDPSurroundDownmixLevel();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DDP Surround Downmix level Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DDP Surround Downmix level Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDDPDialoguenormalization();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DDP Dialogue Normalization Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DDP Dialogue Normalization Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDDPBitrate();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DDP BitRate Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DDP BitRate Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDDPLfe();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DDP Lfe Status Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DDP Lfe Status Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDecChConfig(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi Decode Channel Configuration Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi Decode Channel Configuration Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDDPDualMono();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DDP Dual Mono Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DDP Dual Mono Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDDPAudioCodingMode();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DDP Audio Coding Config Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DDP Audio Coding Config Signal -> %d \n", value);
                 }
                 std::string stream_type;
                 std::tie(result, stream_type) = properties_handler->readHdmiDDPStreamType();
@@ -580,26 +579,28 @@ bool startAdkSystemInterface() {
                     g_print("Hdmi DDP Stream Type Signal -> %s \n", stream_type.c_str());
                 }
                 /* HDMI DDP Set parameters */
-                std::int32_t set_channel = 2;
+
+                g_print("HDMI DDP Dec ChConfig \n");
+                int32_t set_channel = 2;
                 properties_handler->updateHdmiDecChConfig(set_channel);
-                g_print("HDMI SET DDP Dec ChConfig \n");
-                sleepcp(1000);
-                std::int32_t set_DualMono = 2;
+                g_print("HDMI DDP Dual Mono \n");
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+                int32_t set_DualMono = 2;
                 properties_handler->updateHdmiDDPDualMono(set_DualMono);
                 g_print("HDMI SET DDP Dual Mono \n");
-                sleepcp(1000);
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
                 bool on = true;
                 bool off = false;
                 properties_handler->updateHdmiDAPDlbsurroundmode(on);
                 g_print("HDMI DDP SET Dlb Surround Mode On \n");
-                sleepcp(1000);
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
                 properties_handler->updateHdmiDAPDlbsurroundmode(off);
                 g_print("HDMI DDP SET Dlb Surround Mode Off \n");
                 bool enable = true;
                 bool disable = false;
                 properties_handler->updateHdmiDlbsurroundcenterspread(enable);
                 g_print("HDMI DDP SET Dlb Surround Center Spread Enable \n");
-                sleepcp(1000);
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
                 properties_handler->updateHdmiDlbsurroundcenterspread(disable);
                 g_print("HDMI DDP SET Dlb Surround Center Spread Disable \n");
 
@@ -614,56 +615,56 @@ bool startAdkSystemInterface() {
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readHdmiDecSamplFreq(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi Decode Sample Frequency Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Hdmi Decode Sample Frequency Signal -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readHdmiOutputsamplingfrequency(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi Output Sampling Frequency -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Hdmi Output Sampling Frequency -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readHdmiDDPCustomChMap();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DDP Custom Channel Map Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Hdmi DDP Custom Channel Map Signal -> %u \n", prop_value);
                 }
                 int32_t value;
                 std::tie(result, value) = properties_handler->readHdmiDDPSurroundex();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DD SurroundEX Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DD SurroundEX Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDDPKaraoke();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DD karaoke Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DD karaoke Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDDPCenterDownmixLevel();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DD Center Downmix level Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DD Center Downmix level Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDDPSurroundDownmixLevel();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DD Surround Downmix level Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DD Surround Downmix level Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDDPDialoguenormalization();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DD Dialogue Normalization Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DD Dialogue Normalization Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDDPBitrate();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DD BitRate Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DD BitRate Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDDPLfe();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DD Lfe Status Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DD Lfe Status Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDecChConfig(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi Decode Channel Configuration Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi Decode Channel Configuration Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDDPDualMono();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DD Dual Mono Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DD Dual Mono Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDDPAudioCodingMode();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DD Audio Coding Config Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DD Audio Coding Config Signal -> %d \n", value);
                 }
                 std::string stream_type;
                 std::tie(result, stream_type) = properties_handler->readHdmiDDPStreamType();
@@ -671,26 +672,28 @@ bool startAdkSystemInterface() {
                     g_print("Hdmi DD Stream Type Signal -> %s \n", stream_type.c_str());
                 }
                 /* HDMI DD Set parameters */
-                std::int32_t set_channel = 2;
+
+                g_print("HDMI DD Dec ChConfig \n");
+                int32_t set_channel = 2;
                 properties_handler->updateHdmiDecChConfig(set_channel);
-                g_print("HDMI SET DD Dec ChConfig \n");
-                sleepcp(1000);
-                std::int32_t set_DualMono = 2;
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+                g_print("HDMI DD DualMono \n");
+                int32_t set_DualMono = 2;
                 properties_handler->updateHdmiDDPDualMono(set_DualMono);
                 g_print("HDMI SET DD Dual Mono \n");
-                sleepcp(1000);
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
                 bool on = true;
                 bool off = false;
                 properties_handler->updateHdmiDAPDlbsurroundmode(on);
                 g_print("HDMI DD SET Dlb Surround Mode On \n");
-                sleepcp(1000);
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
                 properties_handler->updateHdmiDAPDlbsurroundmode(off);
                 g_print("HDMI DD SET Dlb Surround Mode Off \n");
                 bool enable = true;
                 bool disable = false;
                 properties_handler->updateHdmiDlbsurroundcenterspread(enable);
                 g_print("HDMI DD SET Dlb Surround Center Spread Enable \n");
-                sleepcp(1000);
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
                 properties_handler->updateHdmiDlbsurroundcenterspread(disable);
                 g_print("HDMI DD SET Dlb Surround Center Spread Disable \n");
 
@@ -700,16 +703,16 @@ bool startAdkSystemInterface() {
                     methods_handler->hdmiDecodeRestart(format);
                 }
 
-                //CR:2577527
-                //std::vector<int32_t> valued{1};
-                //result = properties_handler->updateHdmiDDPDrcmode(valued);
+                // CR:2577527
+                // std::vector<int32_t> valued{1};
+                // result = properties_handler->updateHdmiDDPDrcmode(valued);
 
             } else if (detected_format == "PCM") {
                 ErrorCode result = ADK_SI_OK;
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readHdmiPCMsamplingRate();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi PCM Sampling Rate-> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Hdmi PCM Sampling Rate-> %u \n", prop_value);
                 }
                 std::string props_value;
                 std::tie(result, props_value) = properties_handler->readHdmiPCMChConfig();
@@ -721,22 +724,24 @@ bool startAdkSystemInterface() {
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readHdmiDecSamplFreq(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi Decode Sample Frequency Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Hdmi Decode Sample Frequency Signal -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readHdmiOutputsamplingfrequency(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi Output Sampling Frequency -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Hdmi Output Sampling Frequency -> %u \n", prop_value);
                 }
                 int32_t value;
                 std::tie(result, value) = properties_handler->readHdmiDecChConfig(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi Decode Channel Configuration Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi Decode Channel Configuration Signal -> %d \n", value);
                 }
-                std::int32_t set_channel = 2;
+
+                g_print("HDMI AAC DecChConfig \n");
+                int32_t set_channel = 2;
                 properties_handler->updateHdmiDecChConfig(set_channel);
-                g_print("HDMI AAC SET DecChConfig \n");
-                sleepcp(1000);
-                std::int32_t set_DualMono = 2;
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+                g_print("HDMI AAC Dual Mono \n");
+                int32_t set_DualMono = 2;
                 properties_handler->updateHdmiDDPDualMono(set_DualMono);
                 g_print("HDMI AAC SET Dual Mono \n");
 
@@ -745,19 +750,20 @@ bool startAdkSystemInterface() {
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readHdmiDSDSamplingrate();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DSD Decode Sampling Frequency Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Hdmi DSD Decode Sampling Frequency Signal -> %u \n", prop_value);
                 }
-                int32_t props_value;
+                std::string props_value;
                 std::tie(result, props_value) = properties_handler->readHdmiDSDChConfig();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DSD Channel Config Signal -> %d \n", props_value);
+                    g_print("Hdmi DSD Channel Config Signal -> %s \n", props_value.c_str());
                 }
-                sleepcp(1000);
-                std::int32_t set_channel = 2;
+
+                g_print("HDMI DSD DecChConfig \n");
+                int32_t set_channel = 2;
                 properties_handler->updateHdmiDecChConfig(set_channel);
-                g_print("HDMI DSD SET DecChConfig \n");
-                sleepcp(1000);
-                std::int32_t set_DualMono = 2;
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+                g_print("HDMI DSD Dual Mono \n");
+                int32_t set_DualMono = 2;
                 properties_handler->updateHdmiDDPDualMono(set_DualMono);
                 g_print("HDMI DSD SET Dual Mono \n");
 
@@ -766,107 +772,108 @@ bool startAdkSystemInterface() {
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readHdmiDecSamplFreq(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi Decode Sample Frequency Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Hdmi Decode Sample Frequency Signal -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readHdmiOutputsamplingfrequency(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi Output Sampling Frequency -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Hdmi Output Sampling Frequency -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readHdmiDTSSamplerate();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DTS Sample Rate Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Hdmi DTS Sample Rate Signal -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readHdmiDTSProgChMask();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DTS Program Channel Mask Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Hdmi DTS Program Channel Mask Signal -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readHdmiDTSXllsamplerate();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DTS Xllsample rateS ignal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Hdmi DTS Xllsample rateS ignal -> %u \n", prop_value);
                 }
                 int32_t value;
                 std::tie(result, value) = properties_handler->readHdmiDecChConfig(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi Decode Channel Configuration Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi Decode Channel Configuration Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDTSBitrate();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DTS BitRate Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DTS BitRate Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDTSEsMatrixFlag();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DTS ES Matrix Flag Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DTS ES Matrix Flag Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDTSXchFlag();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DTS Xch Flag Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DTS Xch Flag Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDTSX96Flag();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DTS X96 Flag Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DTS X96 Flag Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDTSDialogueNormalization();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DTS Dialogue Normalization Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DTS Dialogue Normalization Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDTSExtensionMask();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DTS Extension Mask Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DTS Extension Mask Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDTSProgChMask();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DTS Prog ChMask Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DTS Prog ChMask Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDTSEmbeddeddownmixselect();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DTS Embedded downmix select Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DTS Embedded downmix select Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDTSStreamType();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DTS Stream Type Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DTS Stream Type Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDTSStreamType();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DTS Stream Type Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DTS Stream Type Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDTSStreamType();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DTS Stream Type Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DTS Stream Type Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDTSDecodeInfo();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DTS DecodeInfo Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DTS DecodeInfo Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDTSCoreBitRate();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DTS CoreBitRate Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DTS CoreBitRate Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDTSObjectNum();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DTS ObjectNum Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DTS ObjectNum Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDTSDialogueControlAvailability();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DTS Dialogue Control Availability Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DTS Dialogue Control Availability Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiDTSAnalogCompensationGain();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DTS Analog Compensatio nGain Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi DTS Analog Compensatio nGain Signal -> %d \n", value);
                 }
 
                 /* HDMI DTS Set parameters */
-                std::int32_t set_channel = 2;
+                g_print("HDMI DTS Dec ChConfig \n");
+                int32_t set_channel = 2;
                 properties_handler->updateHdmiDecChConfig(set_channel);
-                g_print("HDMI DTS SET DecChConfig \n");
-                sleepcp(1000);
-                std::int32_t set_DyRange = 2;
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+                g_print("HDMI DTS Dtsx Drcpercent \n");
+                int32_t set_DyRange = 2;
                 properties_handler->updateHdmiDtsxDrcpercent(set_DyRange);
-                g_print("HDMI DTS SET Dtsx Drcpercent \n");
-                sleepcp(1000);
-                std::int32_t set_DualMono = 2;
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+                g_print("HDMI DTS DualMono \n");
+                int32_t set_DualMono = 2;
                 properties_handler->updateHdmiDDPDualMono(set_DualMono);
                 g_print("HDMI DTS SET DualMono \n");
-                sleepcp(1000);
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
 
                 if (result != ADK_SI_OK) {
                     g_print("HDMI DTS Decoder Restart \n");
@@ -878,40 +885,40 @@ bool startAdkSystemInterface() {
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readHdmiMATFbach();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi MAT Fbach Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Hdmi MAT Fbach Signal -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readHdmiMATTrueHdSync();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi MAT TrueHDSync Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Hdmi MAT TrueHDSync Signal -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readHdmiDecSamplFreq(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi Decode Sample Frequency Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Hdmi Decode Sample Frequency Signal -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readHdmiOutputsamplingfrequency(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi Output Sampling Frequency -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Hdmi Output Sampling Frequency -> %u \n", prop_value);
                 }
                 int32_t value;
                 std::tie(result, value) = properties_handler->readHdmiDecChConfig(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi Decode Channel Configuration Signal -> %d \n", static_cast<int>(value));
+                    g_print("Hdmi Decode Channel Configuration Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiMATFbbch();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi MAT Fbbch Signal -> %lu \n", static_cast<int>(value));
+                    g_print("Hdmi MAT Fbbch Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiMATGainRequired();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi MAT Gain Required Signal -> %lu \n", static_cast<int>(value));
+                    g_print("Hdmi MAT Gain Required Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiMATFbaSurroundCh();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi MAT Fba SurroundCh Signal -> %lu \n", static_cast<int>(value));
+                    g_print("Hdmi MAT Fba SurroundCh Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readHdmiMATFbaDialogueNormalization();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi MAT Fba Dialogue Normalization Signal -> %lu \n", static_cast<int>(value));
+                    g_print("Hdmi MAT Fba Dialogue Normalization Signal -> %d \n", value);
                 }
                 std::string props_value;
                 std::tie(result, props_value) = properties_handler->readHdmiMATStreamtype();
@@ -920,15 +927,17 @@ bool startAdkSystemInterface() {
                 }
 
                 /* HDMI MAT Set parameters */
-                sleepcp(1000);
-                std::int32_t set_channel = 2;
+                g_print("HDMI MAT Dec ChConfig \n");
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+                int32_t set_channel = 2;
                 properties_handler->updateHdmiDecChConfig(set_channel);
-                g_print("HDMI SET MAT DecChConfig \n");
-                sleepcp(1000);
-                std::int32_t set_DualMono = 2;
+
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+                g_print("HDMI MAT DualMono \n");
+                int32_t set_DualMono = 2;
                 properties_handler->updateHdmiDDPDualMono(set_DualMono);
                 g_print("HDMI SET MAT DualMono \n");
-                sleepcp(1000);
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
 
                 if (result != ADK_SI_OK) {
                     g_print("HDMI MAT Decoder Restart \n");
@@ -945,7 +954,7 @@ bool startAdkSystemInterface() {
         [&signals_handler, &properties_handler](const std::string &obj_path) -> void {
             g_print("Hdmi format detected for AAC DualMono Listener %s obj_path \n", obj_path.c_str());
 
-            ErrorCode result=ADK_SI_OK;
+            ErrorCode result = ADK_SI_OK;
             uint32_t value;
             std::tie(result, value) = properties_handler->readHdmiAacDualMonoChannelMode(); /* AAC DualMono Get Property */
 
@@ -955,25 +964,25 @@ bool startAdkSystemInterface() {
             std::int32_t set_channel = 0;
             properties_handler->updateHdmiAacDualMonoChannelMode(set_channel);
             g_print("Set HDMI AAC DualMono DualMono Value \n");  /* Update the Dual Mono AAC Value */
-            sleepcp(3000);
+            std::this_thread::sleep_for(std::chrono::milliseconds(3000));
             std::tie(result, value) = properties_handler->readHdmiAacDualMonoChannelMode(); /* Get AAC DualMono Get Property */
             if (result == ADK_SI_OK) {
                 g_print("After SettingUp Hdmi AAC DualMono Channel mode  -> %d \n", static_cast<int>(value));
             }
-            sleepcp(3000);
+            std::this_thread::sleep_for(std::chrono::milliseconds(3000));
             std::int32_t set_channel_One = 1;
             properties_handler->updateHdmiAacDualMonoChannelMode(set_channel_One);
             g_print("Set HDMI AAC DualMono DualMono Value \n");  /* Update the Dual Mono AAC Value */
-            sleepcp(3000);
+            std::this_thread::sleep_for(std::chrono::milliseconds(3000));
             std::tie(result, value) = properties_handler->readHdmiAacDualMonoChannelMode(); /* Get AAC DualMono Get Property */
             if (result == ADK_SI_OK) {
                 g_print("After SettingUp Hdmi AAC DualMono Channel mode  -> %d \n", static_cast<int>(value));
             }
-            sleepcp(3000);
+            std::this_thread::sleep_for(std::chrono::milliseconds(3000));
             std::int32_t set_channel_update = 2;
             properties_handler->updateHdmiAacDualMonoChannelMode(set_channel_update);
             g_print("Set HDMI AAC DualMono Value \n");
-            sleepcp(3000);
+            std::this_thread::sleep_for(std::chrono::milliseconds(3000));
             std::tie(result, value) = properties_handler->readHdmiAacDualMonoChannelMode(); /* AAC DualMono Get Property */
             if (result == ADK_SI_OK) {
                 g_print("After Changing Hdmi AAC DualMono Channel mode  -> %d \n", static_cast<int>(value));
@@ -983,7 +992,7 @@ bool startAdkSystemInterface() {
     /* Spdif Handlers for Get and Set parameters */
 
     signals_handler->setSpdifDetectedFormatListener(
-        [&signals_handler, &properties_handler, &methods_handler](const std::string &detected_format, const std::string &obj_path) -> void {
+        [&properties_handler, &methods_handler](const std::string &detected_format, const std::string &obj_path) -> void {
             g_print("Spdif format detected on %s obj_path \n", obj_path.c_str());
             g_print("Spdif detected format : %s \n", detected_format.c_str());
 
@@ -992,56 +1001,56 @@ bool startAdkSystemInterface() {
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readSpdifDecSamplFreq(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif Decode Sample Frequency Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Spdif Decode Sample Frequency Signal -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readSpdifOutputsamplingfrequency(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif Output Sampling Frequency -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Spdif Output Sampling Frequency -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readSpdifDDPCustomChMap();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DDP Custom Channel Map Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Spdif DDP Custom Channel Map Signal -> %u \n", prop_value);
                 }
                 int32_t value;
                 std::tie(result, value) = properties_handler->readSpdifDDPSurroundex();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DDP SurroundEX Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DDP SurroundEX Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDDPKaraoke();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DDP karaoke Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DDP karaoke Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDDPCenterDownmixLevel();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DDP Center Downmix level Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DDP Center Downmix level Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDDPSurroundDownmixLevel();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DDP Surround Downmix level Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DDP Surround Downmix level Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDDPDialoguenormalization();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DDP Dialogue Normalization Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DDP Dialogue Normalization Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDDPBitrate();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DDP BitRate Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DDP BitRate Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDDPLfe();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DDP Lfe Status Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DDP Lfe Status Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDecChConfig(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif Decode Channel Configuration Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif Decode Channel Configuration Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDDPDualMono();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DDP Dual Mono Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DDP Dual Mono Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDDPAudioCodingMode();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DDP Audio Coding Config Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DDP Audio Coding Config Signal -> %d \n", value);
                 }
                 std::string stream_type;
                 std::tie(result, stream_type) = properties_handler->readSpdifDDPStreamType();
@@ -1052,11 +1061,11 @@ bool startAdkSystemInterface() {
                 /* Spdif DDP Set parameters */
 
                 g_print("Spdif DDP DecChConfig \n");
-                std::int32_t set_channel = 2;
+                int32_t set_channel = 2;
                 properties_handler->updateSpdifDecChConfig(set_channel);
 
                 g_print("Spdif DDP Dual Mono \n");
-                std::int32_t set_DualMono = 2;
+                int32_t set_DualMono = 2;
                 properties_handler->updateSpdifDDPDualMono(set_DualMono);
 
                 g_print("Spdif DDP Dlb Surround Mode \n");
@@ -1082,56 +1091,56 @@ bool startAdkSystemInterface() {
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readSpdifDecSamplFreq(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif Decode Sample Frequency Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Spdif Decode Sample Frequency Signal -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readSpdifOutputsamplingfrequency(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif Output Sampling Frequency -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Spdif Output Sampling Frequency -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readSpdifDDPCustomChMap();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DDP Custom Channel Map Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Spdif DDP Custom Channel Map Signal -> %u \n", prop_value);
                 }
                 int32_t value;
                 std::tie(result, value) = properties_handler->readSpdifDDPSurroundex();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DD SurroundEX Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DD SurroundEX Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDDPKaraoke();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DD karaoke Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DD karaoke Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDDPCenterDownmixLevel();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DD Center Downmix level Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DD Center Downmix level Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDDPSurroundDownmixLevel();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DD Surround Downmix level Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DD Surround Downmix level Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDDPDialoguenormalization();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DD Dialogue Normalization Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DD Dialogue Normalization Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDDPBitrate();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DD BitRate Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DD BitRate Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDDPLfe();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DD Lfe Status Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DD Lfe Status Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDecChConfig(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif Decode Channel Configuration Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif Decode Channel Configuration Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDDPDualMono();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DD Dual Mono Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DD Dual Mono Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDDPAudioCodingMode();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DD Audio Coding Config Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DD Audio Coding Config Signal -> %d \n", value);
                 }
                 std::string stream_type;
                 std::tie(result, stream_type) = properties_handler->readSpdifDDPStreamType();
@@ -1141,11 +1150,11 @@ bool startAdkSystemInterface() {
 
                 /* Spdif DD Set parameters */
                 g_print("Spdif DD DecChConfig \n");
-                std::int32_t set_channel = 2;
+                int32_t set_channel = 2;
                 properties_handler->updateSpdifDecChConfig(set_channel);
 
                 g_print("Spdif DD Dual Mono \n");
-                std::int32_t set_DualMono = 2;
+                int32_t set_DualMono = 2;
                 properties_handler->updateSpdifDDPDualMono(set_DualMono);
 
                 g_print("Spdif DD Dlb Surround Mode \n");
@@ -1165,15 +1174,15 @@ bool startAdkSystemInterface() {
                     std::string format = "DD";
                     methods_handler->spdifDecodeRestart(format);
                 }
-                std::vector<int32_t> valued(1);
-                result = properties_handler->updateSpdifDDPDrcmode(valued);
+                std::vector<int32_t> values = {1};
+                result = properties_handler->updateSpdifDDPDrcmode(values);
 
             } else if (detected_format == "PCM") {
                 ErrorCode result = ADK_SI_OK;
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readSpdifPCMsamplingRate();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif PCM Sampling Rate-> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Spdif PCM Sampling Rate-> %u \n", prop_value);
                 }
                 std::string props_value;
                 std::tie(result, props_value) = properties_handler->readSpdifPCMChConfig();
@@ -1185,24 +1194,24 @@ bool startAdkSystemInterface() {
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readSpdifDecSamplFreq(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif Decode Sample Frequency Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Spdif Decode Sample Frequency Signal -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readSpdifOutputsamplingfrequency(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif Output Sampling Frequency -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Spdif Output Sampling Frequency -> %u \n", prop_value);
                 }
                 int32_t value;
                 std::tie(result, value) = properties_handler->readSpdifDecChConfig(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif Decode Channel Configuration Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif Decode Channel Configuration Signal -> %d \n", value);
                 }
 
                 g_print("Spdif AAC DecChConfig \n");
-                std::int32_t set_channel = 2;
+                int32_t set_channel = 2;
                 properties_handler->updateSpdifDecChConfig(set_channel);
 
                 g_print("Spdif AAC Dual Mono \n");
-                std::int32_t set_DualMono = 2;
+                int32_t set_DualMono = 2;
                 properties_handler->updateSpdifDDPDualMono(set_DualMono);
 
             } else if (detected_format == "DSD") {
@@ -1210,20 +1219,20 @@ bool startAdkSystemInterface() {
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readSpdifDSDSamplingrate();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DSD Decode Sampling Frequency Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Spdif DSD Decode Sampling Frequency Signal -> %u \n", prop_value);
                 }
-                int32_t props_value;
+                std::string props_value;
                 std::tie(result, props_value) = properties_handler->readSpdifDSDChConfig();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DSD Channel Config Signal -> %d \n", props_value);
+                    g_print("Spdif DSD Channel Config Signal -> %s \n", props_value.c_str());
                 }
 
                 g_print("Spdif AAC DecChConfig \n");
-                std::int32_t set_channel = 2;
+                int32_t set_channel = 2;
                 properties_handler->updateSpdifDecChConfig(set_channel);
 
                 g_print("Spdif AAC Dual Mono \n");
-                std::int32_t set_DualMono = 2;
+                int32_t set_DualMono = 2;
                 properties_handler->updateSpdifDDPDualMono(set_DualMono);
 
             } else if (detected_format == "DTS") {
@@ -1231,106 +1240,106 @@ bool startAdkSystemInterface() {
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readSpdifDecSamplFreq(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif Decode Sample Frequency Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Spdif Decode Sample Frequency Signal -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readSpdifOutputsamplingfrequency(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif Output Sampling Frequency -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Spdif Output Sampling Frequency -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readSpdifDTSSamplerate();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DTS Sample Rate Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Spdif DTS Sample Rate Signal -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readSpdifDTSProgChMask();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DTS Program Channel Mask Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Spdif DTS Program Channel Mask Signal -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readSpdifDTSXllsamplerate();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DTS Xllsample rateS ignal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Spdif DTS Xllsample rateS ignal -> %u \n", prop_value);
                 }
                 int32_t value;
                 std::tie(result, value) = properties_handler->readSpdifDecChConfig(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif Decode Channel Configuration Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif Decode Channel Configuration Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDTSBitrate();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DTS BitRate Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DTS BitRate Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDTSEsMatrixFlag();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DTS ES Matrix Flag Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DTS ES Matrix Flag Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDTSXchFlag();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DTS Xch Flag Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DTS Xch Flag Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDTSX96Flag();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DTS X96 Flag Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DTS X96 Flag Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDTSDialogueNormalization();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DTS Dialogue Normalization Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DTS Dialogue Normalization Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDTSExtensionMask();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DTS Extension Mask Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DTS Extension Mask Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDTSProgChMask();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DTS Prog ChMask Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DTS Prog ChMask Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDTSEmbeddeddownmixselect();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DTS Embedded downmix select Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DTS Embedded downmix select Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDTSStreamType();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DTS Stream Type Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DTS Stream Type Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDTSStreamType();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DTS Stream Type Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DTS Stream Type Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDTSStreamType();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DTS Stream Type Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DTS Stream Type Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDTSDecodeInfo();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DTS DecodeInfo Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DTS DecodeInfo Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDTSCoreBitRate();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DTS CoreBitRate Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DTS CoreBitRate Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDTSObjectNum();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DTS ObjectNum Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DTS ObjectNum Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDTSDialogueControlAvailability();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DTS Dialogue Control Availability Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DTS Dialogue Control Availability Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifDTSAnalogCompensationGain();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DTS Analog Compensation Gain Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif DTS Analog Compensation Gain Signal -> %d \n", value);
                 }
 
                 /* Spdif DTS Set parameters */
 
                 g_print("Spdif DTS DecChConfig \n");
-                std::int32_t set_channel = 2;
+                int32_t set_channel = 2;
                 properties_handler->updateSpdifDecChConfig(set_channel);
 
                 g_print("Spdif DTS Dual Mono \n");
-                std::int32_t set_DualMono = 2;
+                int32_t set_DualMono = 2;
                 properties_handler->updateSpdifDDPDualMono(set_DualMono);
 
                 g_print("Spdif DTS Dtsx Drcpercent \n");
-                std::int32_t set_DyRange = 2;
+                int32_t set_DyRange = 2;
                 properties_handler->updateSpdifDtsxDrcpercent(set_DyRange);
 
                 if (result != ADK_SI_OK) {
@@ -1343,40 +1352,40 @@ bool startAdkSystemInterface() {
                 uint32_t prop_value;
                 std::tie(result, prop_value) = properties_handler->readSpdifMATFbach();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif MAT Fbach Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Spdif MAT Fbach Signal -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readSpdifMATTrueHdSync();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif MAT TrueHDSync Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Spdif MAT TrueHDSync Signal -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readSpdifDecSamplFreq(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif Decode Sample Frequency Signal -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Spdif Decode Sample Frequency Signal -> %u \n", prop_value);
                 }
                 std::tie(result, prop_value) = properties_handler->readSpdifOutputsamplingfrequency(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif Output Sampling Frequency -> %lu \n", static_cast<unsigned long>(prop_value));
+                    g_print("Spdif Output Sampling Frequency -> %u \n", prop_value);
                 }
                 int32_t value;
                 std::tie(result, value) = properties_handler->readSpdifDecChConfig(); /* Integrated Decoder System Get Property */
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif Decode Channel Configuration Signal -> %d \n", static_cast<int>(value));
+                    g_print("Spdif Decode Channel Configuration Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifMATFbbch();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif MAT Fbbch Signal -> %lu \n", static_cast<int>(value));
+                    g_print("Spdif MAT Fbbch Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifMATGainRequired();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif MAT Gain Required Signal -> %lu \n", static_cast<int>(value));
+                    g_print("Spdif MAT Gain Required Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifMATFbaSurroundCh();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif Fba Surround Ch Signal -> %lu \n", static_cast<int>(value));
+                    g_print("Spdif Fba Surround Ch Signal -> %d \n", value);
                 }
                 std::tie(result, value) = properties_handler->readSpdifMATFbaDialogueNormalization();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif MAT Fba Dialogue Normalization Signal -> %lu \n", static_cast<int>(value));
+                    g_print("Spdif MAT Fba Dialogue Normalization Signal -> %d \n", value);
                 }
                 std::string props_value;
                 std::tie(result, props_value) = properties_handler->readSpdifMATStreamtype();
@@ -1386,11 +1395,11 @@ bool startAdkSystemInterface() {
 
                 /* Spdif MAT Set parameters */
                 g_print("Spdif DTS DecChConfig \n");
-                std::int32_t set_channel = 2;
+                int32_t set_channel = 2;
                 properties_handler->updateSpdifDecChConfig(set_channel);
 
                 g_print("Spdif DTS Dual Mono \n");
-                std::int32_t set_DualMono = 2;
+                int32_t set_DualMono = 2;
                 properties_handler->updateSpdifDDPDualMono(set_DualMono);
 
                 if (result != ADK_SI_OK) {
@@ -1409,16 +1418,16 @@ bool startAdkSystemInterface() {
     uint32_t prop_value;
     std::tie(result, prop_value) = properties_handler->readHdmiDDPCustomChMap();
     if (result == ADK_SI_OK) {
-        g_print("HDMI DDP Custom ChMap %lu \n", static_cast<unsigned long>(prop_value));
+        g_print("HDMI DDP Custom ChMap %u \n", prop_value);
     }
     int32_t value;
     std::tie(result, value) = properties_handler->readHdmiDDPLfe();
     if (result == ADK_SI_OK) {
-        g_print("HDMI DDP Lfe %d \n", static_cast<int>(value));
+        g_print("HDMI DDP Lfe %d \n", value);
     }
     std::tie(result, value) = properties_handler->readHdmiDDPDualMono();
     if (result == ADK_SI_OK) {
-        g_print("HDMI DualMono %d \n", static_cast<int>(value));
+        g_print("HDMI DualMono %d \n", value);
     }
 
     /* External Jack Detection*/
