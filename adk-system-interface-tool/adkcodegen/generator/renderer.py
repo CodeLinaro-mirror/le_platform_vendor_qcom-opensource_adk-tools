@@ -1,5 +1,5 @@
 """
-* Copyright (c) 2019, The Linux Foundation. All rights reserved.
+* Copyright (c) 2019-2020, The Linux Foundation. All rights reserved.
 *
 * Redistribution and use in source and binary forms, with or without
 * modification, are permitted provided that the following conditions are
@@ -32,7 +32,7 @@ import os
 import sys
 import re
 import logging
-from subprocess import call
+from subprocess import run
 from jinja2 import Template, Environment, FileSystemLoader, contextfunction
 from types import SimpleNamespace
 from .utils import getConstStringDef, getConstStringAttr
@@ -133,6 +133,15 @@ def get_ifaces(context, iface_def):
     ifaces = []
     for iface, iface_info in iface_def.items():
         if iface_info.iface not in ifaces:
+            ifaces.append(iface_info.iface)
+
+    return ifaces
+
+@contextfunction
+def get_dyn_ifaces(context, iface_def):
+    ifaces = []
+    for iface, iface_info in iface_def.items():
+        if iface_info.iface not in ifaces and hasattr(iface_info, 'path_ids'):
             ifaces.append(iface_info.iface)
 
     return ifaces
@@ -282,6 +291,7 @@ class Renderer:
         env.globals["has_path_ids"] = has_path_ids
         env.globals["get_ipc_ifaces"] = get_ipc_ifaces
         env.globals["get_services"] = get_services
+        env.globals["get_dyn_ifaces"] = get_dyn_ifaces
 
         if out_file:
             out_f = os.path.join(out_dir, os.path.basename(out_file))
@@ -292,6 +302,9 @@ class Renderer:
         f.write(tmp.render(**self.data))
         f.close()
         self.format_file_with_clang(out_f)
+        f = open(out_f, "a")
+        f.write("\n")
+        f.close()
 
     @staticmethod
     def format_file_with_clang(outfile):
@@ -301,10 +314,22 @@ class Renderer:
         :return:
         """
 
+        # Taking local clang format as the -style=file doesn't work as expected from python script
+        clang_format_params = "{Language: Cpp, BasedOnStyle: Google, AccessModifierOffset: -3, " \
+            "AlignAfterOpenBracket: DontAlign, AlignOperands: false, " \
+            "AllowShortFunctionsOnASingleLine: InlineOnly, " \
+            "AllowShortIfStatementsOnASingleLine: false, " \
+            "AllowShortLoopsOnASingleLine: false, " \
+            "BreakBeforeBinaryOperators: NonAssignment, " \
+            "BreakConstructorInitializersBeforeComma: true, " \
+            "BreakStringLiterals: false, ColumnLimit: 0, " \
+            "IndentPPDirectives: AfterHash, PointerAlignment: Right, " \
+            "Standard: Cpp11, IndentWidth: 4, TabWidth: 4}"
+
         try:
             if sys.platform.startswith("win"):
-                call([r"clang-format.exe", "-i", "-verbose", "-style=file", outfile])
+                run([r"clang-format.exe", "-i", "-verbose", "-style="+str(clang_format_params), outfile])
             if sys.platform.startswith("linux"):
-                call([r"clang-format", "-i", "-verbose", "-style=file", outfile])
+                run([r"clang-format", "-i", "-verbose", "-style="+str(clang_format_params), outfile])
         except Exception as e:
             logger.info("Clang-formatting not applied ..")
