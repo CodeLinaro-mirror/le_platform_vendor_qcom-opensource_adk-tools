@@ -1,5 +1,5 @@
 """
-* Copyright (c) 2019, The Linux Foundation. All rights reserved.
+* Copyright (c) 2019-2020, The Linux Foundation. All rights reserved.
 *
 * Redistribution and use in source and binary forms, with or without
 * modification, are permitted provided that the following conditions are
@@ -137,11 +137,12 @@ class TypeDescriptor:
         return pprint.pformat(repr, indent=4)
 
     def dump(self):
-        return {"cpp_type": self.cpp_type, "dbus_fmt": self.dbus_fmt,
+        dump_dict = {"cpp_type": self.cpp_type, "dbus_fmt": self.dbus_fmt,
                "is_array": self.is_array, "is_dict": self.is_dict,
                "key_type": self.key_type, "is_struct": self.is_struct,
                "complete_cpp_type": self.complete_cpp_type()
                }
+        return OrderedDict(sorted(dump_dict.items(), key=lambda x: x[0]))
 
 
 class BaseType:
@@ -261,11 +262,12 @@ class UnResolvedType(BaseType):
         if self.type_descriptor:
             desc_dump = self.type_descriptor.dump()
         logger.debug("AdkType members dump in order %s" % self.members)
-        return {"desc": desc_dump, "dependent_types": [_.type_descriptor.cpp_type for _ in self.dependents],
+        dump_dict = {"desc": desc_dump, "dependent_types": [_.type_descriptor.cpp_type for _ in self.dependents],
                 "members": {(n[0].lower() + n[1:]): _.dump() for n, _ in self.members.items()},
                 "order": [n[0].lower() + n[1:] for n in self.order], "resolved": self.resolved,
                 "description": self.description
                 }
+        return OrderedDict(sorted(dump_dict.items(), key=lambda x: x[0]))
 
 
 class AdkType(BaseType):
@@ -284,10 +286,8 @@ class AdkType(BaseType):
         # resolved becomes true only at the end of creation and
         # when all the dependents are also resolved
         self.resolved = False
-        self.members = OrderedDict()
-        if not members:
-            self.members = {}
-        else:
+        self.members = {}
+        if members:
             self.members = members
 
         self.description = description
@@ -369,13 +369,18 @@ class AdkType(BaseType):
 
     def dump(self):
         desc_dump = None
+        members_dump = OrderedDict()
         if self.type_descriptor:
             desc_dump = self.type_descriptor.dump()
-        return {"desc": desc_dump, "dependent_types": [_.type_descriptor.cpp_type for _ in self.dependents],
-                "members": {(n[0].lower() + n[1:]): _.dump() for n, _ in self.members.items()},
+        if self.members is not None:
+            for mem in self.order:
+                members_dump[mem[0].lower() + mem[1:]] = self.members[mem].dump()
+        dump_dict = {"desc": desc_dump, "dependent_types": [_.type_descriptor.cpp_type for _ in self.dependents],
+                "members": members_dump,
                 "order": [n[0].lower() + n[1:] for n in self.order], "resolved": self.resolved,
                 "description": self.description
                 }
+        return OrderedDict(sorted(dump_dict.items(), key=lambda x: x[0]))
 
 
 class ElemType(BaseType):
@@ -496,9 +501,10 @@ class ElemType(BaseType):
         desc_dump = None
         if self.type_descriptor:
             desc_dump = self.type_descriptor.dump()
-        return {"desc": desc_dump, "resolved": self.resolved,
+        dump_dict = {"desc": desc_dump, "resolved": self.resolved,
                 "description": self.description
                 }
+        return OrderedDict(sorted(dump_dict.items(), key=lambda x: x[0]))
 
 class DBusService:
     """
@@ -528,7 +534,8 @@ class DBusService:
         return pprint.pformat(repr, indent=4)
 
     def dump(self):
-        out = {"key": KeyGen(self.name)}
+        out = OrderedDict()
+        out["key"] = KeyGen(self.name)
         for path, obj in self.objects.items():
             out[path] = obj.dump()
         return out
@@ -572,7 +579,7 @@ class DBusService:
             return pprint.pformat(repr, indent=4)
 
         def dump(self):
-            out = {}
+            out = OrderedDict()
             if len(path_ids) > 0:
                 out[path_ids] = self.path_ids
             for name, iface in self.interfaces.items():
@@ -645,7 +652,10 @@ class DBusService:
             return pprint.pformat(repr, indent=4)
 
         def dump(self):
-            out = {"Properties": {}, "Methods": {}, "Signals": {}}
+            out = OrderedDict()
+            out["Properties"] = OrderedDict()
+            out["Methods"] = OrderedDict()
+            out["Signals"] = OrderedDict()
             for name, prop in self.properties.items():
                 out["Properties"][name] = prop.dump()
 
@@ -690,13 +700,14 @@ class DBusService:
             type_desc_dump = None
             if isinstance(self.type_desc, TypeDescriptor):
                 type_desc_dump = self.type_desc.dump()
-            return {
+            dump_dict = {
                 "name": self.name,
-                "type_info": OrderedDict(sorted(type_desc_dump.items(), key=lambda x: x[0])),
+                "type_info": type_desc_dump,
                 "access": self.access,
                 "bustype": self.bustype,
                 "description": self.description
             }
+            return OrderedDict(sorted(dump_dict.items(), key=lambda x: x[0]))
 
     class Method:
         """
@@ -740,15 +751,16 @@ class DBusService:
             return pprint.pformat(repr, indent=4)
 
         def dump(self):
-            return {
+            dump_dict = {
                 "name": self.name,
-                "in_args": OrderedDict(((k, {"type_info": OrderedDict(sorted(v.dump().items(), key=lambda x: x[0]))}) for k, v in self.in_args.items())),
+                "in_args": OrderedDict((k, {"type_info": v.dump()}) for k, v in self.in_args.items()),
                 "in_order": list(self.in_args.keys()),
-                "out_args": OrderedDict(((k, {"type_info": OrderedDict(sorted(v.dump().items(), key=lambda x: x[0]))}) for k, v in self.out_args.items())),
+                "out_args": OrderedDict((k, {"type_info": v.dump()}) for k, v in self.out_args.items()),
                 "out_order": list(self.out_args.keys()),
                 "bustype" : self.bustype,
                 "description": self.description
             }
+            return OrderedDict(sorted(dump_dict.items(), key=lambda x: x[0]))
 
     class Signal:
         """
@@ -779,13 +791,14 @@ class DBusService:
             return pprint.pformat(repr, indent=4)
 
         def dump(self):
-            return {
+            dump_dict = {
                 "name": self.name,
-                "args": {k: {"type_info": OrderedDict(sorted(v.dump().items(), key=lambda x: x[0]))} for k, v in self.args.items()},
+                "args": OrderedDict((k, {"type_info": v.dump()}) for k, v in self.args.items()),
                 "order": list(self.args.keys()),
                 "bustype": self.bustype,
                 "description": self.description
             }
+            return OrderedDict(sorted(dump_dict.items(), key=lambda x: x[0]))
 
 
 class DbusXmlParser:
@@ -1016,37 +1029,35 @@ def main():
     import argparse
     from .utils import generate_key as KeyGen
 
-    data = {"properties": OrderedDict(), "methods": OrderedDict(), "signals": OrderedDict()}
+    data = OrderedDict()
+    data["properties"] = OrderedDict()
+    data["methods"] = OrderedDict()
+    data["signals"] = OrderedDict()
+
+    def dump_item_info(item):
+        item_dump = item.dump()
+        item_dump.update({"svc": item.iface.obj.service.name,
+                "obj_path": item.iface.obj.path,
+                "iface": item.iface.name})
+        if len(item.iface.obj.path_ids) > 0:
+            item_dump.update({"path_ids": item.iface.obj.path_ids})
+        return OrderedDict(sorted(item_dump.items(), key=lambda x: x[0]))
 
     def key_discovered(item):
         if isinstance(item, DBusService.Property):
             key = KeyGen(item.iface.obj.service.name, iface=item.iface.name,
                          prop=item.name)
-            data["properties"][key] = item.dump()
-            data["properties"][key].update({"svc": item.iface.obj.service.name,
-                                            "obj_path": item.iface.obj.path,
-                                            "iface": item.iface.name})
-            if len(item.iface.obj.path_ids) > 0:
-                data["properties"][key].update({"path_ids": item.iface.obj.path_ids})
+            data["properties"][key] = dump_item_info(item)
+
         elif isinstance(item, DBusService.Method):
             key = KeyGen(item.iface.obj.service.name, iface=item.iface.name,
                          method=item.name)
-            data["methods"][key] = item.dump()
-            data["methods"][key].update({"svc": item.iface.obj.service.name,
-                                         "obj_path": item.iface.obj.path,
-                                         "iface": item.iface.name})
-            if len(item.iface.obj.path_ids) > 0:
-                data["methods"][key].update({"path_ids": item.iface.obj.path_ids})
+            data["methods"][key] = dump_item_info(item)
+
         elif isinstance(item, DBusService.Signal):
             key = KeyGen(item.iface.obj.service.name, iface=item.iface.name,
                          sig=item.name)
-            data["signals"][key] = item.dump()
-            data["signals"][key].update({"svc": item.iface.obj.service.name,
-                                         "obj_path": item.iface.obj.path,
-                                         "iface": item.iface.name})
-            if len(item.iface.obj.path_ids) > 0:
-                data["signals"][key].update({"path_ids": item.iface.obj.path_ids})
-
+            data["signals"][key] = dump_item_info(item)
 
     parser = argparse.ArgumentParser(description='ADK interface Repository creator')
 
@@ -1069,14 +1080,15 @@ def main():
     xml_parser = DbusXmlParser([os.path.join(args.xml_path, x) for x in os.listdir(args.xml_path)])
     xml_parser.parse(key_discovered_cb=key_discovered)
     dump_dict = OrderedDict()
-    dump_dict = {"Types": {k : OrderedDict(sorted(v.dump().items(), key=lambda x: x[0])) for k,v in AdkTypes.items()}}
+    type_dict = {k : v.dump() for k,v in AdkTypes.items()}
+    dump_dict["Types"] = OrderedDict(sorted(type_dict.items(), key=lambda x: x[0]))
     logger.debug("*************")
-    dump_dict["dbus_info"] = OrderedDict(sorted(data.items(), key=lambda x: x[0]))
-    dump_dict = OrderedDict(sorted(dump_dict.items(), key=lambda x: x[0]))
+    dump_dict["dbus_info"] = data
     repo_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "repo")
     f = open(os.path.join(repo_dir, "repo.json"), "w")
     f.write(json.dumps(dump_dict, indent=4))
     f.close()
+    logger.info("**** Adk System Interface repo updated. Please generate the code with the new repository and update the sample app ****")
 
 
 if __name__ == "__main__":
