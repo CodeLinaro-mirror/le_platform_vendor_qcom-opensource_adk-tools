@@ -348,16 +348,6 @@ void Dbus::hdmiDualMonoAACCb(GDBusConnection * /*connection*/,
   Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
   dbus_obj->hdmi_dual_mono_aac_listener_(object_path, parameters);
 }
-void Dbus::spdifDetectedFormatCb(GDBusConnection * /*connection*/,
-                                 const gchar * /*sender_name*/,
-                                 const gchar *object_path,
-                                 const gchar * /*interface_name*/,
-                                 const gchar * /*signal_name*/,
-                                 GVariant *parameters, gpointer user_data) {
-  g_print("Dbus::spdifDetectedFormatCb \n");
-  Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
-  dbus_obj->spdif_detected_format_listener_(object_path, parameters);
-}
 void Dbus::hdmiDetectedFormatCb(GDBusConnection * /*connection*/,
                                 const gchar * /*sender_name*/,
                                 const gchar *object_path,
@@ -367,6 +357,16 @@ void Dbus::hdmiDetectedFormatCb(GDBusConnection * /*connection*/,
   g_print("Dbus::hdmiDetectedFormatCb \n");
   Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
   dbus_obj->hdmi_detected_format_listener_(object_path, parameters);
+}
+void Dbus::spdifDetectedFormatCb(GDBusConnection * /*connection*/,
+                                 const gchar * /*sender_name*/,
+                                 const gchar *object_path,
+                                 const gchar * /*interface_name*/,
+                                 const gchar * /*signal_name*/,
+                                 GVariant *parameters, gpointer user_data) {
+  g_print("Dbus::spdifDetectedFormatCb \n");
+  Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
+  dbus_obj->spdif_detected_format_listener_(object_path, parameters);
 }
 
 // sender_name of this callback would be useful when the interface names are

@@ -50,13 +50,13 @@ const char kFreedesktopDBusPropertiesIface[] =
 const char kFreedesktopDBusObjectManagerIface[] =
     "org.freedesktop.DBus.ObjectManager";
 const char kDtsxConfigIface[] = "com.qti.loopback.stream.DTSX.config";
-const char kDdpConfigIface[] = "com.qti.loopback.stream.DDP.config";
-const char kStreamConfigIface[] = "com.qti.loopback.stream.config";
-const char kDsdConfigIface[] = "com.qti.loopback.stream.DSD.config";
 const char kMatConfigIface[] = "com.qti.loopback.stream.MAT.config";
-const char kAacConfigIface[] = "com.qti.loopback.stream.AAC.config";
+const char kDsdConfigIface[] = "com.qti.loopback.stream.DSD.config";
+const char kStreamConfigIface[] = "com.qti.loopback.stream.config";
 const char kDapConfigIface[] = "com.qti.loopback.stream.DAP.config";
+const char kDdpConfigIface[] = "com.qti.loopback.stream.DDP.config";
 const char kPcmConfigIface[] = "com.qti.loopback.stream.PCM.config";
+const char kAacConfigIface[] = "com.qti.loopback.stream.AAC.config";
 const char kQahwModuleIface[] = "org.PulseAudio.Ext.Qahw.Module";
 
 } // namespace dbus

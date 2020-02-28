@@ -536,6 +536,10 @@ void SignalsHandler::call{{sig|upper_camel_case}}Listeners(const std::string &ob
     for (auto &f : {{sig|lower_snake_case}}_listeners_) {
         f({{sig|lower_snake_case}}_out, obj_path);
     }
+    {% elif sig_info.args.len() == 0 %}
+    for (auto &f : {{sig|lower_snake_case}}_listeners_) {
+        f(obj_path);
+    }
     {% endif %}
 
 }

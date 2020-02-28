@@ -51,216 +51,216 @@ public:
   explicit PropertiesHandler(Dbus *dbus);
   ~PropertiesHandler() = default;
 
-  std::tuple<ErrorCode, int32_t> readHdmiDTSX96Flag();
-
-  std::tuple<ErrorCode, int32_t> readSpdifDDPDualMono();
-
-  ErrorCode updateSpdifDDPDualMono(int32_t spdif_ddpdual_mono);
-
-  std::tuple<ErrorCode, int32_t> readHdmiDTSExtensionMask();
-
-  std::tuple<ErrorCode, int32_t> readHdmiDTSXchFlag();
-
-  std::tuple<ErrorCode, int32_t> readSpdifDDPAudioCodingMode();
-
-  std::tuple<ErrorCode, int32_t> readSpdifDTSEsMatrixFlag();
-
-  std::tuple<ErrorCode, int32_t> readSpdifDDPKaraoke();
-
-  std::tuple<ErrorCode, uint32_t> readHdmiDecSamplFreq();
-
-  std::tuple<ErrorCode, uint32_t> readSpdifDTSSamplerate();
-
-  std::tuple<ErrorCode, uint32_t> readSpdifDSDSamplingrate();
-
-  std::tuple<ErrorCode, int32_t> readHdmiDecChConfig();
-
-  ErrorCode updateHdmiDecChConfig(int32_t hdmi_dec_ch_config);
-
-  std::tuple<ErrorCode, int32_t> readSpdifDTSBitrate();
-
-  std::tuple<ErrorCode, uint32_t> readHdmiDSDSamplingrate();
-
-  std::tuple<ErrorCode, uint32_t> readHdmiDDPCustomChMap();
-
-  std::tuple<ErrorCode, int32_t> readSpdifDTSXllsamplerate();
-
-  std::tuple<ErrorCode, int32_t> readHdmiDDPDualMono();
-
-  ErrorCode updateHdmiDDPDualMono(int32_t hdmi_ddpdual_mono);
-
-  std::tuple<ErrorCode, int32_t> readHdmiMATFbaDialogueNormalization();
-
-  std::tuple<ErrorCode, int32_t> readHdmiDDPSurroundDownmixLevel();
-
-  std::tuple<ErrorCode, std::vector<int32_t>> readHdmiDDPDrcmode();
-
-  ErrorCode updateHdmiDDPDrcmode(std::vector<int32_t> hdmi_ddpdrcmode);
-
-  std::tuple<ErrorCode, int32_t> readHdmiDTSDialogueNormalization();
-
-  std::tuple<ErrorCode, int32_t> readSpdifMATFbaDialogueNormalization();
-
-  std::tuple<ErrorCode, int32_t> readSpdifDTSCoreBitRate();
-
-  std::tuple<ErrorCode, int32_t> readSpdifDTSDecodeInfo();
-
-  std::tuple<ErrorCode, int32_t> readHdmiDTSEmbeddeddownmixselect();
-
-  std::tuple<ErrorCode, int32_t> readSpdifMATGainRequired();
-
-  std::tuple<ErrorCode, int32_t> readSpdifDtsxDrcpercent();
-
-  ErrorCode updateSpdifDtsxDrcpercent(int32_t spdif_dtsx_drcpercent);
-
-  std::tuple<ErrorCode, int32_t> readSpdifDTSX96Flag();
-
-  std::tuple<ErrorCode, int32_t> readSpdifDDPDialoguenormalization();
-
-  std::tuple<ErrorCode, uint32_t> readHdmiDTSSamplerate();
-
-  std::tuple<ErrorCode, int32_t> readHdmiDDPSurroundex();
-
-  std::tuple<ErrorCode, int32_t> readHdmiDTSStreamType();
-
-  std::tuple<ErrorCode, int32_t> readSpdifDTSEmbeddeddownmixselect();
-
-  std::tuple<ErrorCode, uint32_t> readSpdifMATFbach();
-
-  std::tuple<ErrorCode, int32_t> readHdmiAacDualMonoChannelMode();
-
-  ErrorCode
-  updateHdmiAacDualMonoChannelMode(int32_t hdmi_aac_dual_mono_channel_mode);
-
-  std::tuple<ErrorCode, int32_t> readSpdifDTSDialogueNormalization();
-
-  std::tuple<ErrorCode, int32_t> readHdmiDDPKaraoke();
-
-  std::tuple<ErrorCode, int32_t> readSpdifDTSStreamType();
-
-  std::tuple<ErrorCode, std::string> readHdmiMATStreamtype();
-
-  std::tuple<ErrorCode, int32_t> readHdmiDTSEsMatrixFlag();
-
-  std::tuple<ErrorCode, int32_t> readHdmiDDPCenterDownmixLevel();
-
-  std::tuple<ErrorCode, int32_t> readSpdifDTSAnalogCompensationGain();
-
-  std::tuple<ErrorCode, std::string> readSpdifMATStreamtype();
-
-  std::tuple<ErrorCode, int32_t> readHdmiDTSBitrate();
-
-  std::tuple<ErrorCode, std::string> readHdmiDSDChConfig();
-
-  std::tuple<ErrorCode, int32_t> readHdmiDTSDialogueControlAvailability();
-
-  std::tuple<ErrorCode, std::string> readSpdifDSDChConfig();
-
-  std::tuple<ErrorCode, uint32_t> readSpdifDDPCustomChMap();
-
-  std::tuple<ErrorCode, int32_t> readSpdifDTSXchFlag();
-
-  std::tuple<ErrorCode, uint32_t> readSpdifDTSProgChMask();
-
-  std::tuple<ErrorCode, bool> readSpdifDAPDlbsurroundmode();
-
-  ErrorCode updateSpdifDAPDlbsurroundmode(bool spdif_dapdlbsurroundmode);
-
-  std::tuple<ErrorCode, std::string> readHdmiPCMChConfig();
-
-  std::tuple<ErrorCode, uint32_t> readHdmiDTSProgChMask();
-
-  std::tuple<ErrorCode, int32_t> readSpdifDDPSurroundex();
-
-  std::tuple<ErrorCode, uint32_t> readHdmiMATFbach();
-
-  std::tuple<ErrorCode, bool> readSpdifDlbsurroundcenterspread();
-
-  ErrorCode
-  updateSpdifDlbsurroundcenterspread(bool spdif_dlbsurroundcenterspread);
-
-  std::tuple<ErrorCode, int32_t> readHdmiDTSCoreBitRate();
-
-  std::tuple<ErrorCode, uint32_t> readSpdifDecSamplFreq();
-
-  std::tuple<ErrorCode, int32_t> readSpdifDDPBitrate();
-
-  std::tuple<ErrorCode, std::string> readSpdifDDPStreamType();
-
   std::tuple<ErrorCode, int32_t> readHdmiDTSAnalogCompensationGain();
-
-  std::tuple<ErrorCode, uint32_t> readHdmiPCMsamplingRate();
-
-  std::tuple<ErrorCode, int32_t> readSpdifDDPLfe();
-
-  std::tuple<ErrorCode, int32_t> readHdmiDDPBitrate();
-
-  std::tuple<ErrorCode, int32_t> readHdmiDTSObjectNum();
-
-  std::tuple<ErrorCode, std::string> readHdmiDDPStreamType();
-
-  std::tuple<ErrorCode, std::vector<int32_t>> readSpdifDDPDrcmode();
-
-  ErrorCode updateSpdifDDPDrcmode(std::vector<int32_t> spdif_ddpdrcmode);
-
-  std::tuple<ErrorCode, int32_t> readHdmiMATGainRequired();
-
-  std::tuple<ErrorCode, bool> readHdmiDAPDlbsurroundmode();
-
-  ErrorCode updateHdmiDAPDlbsurroundmode(bool hdmi_dapdlbsurroundmode);
-
-  std::tuple<ErrorCode, int32_t> readHdmiDDPDialoguenormalization();
-
-  std::tuple<ErrorCode, int32_t> readSpdifDTSObjectNum();
-
-  std::tuple<ErrorCode, uint32_t> readHdmiMATFbbch();
-
-  std::tuple<ErrorCode, int32_t> readSpdifMATFbaSurroundCh();
 
   std::tuple<ErrorCode, uint32_t> readSpdifMATTrueHdSync();
 
-  std::tuple<ErrorCode, int32_t> readSpdifDDPCenterDownmixLevel();
+  std::tuple<ErrorCode, uint32_t> readSpdifDTSSamplerate();
+
+  std::tuple<ErrorCode, std::string> readSpdifDSDChConfig();
+
+  std::tuple<ErrorCode, uint32_t> readSpdifDecSamplFreq();
+
+  std::tuple<ErrorCode, uint32_t> readSpdifMATFbbch();
+
+  std::tuple<ErrorCode, uint32_t> readHdmiDTSSamplerate();
+
+  std::tuple<ErrorCode, int32_t> readHdmiDTSDialogueNormalization();
 
   std::tuple<ErrorCode, bool> readHdmiDlbsurroundcenterspread();
 
   ErrorCode
   updateHdmiDlbsurroundcenterspread(bool hdmi_dlbsurroundcenterspread);
 
+  std::tuple<ErrorCode, int32_t> readSpdifMATFbaSurroundCh();
+
+  std::tuple<ErrorCode, int32_t> readHdmiDTSXllsamplerate();
+
+  std::tuple<ErrorCode, uint32_t> readHdmiMATFbbch();
+
+  std::tuple<ErrorCode, uint32_t> readHdmiDDPCustomChMap();
+
   std::tuple<ErrorCode, int32_t> readHdmiDtsxDrcpercent();
 
   ErrorCode updateHdmiDtsxDrcpercent(int32_t hdmi_dtsx_drcpercent);
 
-  std::tuple<ErrorCode, int32_t> readSpdifDTSExtensionMask();
+  std::tuple<ErrorCode, bool> readSpdifDAPDlbsurroundmode();
 
-  std::tuple<ErrorCode, uint32_t> readSpdifPCMsamplingRate();
+  ErrorCode updateSpdifDAPDlbsurroundmode(bool spdif_dapdlbsurroundmode);
 
-  std::tuple<ErrorCode, int32_t> readHdmiDTSXllsamplerate();
+  std::tuple<ErrorCode, int32_t> readHdmiDTSEmbeddeddownmixselect();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDDPCenterDownmixLevel();
+
+  std::tuple<ErrorCode, std::vector<int32_t>> readHdmiDDPDrcmode();
+
+  ErrorCode updateHdmiDDPDrcmode(std::vector<int32_t> hdmi_ddpdrcmode);
+
+  std::tuple<ErrorCode, int32_t> readSpdifDTSCoreBitRate();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDDPDialoguenormalization();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDTSDialogueControlAvailability();
+
+  std::tuple<ErrorCode, uint32_t> readSpdifDDPCustomChMap();
+
+  std::tuple<ErrorCode, int32_t> readHdmiMATGainRequired();
+
+  std::tuple<ErrorCode, int32_t> readHdmiDTSDialogueControlAvailability();
+
+  std::tuple<ErrorCode, int32_t> readHdmiDTSCoreBitRate();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDTSObjectNum();
+
+  std::tuple<ErrorCode, int32_t> readHdmiMATFbaSurroundCh();
+
+  std::tuple<ErrorCode, uint32_t> readHdmiDSDSamplingrate();
+
+  std::tuple<ErrorCode, bool> readHdmiDAPDlbsurroundmode();
+
+  ErrorCode updateHdmiDAPDlbsurroundmode(bool hdmi_dapdlbsurroundmode);
+
+  std::tuple<ErrorCode, std::vector<int32_t>> readSpdifDDPDrcmode();
+
+  ErrorCode updateSpdifDDPDrcmode(std::vector<int32_t> spdif_ddpdrcmode);
+
+  std::tuple<ErrorCode, std::string> readHdmiDSDChConfig();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDTSBitrate();
+
+  std::tuple<ErrorCode, int32_t> readHdmiDTSObjectNum();
+
+  std::tuple<ErrorCode, int32_t> readHdmiDDPDialoguenormalization();
+
+  std::tuple<ErrorCode, uint32_t> readHdmiMATTrueHdSync();
+
+  std::tuple<ErrorCode, int32_t> readHdmiDTSEsMatrixFlag();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDTSXllsamplerate();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDDPAudioCodingMode();
+
+  std::tuple<ErrorCode, std::string> readSpdifMATStreamtype();
+
+  std::tuple<ErrorCode, int32_t> readHdmiDTSBitrate();
+
+  std::tuple<ErrorCode, int32_t> readHdmiDDPAudioCodingMode();
+
+  std::tuple<ErrorCode, int32_t> readHdmiMATFbaDialogueNormalization();
+
+  std::tuple<ErrorCode, int32_t> readHdmiDDPKaraoke();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDTSDecodeInfo();
+
+  std::tuple<ErrorCode, int32_t> readHdmiDDPBitrate();
+
+  std::tuple<ErrorCode, int32_t> readSpdifMATGainRequired();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDDPDualMono();
+
+  ErrorCode updateSpdifDDPDualMono(int32_t spdif_ddpdual_mono);
+
+  std::tuple<ErrorCode, int32_t> readHdmiDTSStreamType();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDTSAnalogCompensationGain();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDDPLfe();
+
+  std::tuple<ErrorCode, uint32_t> readHdmiDecSamplFreq();
 
   std::tuple<ErrorCode, int32_t> readSpdifDDPSurroundDownmixLevel();
 
+  std::tuple<ErrorCode, int32_t> readSpdifDTSEmbeddeddownmixselect();
+
+  std::tuple<ErrorCode, int32_t> readHdmiDDPCenterDownmixLevel();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDTSXchFlag();
+
+  std::tuple<ErrorCode, bool> readSpdifDlbsurroundcenterspread();
+
+  ErrorCode
+  updateSpdifDlbsurroundcenterspread(bool spdif_dlbsurroundcenterspread);
+
   std::tuple<ErrorCode, int32_t> readHdmiDTSDecodeInfo();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDTSEsMatrixFlag();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDTSStreamType();
+
+  std::tuple<ErrorCode, std::string> readSpdifPCMChConfig();
+
+  std::tuple<ErrorCode, int32_t> readHdmiDTSExtensionMask();
+
+  std::tuple<ErrorCode, int32_t> readHdmiDecChConfig();
+
+  ErrorCode updateHdmiDecChConfig(int32_t hdmi_dec_ch_config);
+
+  std::tuple<ErrorCode, std::string> readSpdifDDPStreamType();
+
+  std::tuple<ErrorCode, int32_t> readHdmiAacDualMonoChannelMode();
+
+  ErrorCode
+  updateHdmiAacDualMonoChannelMode(int32_t hdmi_aac_dual_mono_channel_mode);
+
+  std::tuple<ErrorCode, uint32_t> readHdmiDTSProgChMask();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDDPBitrate();
+
+  std::tuple<ErrorCode, std::string> readHdmiPCMChConfig();
+
+  std::tuple<ErrorCode, uint32_t> readHdmiOutputsamplingfrequency();
+
+  std::tuple<ErrorCode, int32_t> readHdmiDDPSurroundDownmixLevel();
+
+  std::tuple<ErrorCode, uint32_t> readSpdifMATFbach();
 
   std::tuple<ErrorCode, int32_t> readHdmiDDPLfe();
 
-  std::tuple<ErrorCode, uint32_t> readSpdifOutputsamplingfrequency();
+  std::tuple<ErrorCode, int32_t> readSpdifDTSExtensionMask();
 
-  std::tuple<ErrorCode, uint32_t> readSpdifMATFbbch();
+  std::tuple<ErrorCode, int32_t> readHdmiDDPSurroundex();
 
-  std::tuple<ErrorCode, uint32_t> readHdmiMATTrueHdSync();
+  std::tuple<ErrorCode, int32_t> readSpdifDDPKaraoke();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDTSX96Flag();
+
+  std::tuple<ErrorCode, std::string> readHdmiDDPStreamType();
 
   std::tuple<ErrorCode, int32_t> readSpdifDecChConfig();
 
   ErrorCode updateSpdifDecChConfig(int32_t spdif_dec_ch_config);
 
-  std::tuple<ErrorCode, int32_t> readHdmiDDPAudioCodingMode();
+  std::tuple<ErrorCode, std::string> readHdmiMATStreamtype();
 
-  std::tuple<ErrorCode, std::string> readSpdifPCMChConfig();
+  std::tuple<ErrorCode, int32_t> readSpdifMATFbaDialogueNormalization();
 
-  std::tuple<ErrorCode, int32_t> readSpdifDTSDialogueControlAvailability();
+  std::tuple<ErrorCode, uint32_t> readHdmiMATFbach();
 
-  std::tuple<ErrorCode, int32_t> readHdmiMATFbaSurroundCh();
+  std::tuple<ErrorCode, int32_t> readHdmiDTSX96Flag();
 
-  std::tuple<ErrorCode, uint32_t> readHdmiOutputsamplingfrequency();
+  std::tuple<ErrorCode, uint32_t> readSpdifDTSProgChMask();
+
+  std::tuple<ErrorCode, uint32_t> readSpdifPCMsamplingRate();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDDPSurroundex();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDtsxDrcpercent();
+
+  ErrorCode updateSpdifDtsxDrcpercent(int32_t spdif_dtsx_drcpercent);
+
+  std::tuple<ErrorCode, int32_t> readHdmiDTSXchFlag();
+
+  std::tuple<ErrorCode, uint32_t> readHdmiPCMsamplingRate();
+
+  std::tuple<ErrorCode, uint32_t> readSpdifDSDSamplingrate();
+
+  std::tuple<ErrorCode, int32_t> readHdmiDDPDualMono();
+
+  ErrorCode updateHdmiDDPDualMono(int32_t hdmi_ddpdual_mono);
+
+  std::tuple<ErrorCode, uint32_t> readSpdifOutputsamplingfrequency();
+
+  std::tuple<ErrorCode, int32_t> readSpdifDTSDialogueNormalization();
 
   // obj_path and set of strings that suggest the changed properties.
   void setPropertiesChangedListener(
@@ -282,19 +282,19 @@ private:
 
   PropertiesAttr processDtsxConfigIfaceResponse(const std::string &obj_path,
                                                 GVariantIter *iter);
-  PropertiesAttr processDdpConfigIfaceResponse(const std::string &obj_path,
+  PropertiesAttr processMatConfigIfaceResponse(const std::string &obj_path,
+                                               GVariantIter *iter);
+  PropertiesAttr processDsdConfigIfaceResponse(const std::string &obj_path,
                                                GVariantIter *iter);
   PropertiesAttr processStreamConfigIfaceResponse(const std::string &obj_path,
                                                   GVariantIter *iter);
-  PropertiesAttr processDsdConfigIfaceResponse(const std::string &obj_path,
-                                               GVariantIter *iter);
-  PropertiesAttr processMatConfigIfaceResponse(const std::string &obj_path,
-                                               GVariantIter *iter);
-  PropertiesAttr processAacConfigIfaceResponse(const std::string &obj_path,
-                                               GVariantIter *iter);
   PropertiesAttr processDapConfigIfaceResponse(const std::string &obj_path,
                                                GVariantIter *iter);
+  PropertiesAttr processDdpConfigIfaceResponse(const std::string &obj_path,
+                                               GVariantIter *iter);
   PropertiesAttr processPcmConfigIfaceResponse(const std::string &obj_path,
+                                               GVariantIter *iter);
+  PropertiesAttr processAacConfigIfaceResponse(const std::string &obj_path,
                                                GVariantIter *iter);
 
 private:
@@ -321,10 +321,10 @@ public:
           &listener) {
     obj_id_map_changed_listeners_.emplace_back(listener);
   }
-  ErrorCode deleteSource(const std::string &obj_id);
-  ErrorCode spdifDecodeRestart(std::string &in_arg);
   ErrorCode hdmiDecodeRestart(std::string &in_arg);
   ErrorCode createSource(CreateSourceIn &in_arg, const std::string &obj_id);
+  ErrorCode deleteSource(const std::string &obj_id);
+  ErrorCode spdifDecodeRestart(std::string &in_arg);
 
 private:
   void interfacesAddedCb(const std::string &obj_path,
@@ -350,22 +350,22 @@ public:
       std::function<void(const std::string &)> listener) {
     hdmi_dual_mono_aac_listeners_.emplace_back(listener);
   }
-  void setSpdifDetectedFormatListener(
-      std::function<void(const std::string &, const std::string &)> listener) {
-    spdif_detected_format_listeners_.emplace_back(listener);
-  }
   void setHdmiDetectedFormatListener(
       std::function<void(const std::string &, const std::string &)> listener) {
     hdmi_detected_format_listeners_.emplace_back(listener);
+  }
+  void setSpdifDetectedFormatListener(
+      std::function<void(const std::string &, const std::string &)> listener) {
+    spdif_detected_format_listeners_.emplace_back(listener);
   }
 
 private:
   void callHdmiDualMonoAACListeners(const std::string &obj_path,
                                     GVariant *response);
-  void callSpdifDetectedFormatListeners(const std::string &obj_path,
-                                        GVariant *response);
   void callHdmiDetectedFormatListeners(const std::string &obj_path,
                                        GVariant *response);
+  void callSpdifDetectedFormatListeners(const std::string &obj_path,
+                                        GVariant *response);
 
 private:
   Dbus *dbus_;
@@ -374,9 +374,9 @@ private:
   std::vector<std::function<void(const std::string &)>>
       hdmi_dual_mono_aac_listeners_;
   std::vector<std::function<void(const std::string &, const std::string &)>>
-      spdif_detected_format_listeners_;
-  std::vector<std::function<void(const std::string &, const std::string &)>>
       hdmi_detected_format_listeners_;
+  std::vector<std::function<void(const std::string &, const std::string &)>>
+      spdif_detected_format_listeners_;
 };
 } // namespace adk
 
