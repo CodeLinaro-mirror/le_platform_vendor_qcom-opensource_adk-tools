@@ -1343,6 +1343,11 @@ bool startAdkSystemInterface() {
             }
         });
 
+    signals_handler->setHdmiDualMonoAACListener(
+        [](const std::string &obj_path) -> void {
+            g_print("Received HDMI Dual Mono AAC listener signal on %s\n", obj_path.c_str());
+        });
+
     ErrorCode result = ADK_SI_OK;
     uint32_t prop_value;
     std::tie(result, prop_value) = properties_handler->readHdmiDDPCustomChMap();
