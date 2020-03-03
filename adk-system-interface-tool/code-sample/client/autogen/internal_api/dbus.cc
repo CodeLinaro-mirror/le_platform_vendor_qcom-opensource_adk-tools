@@ -185,13 +185,6 @@ void Dbus::hdmiConfigServiceAppearedCb(GDBusConnection * /*connection*/,
   g_print("Dbus::hdmiConfigServiceAppearedCb\n");
 
   Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
-  dbus_obj->hdmi_dual_mono_aac_sig_id_ = g_dbus_connection_signal_subscribe(
-      dbus_obj->gdbus_connection_, name_owner, adk::dbus::kStreamConfigIface,
-      "AacDualMono", nullptr, nullptr, G_DBUS_SIGNAL_FLAGS_NONE,
-      dbus_obj->hdmiDualMonoAACCb, user_data, nullptr);
-  if (dbus_obj->hdmi_dual_mono_aac_sig_id_ == 0) {
-    g_print("Dbus::onNameAcquired unable to subscribe for HdmiDualMonoAAC \n");
-  }
   dbus_obj->hdmi_detected_format_sig_id_ = g_dbus_connection_signal_subscribe(
       dbus_obj->gdbus_connection_, name_owner, adk::dbus::kStreamConfigIface,
       "DetectedFormat", nullptr, nullptr, G_DBUS_SIGNAL_FLAGS_NONE,
@@ -199,6 +192,13 @@ void Dbus::hdmiConfigServiceAppearedCb(GDBusConnection * /*connection*/,
   if (dbus_obj->hdmi_detected_format_sig_id_ == 0) {
     g_print(
         "Dbus::onNameAcquired unable to subscribe for HdmiDetectedFormat \n");
+  }
+  dbus_obj->hdmi_dual_mono_aac_sig_id_ = g_dbus_connection_signal_subscribe(
+      dbus_obj->gdbus_connection_, name_owner, adk::dbus::kStreamConfigIface,
+      "AacDualMono", nullptr, nullptr, G_DBUS_SIGNAL_FLAGS_NONE,
+      dbus_obj->hdmiDualMonoAACCb, user_data, nullptr);
+  if (dbus_obj->hdmi_dual_mono_aac_sig_id_ == 0) {
+    g_print("Dbus::onNameAcquired unable to subscribe for HdmiDualMonoAAC \n");
   }
 }
 
@@ -209,9 +209,9 @@ void Dbus::hdmiConfigServiceVanishedCb(GDBusConnection * /*connection*/,
 
   Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
   g_dbus_connection_signal_unsubscribe(dbus_obj->gdbus_connection_,
-                                       dbus_obj->hdmi_dual_mono_aac_sig_id_);
-  g_dbus_connection_signal_unsubscribe(dbus_obj->gdbus_connection_,
                                        dbus_obj->hdmi_detected_format_sig_id_);
+  g_dbus_connection_signal_unsubscribe(dbus_obj->gdbus_connection_,
+                                       dbus_obj->hdmi_dual_mono_aac_sig_id_);
 }
 void Dbus::spdifConfigServiceAppearedCb(GDBusConnection * /*connection*/,
                                         const gchar * /*name*/,
@@ -338,16 +338,6 @@ void Dbus::interfacesAddedCb(GDBusConnection * /*connection*/,
   dbus_obj->parseReceivedObjectPaths(obj_path, iface_iter);
 }
 
-void Dbus::hdmiDualMonoAACCb(GDBusConnection * /*connection*/,
-                             const gchar * /*sender_name*/,
-                             const gchar *object_path,
-                             const gchar * /*interface_name*/,
-                             const gchar * /*signal_name*/,
-                             GVariant *parameters, gpointer user_data) {
-  g_print("Dbus::hdmiDualMonoAACCb \n");
-  Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
-  dbus_obj->hdmi_dual_mono_aac_listener_(object_path, parameters);
-}
 void Dbus::hdmiDetectedFormatCb(GDBusConnection * /*connection*/,
                                 const gchar * /*sender_name*/,
                                 const gchar *object_path,
@@ -357,6 +347,16 @@ void Dbus::hdmiDetectedFormatCb(GDBusConnection * /*connection*/,
   g_print("Dbus::hdmiDetectedFormatCb \n");
   Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
   dbus_obj->hdmi_detected_format_listener_(object_path, parameters);
+}
+void Dbus::hdmiDualMonoAACCb(GDBusConnection * /*connection*/,
+                             const gchar * /*sender_name*/,
+                             const gchar *object_path,
+                             const gchar * /*interface_name*/,
+                             const gchar * /*signal_name*/,
+                             GVariant *parameters, gpointer user_data) {
+  g_print("Dbus::hdmiDualMonoAACCb \n");
+  Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
+  dbus_obj->hdmi_dual_mono_aac_listener_(object_path, parameters);
 }
 void Dbus::spdifDetectedFormatCb(GDBusConnection * /*connection*/,
                                  const gchar * /*sender_name*/,

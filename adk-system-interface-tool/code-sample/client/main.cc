@@ -266,7 +266,7 @@ bool startAdkSystemInterface() {
             }
             if (changed_properties.find(std::string(adk::kHdmiDSDChConfig)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi DSD ChDConfig %d \n",
-                    (prop_attr.getHdmiDSDChConfig()));
+                    prop_attr.getHdmiDSDChConfig());
             }
             if (changed_properties.find(std::string(adk::kHdmiDtsxDrcpercent)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi Dtsx Drcpercent %d \n",
@@ -454,7 +454,7 @@ bool startAdkSystemInterface() {
             }
             if (changed_properties.find(std::string(adk::kSpdifDSDChConfig)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif DSChD Config %d \n",
-                    (prop_attr.getSpdifDSDChConfig()));
+                    prop_attr.getSpdifDSDChConfig());
             }
             if (changed_properties.find(std::string(adk::kSpdifDtsxDrcpercent)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif Dtsx Drcpercent %d \n",
@@ -725,10 +725,10 @@ bool startAdkSystemInterface() {
                 if (result == ADK_SI_OK) {
                     g_print("Hdmi DSD Decode Sampling Frequency Signal -> %lu \n", static_cast<unsigned long>(prop_value));
                 }
-                std::string props_value;
+                int32_t props_value;
                 std::tie(result, props_value) = properties_handler->readHdmiDSDChConfig();
                 if (result == ADK_SI_OK) {
-                    g_print("Hdmi DSD Channel Config Signal -> %s \n", props_value.c_str());
+                    g_print("Hdmi DSD Channel Config Signal -> %d \n", props_value);
                 }
 
                 g_print("HDMI DSD DecChConfig \n");
@@ -1149,10 +1149,10 @@ bool startAdkSystemInterface() {
                 if (result == ADK_SI_OK) {
                     g_print("Spdif DSD Decode Sampling Frequency Signal -> %lu \n", static_cast<unsigned long>(prop_value));
                 }
-                std::string props_value;
+                int32_t props_value;
                 std::tie(result, props_value) = properties_handler->readSpdifDSDChConfig();
                 if (result == ADK_SI_OK) {
-                    g_print("Spdif DSD Channel Config Signal -> %s \n", props_value.c_str());
+                    g_print("Spdif DSD Channel Config Signal -> %d \n", props_value);
                 }
 
                 g_print("Spdif AAC DecChConfig \n");

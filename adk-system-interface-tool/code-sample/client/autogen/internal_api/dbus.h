@@ -65,13 +65,13 @@ public:
     properties_listeners_.emplace_back(std::move(listener));
   }
 
-  void setHdmiDualMonoAACListener(
-      std::function<void(const std::string &, GVariant *)> listener) {
-    hdmi_dual_mono_aac_listener_ = std::move(listener);
-  }
   void setHdmiDetectedFormatListener(
       std::function<void(const std::string &, GVariant *)> listener) {
     hdmi_detected_format_listener_ = std::move(listener);
+  }
+  void setHdmiDualMonoAACListener(
+      std::function<void(const std::string &, GVariant *)> listener) {
+    hdmi_dual_mono_aac_listener_ = std::move(listener);
   }
   void setSpdifDetectedFormatListener(
       std::function<void(const std::string &, GVariant *)> listener) {
@@ -212,19 +212,19 @@ private:
                                            const gchar *name,
                                            gpointer user_data);
 
-  static void hdmiDualMonoAACCb(GDBusConnection *connection,
-                                const gchar *sender_name,
-                                const gchar *object_path,
-                                const gchar *interface_name,
-                                const gchar *signal_name, GVariant *parameters,
-                                gpointer user_data);
-
   static void hdmiDetectedFormatCb(GDBusConnection *connection,
                                    const gchar *sender_name,
                                    const gchar *object_path,
                                    const gchar *interface_name,
                                    const gchar *signal_name,
                                    GVariant *parameters, gpointer user_data);
+
+  static void hdmiDualMonoAACCb(GDBusConnection *connection,
+                                const gchar *sender_name,
+                                const gchar *object_path,
+                                const gchar *interface_name,
+                                const gchar *signal_name, GVariant *parameters,
+                                gpointer user_data);
 
   static void spdifDetectedFormatCb(GDBusConnection *connection,
                                     const gchar *sender_name,
@@ -254,14 +254,14 @@ private:
       properties_listeners_;
 
   std::function<void(const std::string &, GVariant *)>
-      hdmi_dual_mono_aac_listener_;
-  std::function<void(const std::string &, GVariant *)>
       hdmi_detected_format_listener_;
+  std::function<void(const std::string &, GVariant *)>
+      hdmi_dual_mono_aac_listener_;
   std::function<void(const std::string &, GVariant *)>
       spdif_detected_format_listener_;
 
-  guint hdmi_dual_mono_aac_sig_id_ = 0;
   guint hdmi_detected_format_sig_id_ = 0;
+  guint hdmi_dual_mono_aac_sig_id_ = 0;
   guint spdif_detected_format_sig_id_ = 0;
 };
 } // namespace adk
