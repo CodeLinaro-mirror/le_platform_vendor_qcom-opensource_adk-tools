@@ -40,8 +40,25 @@
 #include "autogen/attribute_classes.h"
 #include "autogen/attribute_strings.h"
 
+#include <iostream>
+#ifdef _WIN32
+    #include <windows.h>
+#else
+    #include <unistd.h>
+#endif // _WIN32
 using namespace adk;
+using namespace std;
 
+void sleepcp(int milliseconds);
+
+void sleepcp(int milliseconds) // Cross-platform sleep function
+{
+    #ifdef _WIN32
+    Sleep(milliseconds);
+    #else
+    usleep(milliseconds * 1000);
+    #endif // _WIN32
+}
 bool startAdkSystemInterface() {
     g_print("startAdkSystemInterface\n");
 
@@ -279,6 +296,10 @@ bool startAdkSystemInterface() {
             if (changed_properties.find(std::string(adk::kHdmiDlbsurroundcenterspread)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Hdmi Dlbsurround centerspread %d \n",
                     (prop_attr.getHdmiDlbsurroundcenterspread()));
+            }
+            if (changed_properties.find(std::string(adk::kHdmiAacDualMonoChannelMode)) != changed_properties.end()) {
+                g_print("main::propertiesChangedCb Hdmi AAC DualMono Channel Mode %d \n",
+                    (prop_attr.getHdmiAacDualMonoChannelMode()));
             }
 
             /* Get and Set Properties for Spdif */
@@ -558,29 +579,29 @@ bool startAdkSystemInterface() {
                 if (result == ADK_SI_OK) {
                     g_print("Hdmi DDP Stream Type Signal -> %s \n", stream_type.c_str());
                 }
-
                 /* HDMI DDP Set parameters */
-
-                g_print("HDMI DDP Dec ChConfig \n");
                 std::int32_t set_channel = 2;
                 properties_handler->updateHdmiDecChConfig(set_channel);
-
-                g_print("HDMI DDP Dual Mono \n");
+                g_print("HDMI SET DDP Dec ChConfig \n");
+                sleepcp(1000);
                 std::int32_t set_DualMono = 2;
                 properties_handler->updateHdmiDDPDualMono(set_DualMono);
-
-                g_print("HDMI DDP Dlb Surround Mode \n");
+                g_print("HDMI SET DDP Dual Mono \n");
+                sleepcp(1000);
                 bool on = true;
                 bool off = false;
                 properties_handler->updateHdmiDAPDlbsurroundmode(on);
-
+                g_print("HDMI DDP SET Dlb Surround Mode On \n");
+                sleepcp(1000);
                 properties_handler->updateHdmiDAPDlbsurroundmode(off);
-
-                g_print("HDMI DDP Dlb Surround Center Spread \n");
+                g_print("HDMI DDP SET Dlb Surround Mode Off \n");
                 bool enable = true;
                 bool disable = false;
                 properties_handler->updateHdmiDlbsurroundcenterspread(enable);
+                g_print("HDMI DDP SET Dlb Surround Center Spread Enable \n");
+                sleepcp(1000);
                 properties_handler->updateHdmiDlbsurroundcenterspread(disable);
+                g_print("HDMI DDP SET Dlb Surround Center Spread Disable \n");
 
                 if (result != ADK_SI_OK) {
                     g_print("HDMI DDP Decoder Restart \n");
@@ -649,28 +670,29 @@ bool startAdkSystemInterface() {
                 if (result == ADK_SI_OK) {
                     g_print("Hdmi DD Stream Type Signal -> %s \n", stream_type.c_str());
                 }
-
                 /* HDMI DD Set parameters */
-
-                g_print("HDMI DD Dec ChConfig \n");
                 std::int32_t set_channel = 2;
                 properties_handler->updateHdmiDecChConfig(set_channel);
-
-                g_print("HDMI DD DualMono \n");
+                g_print("HDMI SET DD Dec ChConfig \n");
+                sleepcp(1000);
                 std::int32_t set_DualMono = 2;
                 properties_handler->updateHdmiDDPDualMono(set_DualMono);
-
-                g_print("HDMI DD Dlb Surround Mode \n");
+                g_print("HDMI SET DD Dual Mono \n");
+                sleepcp(1000);
                 bool on = true;
                 bool off = false;
                 properties_handler->updateHdmiDAPDlbsurroundmode(on);
+                g_print("HDMI DD SET Dlb Surround Mode On \n");
+                sleepcp(1000);
                 properties_handler->updateHdmiDAPDlbsurroundmode(off);
-
-                g_print("HDMI DD Dlb Surround Center Spread \n");
+                g_print("HDMI DD SET Dlb Surround Mode Off \n");
                 bool enable = true;
                 bool disable = false;
                 properties_handler->updateHdmiDlbsurroundcenterspread(enable);
+                g_print("HDMI DD SET Dlb Surround Center Spread Enable \n");
+                sleepcp(1000);
                 properties_handler->updateHdmiDlbsurroundcenterspread(disable);
+                g_print("HDMI DD SET Dlb Surround Center Spread Disable \n");
 
                 if (result != ADK_SI_OK) {
                     g_print("HDMI DD Decoder Restart \n");
@@ -678,8 +700,9 @@ bool startAdkSystemInterface() {
                     methods_handler->hdmiDecodeRestart(format);
                 }
 
-                std::vector<int32_t> valued(1);
-                result = properties_handler->updateHdmiDDPDrcmode(valued);
+                //CR:2577527
+                //std::vector<int32_t> valued{1};
+                //result = properties_handler->updateHdmiDDPDrcmode(valued);
 
             } else if (detected_format == "PCM") {
                 ErrorCode result = ADK_SI_OK;
@@ -709,14 +732,13 @@ bool startAdkSystemInterface() {
                 if (result == ADK_SI_OK) {
                     g_print("Hdmi Decode Channel Configuration Signal -> %d \n", static_cast<int>(value));
                 }
-
-                g_print("HDMI AAC DecChConfig \n");
                 std::int32_t set_channel = 2;
                 properties_handler->updateHdmiDecChConfig(set_channel);
-
-                g_print("HDMI AAC Dual Mono \n");
+                g_print("HDMI AAC SET DecChConfig \n");
+                sleepcp(1000);
                 std::int32_t set_DualMono = 2;
                 properties_handler->updateHdmiDDPDualMono(set_DualMono);
+                g_print("HDMI AAC SET Dual Mono \n");
 
             } else if (detected_format == "DSD") {
                 ErrorCode result = ADK_SI_OK;
@@ -730,14 +752,14 @@ bool startAdkSystemInterface() {
                 if (result == ADK_SI_OK) {
                     g_print("Hdmi DSD Channel Config Signal -> %d \n", props_value);
                 }
-
-                g_print("HDMI DSD DecChConfig \n");
+                sleepcp(1000);
                 std::int32_t set_channel = 2;
                 properties_handler->updateHdmiDecChConfig(set_channel);
-
-                g_print("HDMI DSD Dual Mono \n");
+                g_print("HDMI DSD SET DecChConfig \n");
+                sleepcp(1000);
                 std::int32_t set_DualMono = 2;
                 properties_handler->updateHdmiDDPDualMono(set_DualMono);
+                g_print("HDMI DSD SET Dual Mono \n");
 
             } else if (detected_format == "DTS") {
                 ErrorCode result = ADK_SI_OK;
@@ -833,17 +855,18 @@ bool startAdkSystemInterface() {
                 }
 
                 /* HDMI DTS Set parameters */
-                g_print("HDMI DTS Dec ChConfig \n");
                 std::int32_t set_channel = 2;
                 properties_handler->updateHdmiDecChConfig(set_channel);
-
-                g_print("HDMI DTS Dtsx Drcpercent \n");
+                g_print("HDMI DTS SET DecChConfig \n");
+                sleepcp(1000);
                 std::int32_t set_DyRange = 2;
                 properties_handler->updateHdmiDtsxDrcpercent(set_DyRange);
-
-                g_print("HDMI DTS DualMono \n");
+                g_print("HDMI DTS SET Dtsx Drcpercent \n");
+                sleepcp(1000);
                 std::int32_t set_DualMono = 2;
                 properties_handler->updateHdmiDDPDualMono(set_DualMono);
+                g_print("HDMI DTS SET DualMono \n");
+                sleepcp(1000);
 
                 if (result != ADK_SI_OK) {
                     g_print("HDMI DTS Decoder Restart \n");
@@ -897,13 +920,15 @@ bool startAdkSystemInterface() {
                 }
 
                 /* HDMI MAT Set parameters */
-                g_print("HDMI MAT Dec ChConfig \n");
+                sleepcp(1000);
                 std::int32_t set_channel = 2;
                 properties_handler->updateHdmiDecChConfig(set_channel);
-
-                g_print("HDMI MAT DualMono \n");
+                g_print("HDMI SET MAT DecChConfig \n");
+                sleepcp(1000);
                 std::int32_t set_DualMono = 2;
                 properties_handler->updateHdmiDDPDualMono(set_DualMono);
+                g_print("HDMI SET MAT DualMono \n");
+                sleepcp(1000);
 
                 if (result != ADK_SI_OK) {
                     g_print("HDMI MAT Decoder Restart \n");
@@ -914,6 +939,44 @@ bool startAdkSystemInterface() {
                 g_print("*********PCM Zero Packet************\n");
                 g_print("Hdmi format detected on %s obj_path \n", obj_path.c_str());
                 g_print("Hdmi Detected Format : %s \n", detected_format.c_str());
+            }
+        });
+    signals_handler->setHdmiDualMonoAACListener(
+        [&signals_handler, &properties_handler](const std::string &obj_path) -> void {
+            g_print("Hdmi format detected for AAC DualMono Listener %s obj_path \n", obj_path.c_str());
+
+            ErrorCode result=ADK_SI_OK;
+            uint32_t value;
+            std::tie(result, value) = properties_handler->readHdmiAacDualMonoChannelMode(); /* AAC DualMono Get Property */
+
+            if (result == ADK_SI_OK) {
+                g_print("Get Hdmi AAC DualMono Channel Mode  -> %d \n", static_cast<int>(value));
+            }
+            std::int32_t set_channel = 0;
+            properties_handler->updateHdmiAacDualMonoChannelMode(set_channel);
+            g_print("Set HDMI AAC DualMono DualMono Value \n");  /* Update the Dual Mono AAC Value */
+            sleepcp(3000);
+            std::tie(result, value) = properties_handler->readHdmiAacDualMonoChannelMode(); /* Get AAC DualMono Get Property */
+            if (result == ADK_SI_OK) {
+                g_print("After SettingUp Hdmi AAC DualMono Channel mode  -> %d \n", static_cast<int>(value));
+            }
+            sleepcp(3000);
+            std::int32_t set_channel_One = 1;
+            properties_handler->updateHdmiAacDualMonoChannelMode(set_channel_One);
+            g_print("Set HDMI AAC DualMono DualMono Value \n");  /* Update the Dual Mono AAC Value */
+            sleepcp(3000);
+            std::tie(result, value) = properties_handler->readHdmiAacDualMonoChannelMode(); /* Get AAC DualMono Get Property */
+            if (result == ADK_SI_OK) {
+                g_print("After SettingUp Hdmi AAC DualMono Channel mode  -> %d \n", static_cast<int>(value));
+            }
+            sleepcp(3000);
+            std::int32_t set_channel_update = 2;
+            properties_handler->updateHdmiAacDualMonoChannelMode(set_channel_update);
+            g_print("Set HDMI AAC DualMono Value \n");
+            sleepcp(3000);
+            std::tie(result, value) = properties_handler->readHdmiAacDualMonoChannelMode(); /* AAC DualMono Get Property */
+            if (result == ADK_SI_OK) {
+                g_print("After Changing Hdmi AAC DualMono Channel mode  -> %d \n", static_cast<int>(value));
             }
         });
 
@@ -1340,11 +1403,6 @@ bool startAdkSystemInterface() {
                 g_print("Spdif format detected on %s obj_path \n", obj_path.c_str());
                 g_print("Spdif Detected Format : %s \n", detected_format.c_str());
             }
-        });
-
-    signals_handler->setHdmiDualMonoAACListener(
-        [](const std::string &obj_path) -> void {
-            g_print("Received HDMI Dual Mono AAC listener signal on %s\n", obj_path.c_str());
         });
 
     ErrorCode result = ADK_SI_OK;
