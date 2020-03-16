@@ -56,6 +56,9 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
                 description="Signal for the detected format of a HDMI stream">
                 <arg name="DetectedFormat" type="s" />
             </signal>
+            <signal name="AacDualMono"
+                description="Signal for detection of AAC dualmono stream">
+            </signal>
         </interface>
 
         <interface name="com.qti.loopback.stream.DTSX.config">
@@ -185,11 +188,14 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
         </interface>
 
         <interface name="com.qti.loopback.stream.DSD.config">
-            <property name="ChConfig" type="s" access="read"
-                description="DSD contents channel configuration on HDMI source">
+            <property name="ChConfig" type="i" access="read"
+                description="Number of channels of DSD Stream on HDMI source">
             </property>
             <property name="SamplingRate" type="u" access="read"
                 description="Decode sampling frequency of DSD stream on HDMI source">
+            </property>
+            <property name="DSDType" type="u" access="read"
+                description="DSD stream type on HDMI source">
             </property>
         </interface>
 
@@ -199,6 +205,12 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             </property>
             <property name="DlbSurroundCenterSpread" type="b" access="write"
                 description="Set Dolby surround center spread on HDMI source">
+            </property>
+        </interface>
+
+        <interface name="com.qti.loopback.stream.AAC.config">
+            <property name="AacDualMonoChannelMode" type="i" access="readwrite"
+                description="AAC dualmono channel info on HDMI source">
             </property>
         </interface>
     </object>
