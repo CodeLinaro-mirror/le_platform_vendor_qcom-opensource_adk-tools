@@ -324,27 +324,27 @@ void Dbus::propertiesChangedCb(GDBusConnection * /*connection*/,
 
     attr.clearChangedProperties();
     while (g_variant_iter_loop(&iter, "{sv}", &key, &tmp)) {
-        {% for member in type_info.order %}
+        {% for member, member_info in type_info.members.items() %}
         if (std::string(key) == "{{member}}") {
-            {% if type_info.members[member].is_array == True %}
+            {% if member_info.type_descriptor.is_array == True %}
             g_variant_iter_init(&sub_iter, tmp);
-            {% if is_adk_type(type_info.members[member].cpp_type) %}
+            {% if is_adk_type(adk_types, member_info.type_descriptor.cpp_type) %}
             attr.set{{member|upper_camel_case}}(
-                parseArrayOf{{type_info.members[member].cpp_type|upper_camel_case}}(sub_iter));
+                parseArrayOf{{member_info.type_descriptor.cpp_type|upper_camel_case}}(sub_iter));
             {% else %}
             attr.set{{member|upper_camel_case}}(
-                parseArrayOf{{type_info.members[member].cpp_type.rstrip("_t")|remove_namespace_from_type|upper_camel_case}}(sub_iter));
+                parseArrayOf{{member_info.type_descriptor.cpp_type.rstrip("_t")|remove_namespace_from_type|upper_camel_case}}(sub_iter));
             {% endif %}
             {% else %}
-            {% if is_adk_type(type_info.members[member].cpp_type) %}
+            {% if is_adk_type(adk_types, member_info.type_descriptor.cpp_type) %}
             attr.set{{member|upper_camel_case}}(
-                parse{{type_info.members[member].cpp_type|upper_camel_case}}(sub_iter));
-            {% elif "string" in type_info.members[member].cpp_type %}
+                parse{{member_info.type_descriptor.cpp_type|upper_camel_case}}(sub_iter));
+            {% elif "string" in member_info.type_descriptor.cpp_type %}
             gsize length;
             attr.set{{member|upper_camel_case}}(
                 static_cast<std::string>(g_variant_get_string(tmp, &length)));
             {% else %}
-            attr.set{{member|upper_camel_case}}({{get_g_variant_type_api(type_info.members["member"].cpp_type)}}(tmp));
+            attr.set{{member|upper_camel_case}}({{get_g_variant_type_api(member_info.type_descriptor.cpp_type)}}(tmp));
             {% endif %}
             {% endif %}
             continue;
@@ -359,13 +359,25 @@ void Dbus::propertiesChangedCb(GDBusConnection * /*connection*/,
     return attr;
 }
 
-std::vector<{{type_name|upper_camel_case}}> parseArrayOf{{type_name|upper_camel_case}} (GVariantIter iter) {
-    GVariantIter inner_iter;
+std::vector<{{type_name|upper_camel_case}}> Dbus::parseArrayOf{{type_name|upper_camel_case}} (GVariantIter iter) {
     std::vector<{{type_name|upper_camel_case}}> {{type_name|lower_snake_case}}_vector;
 
-    while (g_variant_iter_loop(&iter, "a{sv}", inner_iter)) {
+    {% if "Zone" in type_name or "ProfileConfigUserConfig" == type_name %}
+    GVariantIter *inner_iter;
+    GVariant *tmp;
+    while ((tmp = g_variant_iter_next_value(&iter))) {
+        const gchar *type = g_variant_get_type_string (tmp);
+        g_print ("type '%s'\n", type);
+        g_variant_get(tmp, type, &inner_iter);
+        {{type_name|lower_snake_case}}_vector.emplace_back(parse{{type_name|upper_camel_case}}(*inner_iter));
+        g_variant_unref(tmp);
+    }
+    {% else %}
+    GVariantIter inner_iter;
+    while (g_variant_iter_loop(&iter, "a{sv}", &inner_iter)) {
         {{type_name|lower_snake_case}}_vector.emplace_back(parse{{type_name|upper_camel_case}}(inner_iter));
     }
+    {% endif %}
 
     return {{type_name|lower_snake_case}}_vector;
 }
