@@ -92,7 +92,7 @@ class PropertiesAttr {
     }
     void set{{prop_name|upper_camel_case}}({{prop_info.type_desc.complete_cpp_type()}} {{prop_name|lower_snake_case}}) {
         {{prop_name|lower_snake_case}}_ = {{prop_name|lower_snake_case}};
-        changed_properties_.emplace({{attr_strings[member]}});
+        changed_properties_.emplace({{get_const_string_attr(prop_name)}});
     }
     {% endfor %}
 

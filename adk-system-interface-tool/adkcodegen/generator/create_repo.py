@@ -263,8 +263,8 @@ class UnResolvedType(BaseType):
             desc_dump = self.type_descriptor.dump()
         logger.debug("AdkType members dump in order %s" % self.members)
         dump_dict = {"desc": desc_dump, "dependent_types": [_.type_descriptor.cpp_type for _ in self.dependents],
-                "members": {(n[0].lower() + n[1:]): _.dump() for n, _ in self.members.items()},
-                "order": [n[0].lower() + n[1:] for n in self.order], "resolved": self.resolved,
+                "members": {n : _.dump() for n, _ in self.members.items()},
+                "order": [n for n in self.order], "resolved": self.resolved,
                 "description": self.description
                 }
         return OrderedDict(sorted(dump_dict.items(), key=lambda x: x[0]))
@@ -374,10 +374,10 @@ class AdkType(BaseType):
             desc_dump = self.type_descriptor.dump()
         if self.members is not None:
             for mem in self.order:
-                members_dump[mem[0].lower() + mem[1:]] = self.members[mem].dump()
+                members_dump[mem] = self.members[mem].dump()
         dump_dict = {"desc": desc_dump, "dependent_types": [_.type_descriptor.cpp_type for _ in self.dependents],
                 "members": members_dump,
-                "order": [n[0].lower() + n[1:] for n in self.order], "resolved": self.resolved,
+                "order": [n for n in self.order], "resolved": self.resolved,
                 "description": self.description
                 }
         return OrderedDict(sorted(dump_dict.items(), key=lambda x: x[0]))

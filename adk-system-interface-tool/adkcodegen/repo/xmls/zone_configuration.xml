@@ -35,7 +35,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
         <adk:type name="Info"
             description="Helper type for profile info in zone configuration">
             <adk:attr name="Id" type="q" description="Unique id of a profile."/>
-            <adk:attr name="ConfigName" type="s"
+            <adk:attr name="ProfileName" type="s"
                 description="Name of configuration i.e, '7.1.2', '5.1.4' etc"/>
             <adk:attr name="ChannelCount" type="q"
                 description="Indicates total channel count for a profile"/>
