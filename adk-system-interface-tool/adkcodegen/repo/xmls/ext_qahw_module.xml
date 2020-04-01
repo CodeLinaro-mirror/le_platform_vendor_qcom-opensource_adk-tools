@@ -31,7 +31,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     xmlns:adk="http://adkcodegen/dbus_interface/adk_types"
     namespace="QahwModule" bustype="address">
 
-    <object path="/com/qualcomm/qti/adk/audiomanager/'source'">
+    <object path="/org/pulseaudio/ext/qahw/port/'source'">
         <interface name="org.PulseAudio.Ext.Qahw.Module">
             <method name="StartCompressStream"
                 description="Support for external jack detection of HDMI/SPDIF">
