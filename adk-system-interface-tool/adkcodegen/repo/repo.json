@@ -13,7 +13,7 @@
             },
             "description": "Support type for bassboost Range",
             "members": {
-                "min": {
+                "Min": {
                     "desc": {
                         "complete_cpp_type": "uint16_t",
                         "cpp_type": "uint16_t",
@@ -26,7 +26,7 @@
                     "description": null,
                     "resolved": true
                 },
-                "max": {
+                "Max": {
                     "desc": {
                         "complete_cpp_type": "uint16_t",
                         "cpp_type": "uint16_t",
@@ -41,8 +41,8 @@
                 }
             },
             "order": [
-                "min",
-                "max"
+                "Min",
+                "Max"
             ],
             "resolved": true
         },
@@ -59,7 +59,7 @@
             },
             "description": "Helper type to describe the property details of each equalizer preset",
             "members": {
-                "noOfBands": {
+                "NoOfBands": {
                     "desc": {
                         "complete_cpp_type": "uint16_t",
                         "cpp_type": "uint16_t",
@@ -72,7 +72,7 @@
                     "description": null,
                     "resolved": true
                 },
-                "minBandLevel": {
+                "MinBandLevel": {
                     "desc": {
                         "complete_cpp_type": "int16_t",
                         "cpp_type": "int16_t",
@@ -85,7 +85,7 @@
                     "description": null,
                     "resolved": true
                 },
-                "maxBandLevel": {
+                "MaxBandLevel": {
                     "desc": {
                         "complete_cpp_type": "int16_t",
                         "cpp_type": "int16_t",
@@ -98,7 +98,7 @@
                     "description": null,
                     "resolved": true
                 },
-                "centerFrq": {
+                "CenterFrq": {
                     "desc": {
                         "complete_cpp_type": "std::vector<int32_t>",
                         "cpp_type": "int32_t",
@@ -111,7 +111,7 @@
                     "description": null,
                     "resolved": true
                 },
-                "curBand": {
+                "CurBand": {
                     "desc": {
                         "complete_cpp_type": "std::vector<int16_t>",
                         "cpp_type": "int16_t",
@@ -126,11 +126,11 @@
                 }
             },
             "order": [
-                "noOfBands",
-                "minBandLevel",
-                "maxBandLevel",
-                "centerFrq",
-                "curBand"
+                "NoOfBands",
+                "MinBandLevel",
+                "MaxBandLevel",
+                "CenterFrq",
+                "CurBand"
             ],
             "resolved": true
         },
@@ -147,7 +147,7 @@
             },
             "description": "Helper type for user configs in each zone profile",
             "members": {
-                "id": {
+                "Id": {
                     "desc": {
                         "complete_cpp_type": "uint16_t",
                         "cpp_type": "uint16_t",
@@ -160,7 +160,7 @@
                     "description": "Unique Id of a configuration",
                     "resolved": true
                 },
-                "configName": {
+                "ConfigName": {
                     "desc": {
                         "complete_cpp_type": "std::string",
                         "cpp_type": "std::string",
@@ -173,7 +173,7 @@
                     "description": "Name of configuration i.e, 'stereo','5.1' etc.",
                     "resolved": true
                 },
-                "channelCount": {
+                "ChannelCount": {
                     "desc": {
                         "complete_cpp_type": "uint16_t",
                         "cpp_type": "uint16_t",
@@ -186,7 +186,7 @@
                     "description": "Indicates total channel count for a user configuration",
                     "resolved": true
                 },
-                "channelList": {
+                "ChannelList": {
                     "desc": {
                         "complete_cpp_type": "std::vector<std::string>",
                         "cpp_type": "std::string",
@@ -201,10 +201,10 @@
                 }
             },
             "order": [
-                "id",
-                "configName",
-                "channelCount",
-                "channelList"
+                "Id",
+                "ConfigName",
+                "ChannelCount",
+                "ChannelList"
             ],
             "resolved": true
         },
@@ -221,7 +221,7 @@
             },
             "description": "Helper type for profile info in zone configuration",
             "members": {
-                "id": {
+                "Id": {
                     "desc": {
                         "complete_cpp_type": "uint16_t",
                         "cpp_type": "uint16_t",
@@ -234,7 +234,7 @@
                     "description": "Unique id of a profile.",
                     "resolved": true
                 },
-                "configName": {
+                "ProfileName": {
                     "desc": {
                         "complete_cpp_type": "std::string",
                         "cpp_type": "std::string",
@@ -247,7 +247,7 @@
                     "description": "Name of configuration i.e, '7.1.2', '5.1.4' etc",
                     "resolved": true
                 },
-                "channelCount": {
+                "ChannelCount": {
                     "desc": {
                         "complete_cpp_type": "uint16_t",
                         "cpp_type": "uint16_t",
@@ -260,7 +260,7 @@
                     "description": "Indicates total channel count for a profile",
                     "resolved": true
                 },
-                "channelList": {
+                "ChannelList": {
                     "desc": {
                         "complete_cpp_type": "std::vector<std::string>",
                         "cpp_type": "std::string",
@@ -275,10 +275,10 @@
                 }
             },
             "order": [
-                "id",
-                "configName",
-                "channelCount",
-                "channelList"
+                "Id",
+                "ProfileName",
+                "ChannelCount",
+                "ChannelList"
             ],
             "resolved": true
         },
@@ -295,7 +295,7 @@
             },
             "description": "Helper type for zone information",
             "members": {
-                "id": {
+                "Id": {
                     "desc": {
                         "complete_cpp_type": "uint16_t",
                         "cpp_type": "uint16_t",
@@ -308,7 +308,7 @@
                     "description": null,
                     "resolved": true
                 },
-                "zoneName": {
+                "ZoneName": {
                     "desc": {
                         "complete_cpp_type": "std::string",
                         "cpp_type": "std::string",
@@ -321,7 +321,7 @@
                     "description": null,
                     "resolved": true
                 },
-                "intraI2SZone": {
+                "IntraI2SZone": {
                     "desc": {
                         "complete_cpp_type": "bool",
                         "cpp_type": "bool",
@@ -336,9 +336,9 @@
                 }
             },
             "order": [
-                "id",
-                "zoneName",
-                "intraI2SZone"
+                "Id",
+                "ZoneName",
+                "IntraI2SZone"
             ],
             "resolved": true
         }
