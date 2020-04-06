@@ -33,7 +33,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
     <object path="/com/qualcomm/qti/adk/audiomanager/device_controller">
         <interface name="com.qualcomm.qti.adk.audiomanager.device_controller">
-            <property name="CurrentSource" type="s" access="readwrite"
+            <property name="CurrentSource" type="s" access="read"
                 description="Current active source">
             </property>
             <property name="CurrentSinks" type="as" access="readwrite"
@@ -47,6 +47,19 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
                 description="All available sinks on the system">
                 <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="invalidates"/>
             </property>
+            <property name="Clock" type="s" access="read"
+                description="Current active clock">
+            </property>
+            <method name="SetSource"
+                description="Selection of Native/Non-Native DSD decoding for a HDMI stream">
+                <arg name="SourceName" type="s" direction="in" />
+                <arg name="ClockType" type="s" direction="in" />
+                <arg name="ClockFrequency" type="t" direction="in" />
+            </method>
+            <signal name="SetSourceEvent"
+                description="Signal for the detected format of a HDMI stream">
+                <arg name="Event" type="s" />
+            </signal>
         </interface>
     </object>
 </node>

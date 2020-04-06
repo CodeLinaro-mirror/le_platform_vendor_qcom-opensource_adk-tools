@@ -2719,7 +2719,7 @@
                 }
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#P#Currentsource#": {
-                "access": "readwrite",
+                "access": "read",
                 "bustype": "session",
                 "description": "Current active source",
                 "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
@@ -2785,6 +2785,24 @@
                     "cpp_type": "std::string",
                     "dbus_fmt": "as",
                     "is_array": true,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#P#Clock#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Current active clock",
+                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
+                "name": "Clock",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "type_info": {
+                    "complete_cpp_type": "std::string",
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "s",
+                    "is_array": false,
                     "is_dict": false,
                     "is_struct": null,
                     "key_type": null
@@ -4302,6 +4320,56 @@
                 "out_order": [],
                 "svc": "com.qti.loopback.stream.SPDIF.config"
             },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#M#SetSource#": {
+                "bustype": "session",
+                "description": "Selection of Native/Non-Native DSD decoding for a HDMI stream",
+                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
+                "in_args": {
+                    "SourceName": {
+                        "type_info": {
+                            "complete_cpp_type": "std::string",
+                            "cpp_type": "std::string",
+                            "dbus_fmt": "s",
+                            "is_array": false,
+                            "is_dict": false,
+                            "is_struct": null,
+                            "key_type": null
+                        }
+                    },
+                    "ClockType": {
+                        "type_info": {
+                            "complete_cpp_type": "std::string",
+                            "cpp_type": "std::string",
+                            "dbus_fmt": "s",
+                            "is_array": false,
+                            "is_dict": false,
+                            "is_struct": null,
+                            "key_type": null
+                        }
+                    },
+                    "ClockFrequency": {
+                        "type_info": {
+                            "complete_cpp_type": "uint64_t",
+                            "cpp_type": "uint64_t",
+                            "dbus_fmt": "t",
+                            "is_array": false,
+                            "is_dict": false,
+                            "is_struct": null,
+                            "key_type": null
+                        }
+                    }
+                },
+                "in_order": [
+                    "SourceName",
+                    "ClockType",
+                    "ClockFrequency"
+                ],
+                "name": "SetSource",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
+                "out_args": {},
+                "out_order": [],
+                "svc": "com.qualcomm.qti.adk.audiomanager"
+            },
             "#S@AdkAudiomanager#@@#I@AudiomanagerEqualizer#M#Enable#": {
                 "bustype": "session",
                 "description": "Set status of equalizer effect on the device",
@@ -4645,6 +4713,30 @@
                 "obj_path": "/com/qti/loopback/stream/config",
                 "order": [],
                 "svc": "com.qti.loopback.stream.SPDIF.config"
+            },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#S#SetSourceEvent#": {
+                "args": {
+                    "Event": {
+                        "type_info": {
+                            "complete_cpp_type": "std::string",
+                            "cpp_type": "std::string",
+                            "dbus_fmt": "s",
+                            "is_array": false,
+                            "is_dict": false,
+                            "is_struct": null,
+                            "key_type": null
+                        }
+                    }
+                },
+                "bustype": "session",
+                "description": "Signal for the detected format of a HDMI stream",
+                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
+                "name": "SetSourceEvent",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
+                "order": [
+                    "Event"
+                ],
+                "svc": "com.qualcomm.qti.adk.audiomanager"
             },
             "#S@LineinConfig#@@#I@StreamConfig#S#DetectedFormat#": {
                 "args": {
