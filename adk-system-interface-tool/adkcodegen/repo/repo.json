@@ -462,6 +462,24 @@
                     "key_type": null
                 }
             },
+            "#S@HdmiConfig#@@#I@StreamConfig#P#Detectedformat#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Detected format on HDMI source",
+                "iface": "com.qti.loopback.stream.config",
+                "name": "DetectedFormat",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "type_info": {
+                    "complete_cpp_type": "std::string",
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "s",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
             "#S@HdmiConfig#@@#I@DtsxConfig#P#Bitrate#": {
                 "access": "read",
                 "bustype": "session",
@@ -751,7 +769,7 @@
                 }
             },
             "#S@HdmiConfig#@@#I@DtsxConfig#P#Drcpercent#": {
-                "access": "write",
+                "access": "readwrite",
                 "bustype": "session",
                 "description": "Dynamic range control percent of DTS stream on HDMI source",
                 "iface": "com.qti.loopback.stream.DTSX.config",
@@ -763,6 +781,204 @@
                     "cpp_type": "int32_t",
                     "dbus_fmt": "i",
                     "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@HdmiConfig#@@#I@DtsxConfig#P#Spkrout#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Decode Channel configuration speaker out of HDMI source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "spkrout",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@HdmiConfig#@@#I@DtsxConfig#P#SetDialogcontrol#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Boost dialog objects for HDMI source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "set_dialogcontrol",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@HdmiConfig#@@#I@DtsxConfig#P#GetDialogcontrol#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Dialog objects status of HDMI source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "get_dialogcontrol",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@HdmiConfig#@@#I@DtsxConfig#P#EnableDirectmode#": {
+                "access": "write",
+                "bustype": "session",
+                "description": " configure the spatial remapper to produce the originally-encoded channel layout of HDMI source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "enable_directmode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@HdmiConfig#@@#I@DtsxConfig#P#DisableDirectmode#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "convert thecontent to the selected output channel configuration,                 regardless of what the source configuration is of HDMI source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "disable_directmode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@HdmiConfig#@@#I@DtsxConfig#P#EnableBlindparma#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "enables the blind PARMA(Neural:X)of direct mode of HDMI source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "enable_blindparma",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@HdmiConfig#@@#I@DtsxConfig#P#DisableBlindparma#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "disable Neural:X upmix of direct mode operation of HDMI source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "disable_blindparma",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@HdmiConfig#@@#I@DtsxConfig#P#EsMatrix#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Set Es Matrix of HDMI source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "es_matrix",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@HdmiConfig#@@#I@DtsxConfig#P#EnableAnalogCompensation#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Enable additional attenuation to be applied on HDMI source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "enable_analog_compensation",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@HdmiConfig#@@#I@DtsxConfig#P#SetAnalogcompmaxUsergain#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Set the amount of attenuation to be applied on HDMI source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "set_analogcompmax_usergain",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@HdmiConfig#@@#I@DtsxConfig#P#Drcmode#": {
+                "access": "readwrite",
+                "bustype": "session",
+                "description": "DRCMode for DTSX stream on HDMI source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "DrcMode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "type_info": {
+                    "complete_cpp_type": "std::vector<int32_t>",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "ai",
+                    "is_array": true,
                     "is_dict": false,
                     "is_struct": null,
                     "key_type": null
@@ -967,7 +1183,7 @@
                 }
             },
             "#S@HdmiConfig#@@#I@DdpConfig#P#Drcmode#": {
-                "access": "write",
+                "access": "readwrite",
                 "bustype": "session",
                 "description": "Dynamic Range Control of Dolby stream on HDMI source",
                 "iface": "com.qti.loopback.stream.DDP.config",
@@ -1105,6 +1321,24 @@
                     "cpp_type": "uint32_t",
                     "dbus_fmt": "u",
                     "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@HdmiConfig#@@#I@MatConfig#P#Drcmode#": {
+                "access": "readwrite",
+                "bustype": "session",
+                "description": "DRCMode for MAT stream on HDMI source",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "DrcMode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "type_info": {
+                    "complete_cpp_type": "std::vector<int32_t>",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "ai",
+                    "is_array": true,
                     "is_dict": false,
                     "is_struct": null,
                     "key_type": null
@@ -1458,6 +1692,24 @@
                     "key_type": null
                 }
             },
+            "#S@SpdifConfig#@@#I@StreamConfig#P#Detectedformat#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Detected format on SPDIF source",
+                "iface": "com.qti.loopback.stream.config",
+                "name": "DetectedFormat",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "std::string",
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "s",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
             "#S@SpdifConfig#@@#I@DtsxConfig#P#Bitrate#": {
                 "access": "read",
                 "bustype": "session",
@@ -1747,7 +1999,7 @@
                 }
             },
             "#S@SpdifConfig#@@#I@DtsxConfig#P#Drcpercent#": {
-                "access": "write",
+                "access": "readwrite",
                 "bustype": "session",
                 "description": "Dynamic range control percent of DTS stream on SPDIF source",
                 "iface": "com.qti.loopback.stream.DTSX.config",
@@ -1759,6 +2011,204 @@
                     "cpp_type": "int32_t",
                     "dbus_fmt": "i",
                     "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Spkrout#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Decode Channel configuration speaker out of SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "spkrout",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#SetDialogcontrol#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Boost dialog objects for SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "set_dialogcontrol",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#GetDialogcontrol#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Dialog objects status of SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "get_dialogcontrol",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#EnableDirectmode#": {
+                "access": "write",
+                "bustype": "session",
+                "description": " configure the spatial remapper to produce the originally-encoded channel layout of SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "enable_directmode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#DisableDirectmode#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "convert thecontent to the selected output channel configuration,                 regardless of what the source configuration is of SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "disable_directmode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#EnableBlindparma#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "enables the blind PARMA(Neural:X)of direct mode of SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "enable_blindparma",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#DisableBlindparma#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "disable Neural:X upmix of direct mode operation of SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "disable_blindparma",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#EsMatrix#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Set Es Matrix of SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "es_matrix",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#EnableAnalogCompensation#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Enable additional attenuation to be applied on SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "enable_analog_compensation",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#SetAnalogcompmaxUsergain#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Set the amount of attenuation to be applied on SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "set_analogcompmax_usergain",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Drcmode#": {
+                "access": "readwrite",
+                "bustype": "session",
+                "description": "DRCMode for DTSX stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "DrcMode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "std::vector<int32_t>",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "ai",
+                    "is_array": true,
                     "is_dict": false,
                     "is_struct": null,
                     "key_type": null
@@ -1963,7 +2413,7 @@
                 }
             },
             "#S@SpdifConfig#@@#I@DdpConfig#P#Drcmode#": {
-                "access": "write",
+                "access": "readwrite",
                 "bustype": "session",
                 "description": "Dynamic Range Control of Dolby stream on SPDIF source",
                 "iface": "com.qti.loopback.stream.DDP.config",
@@ -2101,6 +2551,24 @@
                     "cpp_type": "uint32_t",
                     "dbus_fmt": "u",
                     "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@MatConfig#P#Drcmode#": {
+                "access": "readwrite",
+                "bustype": "session",
+                "description": "DRCMode for MAT stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "DrcMode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "std::vector<int32_t>",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "ai",
+                    "is_array": true,
                     "is_dict": false,
                     "is_struct": null,
                     "key_type": null
@@ -2559,6 +3027,24 @@
                     "key_type": null
                 }
             },
+            "#S@LineinConfig#@@#I@StreamConfig#P#Detectedformat#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Detected format on LINEIN source",
+                "iface": "com.qti.loopback.stream.config",
+                "name": "DetectedFormat",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "type_info": {
+                    "complete_cpp_type": "std::string",
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "s",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
             "#S@LineinConfig#@@#I@DtsxConfig#P#Bitrate#": {
                 "access": "read",
                 "bustype": "session",
@@ -2848,7 +3334,7 @@
                 }
             },
             "#S@LineinConfig#@@#I@DtsxConfig#P#Drcpercent#": {
-                "access": "write",
+                "access": "readwrite",
                 "bustype": "session",
                 "description": "Dynamic range control percent of DTS stream on LINEIN source",
                 "iface": "com.qti.loopback.stream.DTSX.config",
@@ -2860,6 +3346,204 @@
                     "cpp_type": "int32_t",
                     "dbus_fmt": "i",
                     "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@LineinConfig#@@#I@DtsxConfig#P#Spkrout#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Decode Channel configuration speaker out of LINEIN source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "spkrout",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@LineinConfig#@@#I@DtsxConfig#P#SetDialogcontrol#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Boost dialog objects for LINEIN source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "set_dialogcontrol",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@LineinConfig#@@#I@DtsxConfig#P#GetDialogcontrol#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Dialog objects status of LINEIN source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "get_dialogcontrol",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@LineinConfig#@@#I@DtsxConfig#P#EnableDirectmode#": {
+                "access": "write",
+                "bustype": "session",
+                "description": " configure the spatial remapper to produce the originally-encoded channel layout of LINEIN source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "enable_directmode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@LineinConfig#@@#I@DtsxConfig#P#DisableDirectmode#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "convert thecontent to the selected output channel configuration,                 regardless of what the source configuration is of LINEIN source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "disable_directmode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@LineinConfig#@@#I@DtsxConfig#P#EnableBlindparma#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "enables the blind PARMA(Neural:X)of direct mode of LINEIN source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "enable_blindparma",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@LineinConfig#@@#I@DtsxConfig#P#DisableBlindparma#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "disable Neural:X upmix of direct mode operation of LINEIN source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "disable_blindparma",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@LineinConfig#@@#I@DtsxConfig#P#EsMatrix#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Set Es Matrix of LINEIN source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "es_matrix",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@LineinConfig#@@#I@DtsxConfig#P#EnableAnalogCompensation#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Enable additional attenuation to be applied on LINEIN source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "enable_analog_compensation",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@LineinConfig#@@#I@DtsxConfig#P#SetAnalogcompmaxUsergain#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Set the amount of attenuation to be applied on LINEIN source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "set_analogcompmax_usergain",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@LineinConfig#@@#I@DtsxConfig#P#Drcmode#": {
+                "access": "readwrite",
+                "bustype": "session",
+                "description": "DRCMode for DTSX stream on LINEIN source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "DrcMode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "type_info": {
+                    "complete_cpp_type": "std::vector<int32_t>",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "ai",
+                    "is_array": true,
                     "is_dict": false,
                     "is_struct": null,
                     "key_type": null
@@ -3064,7 +3748,7 @@
                 }
             },
             "#S@LineinConfig#@@#I@DdpConfig#P#Drcmode#": {
-                "access": "write",
+                "access": "readwrite",
                 "bustype": "session",
                 "description": "Dynamic Range Control of Dolby stream on LINEIN source",
                 "iface": "com.qti.loopback.stream.DDP.config",
@@ -3207,6 +3891,24 @@
                     "key_type": null
                 }
             },
+            "#S@LineinConfig#@@#I@MatConfig#P#Drcmode#": {
+                "access": "readwrite",
+                "bustype": "session",
+                "description": "DRCMode for MAT stream on LINEIN source",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "DrcMode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "type_info": {
+                    "complete_cpp_type": "std::vector<int32_t>",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "ai",
+                    "is_array": true,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
             "#S@LineinConfig#@@#I@PcmConfig#P#Chconfig#": {
                 "access": "read",
                 "bustype": "session",
@@ -3282,7 +3984,7 @@
             "#S@LineinConfig#@@#I@DsdConfig#P#Dsdtype#": {
                 "access": "read",
                 "bustype": "session",
-                "description": "DSD stream type on HDMI source",
+                "description": "DSD stream type on LINEIN source",
                 "iface": "com.qti.loopback.stream.DSD.config",
                 "name": "DSDType",
                 "obj_path": "/com/qti/loopback/stream/config",
