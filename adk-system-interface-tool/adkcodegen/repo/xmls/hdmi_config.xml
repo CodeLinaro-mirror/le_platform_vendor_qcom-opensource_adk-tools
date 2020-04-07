@@ -1,5 +1,5 @@
 <!--
-Copyright (c) 2019, The Linux Foundation. All rights reserved.
+Copyright (c) 2019-2020, The Linux Foundation. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -41,6 +41,9 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             </property>
             <property name="OutputSamplingFrequency" type="u" access="read"
                 description="Supported frequencies for DSP processing on HDMI source">
+            </property>
+            <property name="DetectedFormat" type="s" access="read"
+                description="Detected format on HDMI source">
             </property>
 
             <method name="DecRestart"
@@ -110,8 +113,42 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             <property name="AnalogCompensationGain" type="i" access="read"
                 description="Gain adjustment of DTS stream on HDMI source">
             </property>
-            <property name="DrcPercent" type="i" access="write"
+            <property name="DrcPercent" type="i" access="readwrite"
                 description="Dynamic range control percent of DTS stream on HDMI source">
+            </property>
+            <property name="spkrout" type="i" access="write"
+                description="Decode Channel configuration speaker out of HDMI source">
+            </property>
+            <property name="set_dialogcontrol" type="i" access="write"
+                description="Boost dialog objects for HDMI source">
+            </property>
+            <property name="get_dialogcontrol" type="i" access="read"
+                description="Dialog objects status of HDMI source">
+            </property>
+            <property name="enable_directmode" type="i" access="write"
+                description=" configure the spatial remapper to produce the originally-encoded channel layout of HDMI source">
+            </property>
+            <property name="disable_directmode" type="i" access="write"
+                description="convert thecontent to the selected output channel configuration,
+                regardless of what the source configuration is of HDMI source">
+            </property>
+            <property name="enable_blindparma" type="i" access="write"
+                description="enables the blind PARMA(Neural:X)of direct mode of HDMI source">
+            </property>
+            <property name="disable_blindparma" type="i" access="write"
+                description="disable Neural:X upmix of direct mode operation of HDMI source">
+            </property>
+            <property name="es_matrix" type="i" access="write"
+                description="Set Es Matrix of HDMI source">
+            </property>
+            <property name="enable_analog_compensation" type="i" access="write"
+                description="Enable additional attenuation to be applied on HDMI source">
+            </property>
+            <property name="set_analogcompmax_usergain" type="i" access="write"
+                description="Set the amount of attenuation to be applied on HDMI source">
+            </property>
+            <property name="DrcMode" type="ai" access="readwrite"
+                description="DRCMode for DTSX stream on HDMI source">
             </property>
         </interface>
 
@@ -149,7 +186,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             <property name="BitRate" type="i" access="read"
                 description="AC3 bitrate of Dolby stream on HDMI source">
             </property>
-            <property name="DrcMode" type="ai" access="write"
+            <property name="DrcMode" type="ai" access="readwrite"
                 description="Dynamic Range Control of Dolby stream on HDMI source">
             </property>
         </interface>
@@ -175,6 +212,9 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             </property>
             <property name="TrueHdSync" type="u" access="read"
                 description="True HD stream type recognition">
+            </property>
+            <property name="DrcMode" type="ai" access="readwrite"
+                description="DRCMode for MAT stream on HDMI source">
             </property>
         </interface>
 
