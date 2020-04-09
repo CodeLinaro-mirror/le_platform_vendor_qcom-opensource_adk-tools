@@ -109,6 +109,10 @@ bool startAdkSystemInterface() {
                 g_print("main::propertiesChangedCb hdmi ddp dual mono %d \n",
                     prop_attr.getHdmiDDPDualMono());
             }
+            if (changed_properties.find(std::string(adk::kHdmiDDPDecChConfig)) != changed_properties.end()) {
+                g_print("main::propertiesChangedCb hdmi ddp decode channel configuration %d \n",
+                    prop_attr.getHdmiDDPDecChConfig());
+            }
             if (changed_properties.find(std::string(adk::kHdmiDecChConfig)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb hdmi Decode Channel Configuration %d \n",
                     prop_attr.getHdmiDecChConfig());
@@ -310,6 +314,10 @@ bool startAdkSystemInterface() {
             if (changed_properties.find(std::string(adk::kSpdifDecChConfig)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif Decode Channel Configuration %d \n",
                     prop_attr.getSpdifDecChConfig());
+            }
+            if (changed_properties.find(std::string(adk::kSpdifDDPDecChConfig)) != changed_properties.end()) {
+                g_print("main::propertiesChangedCb Spdif DDP Decode Channel Configuration %d \n",
+                    prop_attr.getSpdifDDPDecChConfig());
             }
             if (changed_properties.find(std::string(adk::kSpdifDDPCustomChMap)) != changed_properties.end()) {
                 g_print("main::propertiesChangedCb Spdif ddp custom channel map %u \n",
@@ -580,11 +588,10 @@ bool startAdkSystemInterface() {
                 }
                 /* HDMI DDP Set parameters */
 
-                g_print("HDMI DDP Dec ChConfig \n");
+                /*g_print("HDMI DDP Dec ChConfig \n");
                 int32_t set_channel = 2;
-                properties_handler->updateHdmiDecChConfig(set_channel);
+                properties_handler->updateHdmiDecChConfig(set_channel);*/
                 g_print("HDMI DDP Dual Mono \n");
-                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
                 int32_t set_DualMono = 2;
                 properties_handler->updateHdmiDDPDualMono(set_DualMono);
                 g_print("HDMI SET DDP Dual Mono \n");
@@ -673,10 +680,10 @@ bool startAdkSystemInterface() {
                 }
                 /* HDMI DD Set parameters */
 
-                g_print("HDMI DD Dec ChConfig \n");
+               /* g_print("HDMI DD Dec ChConfig \n");
                 int32_t set_channel = 2;
                 properties_handler->updateHdmiDecChConfig(set_channel);
-                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));*/
                 g_print("HDMI DD DualMono \n");
                 int32_t set_DualMono = 2;
                 properties_handler->updateHdmiDDPDualMono(set_DualMono);
@@ -704,8 +711,8 @@ bool startAdkSystemInterface() {
                 }
 
                 // CR:2577527
-                // std::vector<int32_t> valued{1};
-                // result = properties_handler->updateHdmiDDPDrcmode(valued);
+                /*std::vector<int32_t> valued{1,2,3};
+                result = properties_handler->updateHdmiDDPDrcmode(valued);*/
 
             } else if (detected_format == "PCM") {
                 ErrorCode result = ADK_SI_OK;
@@ -1429,6 +1436,9 @@ bool startAdkSystemInterface() {
     if (result == ADK_SI_OK) {
         g_print("HDMI DualMono %d \n", value);
     }
+    g_print("HDMI DD Dec ChConfig \n");
+    int32_t set_channel = 3;
+    properties_handler->updateHdmiDDPDecChConfig(set_channel);
 
     /* External Jack Detection*/
 

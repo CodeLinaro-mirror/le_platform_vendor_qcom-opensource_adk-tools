@@ -1200,6 +1200,24 @@
                     "key_type": null
                 }
             },
+            "#S@HdmiConfig#@@#I@DdpConfig#P#Decchconfig#": {
+                "access": "readwrite",
+                "bustype": "session",
+                "description": "Decoded channel configuration of DDP stream",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "DecChConfig",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
             "#S@HdmiConfig#@@#I@MatConfig#P#Streamtype#": {
                 "access": "read",
                 "bustype": "session",
@@ -1383,7 +1401,7 @@
             "#S@HdmiConfig#@@#I@DsdConfig#P#Chconfig#": {
                 "access": "read",
                 "bustype": "session",
-                "description": "Number of channels of DSD Stream on HDMI source",
+                "description": "DSD contents channel configuration on HDMI source",
                 "iface": "com.qti.loopback.stream.DSD.config",
                 "name": "ChConfig",
                 "obj_path": "/com/qti/loopback/stream/config",
@@ -2430,6 +2448,24 @@
                     "key_type": null
                 }
             },
+            "#S@SpdifConfig#@@#I@DdpConfig#P#Decchconfig#": {
+                "access": "readwrite",
+                "bustype": "session",
+                "description": "Decoded channel configuration of DDP stream",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "DecChConfig",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
             "#S@SpdifConfig#@@#I@MatConfig#P#Streamtype#": {
                 "access": "read",
                 "bustype": "session",
@@ -2613,7 +2649,7 @@
             "#S@SpdifConfig#@@#I@DsdConfig#P#Chconfig#": {
                 "access": "read",
                 "bustype": "session",
-                "description": "Number of channels of DSD stream on SPDIF source",
+                "description": "DSD contents channel configuration on SPDIF source",
                 "iface": "com.qti.loopback.stream.DSD.config",
                 "name": "ChConfig",
                 "obj_path": "/com/qti/loopback/stream/config",
@@ -3783,6 +3819,24 @@
                     "key_type": null
                 }
             },
+            "#S@LineinConfig#@@#I@DdpConfig#P#Decchconfig#": {
+                "access": "readwrite",
+                "bustype": "session",
+                "description": "Decoded channel configuration of DDP stream",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "DecChConfig",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.LINEIN.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
             "#S@LineinConfig#@@#I@MatConfig#P#Streamtype#": {
                 "access": "read",
                 "bustype": "session",
@@ -3966,7 +4020,7 @@
             "#S@LineinConfig#@@#I@DsdConfig#P#Chconfig#": {
                 "access": "read",
                 "bustype": "session",
-                "description": "Number of channels of DSD stream on LINEIN source",
+                "description": "DSD contents channel configuration on LINEIN source",
                 "iface": "com.qti.loopback.stream.DSD.config",
                 "name": "ChConfig",
                 "obj_path": "/com/qti/loopback/stream/config",
