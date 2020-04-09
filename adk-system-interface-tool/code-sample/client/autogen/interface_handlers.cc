@@ -199,8 +199,16 @@ PropertiesAttr PropertiesHandler::processDdpConfigIfaceResponse(
             changed_properties.setSpdifDDPAudioCodingMode(g_variant_get_int32(tmp));
             continue;
         }
+        if (std::string(key) == "DecChConfig") {
+            changed_properties.setSpdifDDPDecChConfig(g_variant_get_int32(tmp));
+            continue;
+        }
         if (std::string(key) == "CenterDownmixLevel") {
             changed_properties.setHdmiDDPCenterDownmixLevel(g_variant_get_int32(tmp));
+            continue;
+        }
+        if (std::string(key) == "DecChConfig") {
+            changed_properties.setHdmiDDPDecChConfig(g_variant_get_int32(tmp));
             continue;
         }
         if (std::string(key) == "Karaoke") {
@@ -1275,7 +1283,43 @@ ErrorCode PropertiesHandler::updateSpdifDecChConfig(
         g_variant_new("(ssv)",
             adk::dbus::kStreamConfigIface,
             "DecChConfig",
-            g_variant_new("i", spdif_dec_ch_config)));
+                                    g_variant_new("i", spdif_dec_ch_config)
+                        ));
+    return result;
+}
+std::tuple<ErrorCode, int32_t> PropertiesHandler::readSpdifDDPDecChConfig() {
+    ErrorCode result = ADK_SI_OK;
+    GVariant * response = nullptr;
+    int32_t spdif_ddpdec_ch_config;
+    std::tie(result, response) = dbus_->propertyGet(
+        adk::dbus::kSpdifConfigService,
+                adk::dbus::kStreamConfigObjPath,
+                g_variant_new("(ss)",
+            adk::dbus::kDdpConfigIface,
+            "DecChConfig"));
+
+    if (result == ADK_SI_OK && response) {
+        GVariant *tmp;
+        g_variant_get(response, "(v)", &tmp);
+                                spdif_ddpdec_ch_config = g_variant_get_int32(tmp);
+                                g_variant_unref(tmp);
+    }
+    return std::make_tuple(result, spdif_ddpdec_ch_config);
+}
+
+ErrorCode PropertiesHandler::updateSpdifDDPDecChConfig(
+    int32_t spdif_ddpdec_ch_config) {
+    
+    ErrorCode result = ADK_SI_OK;
+    GVariant * response = nullptr;
+    std::tie(result, response) = dbus_->propertySet(
+        adk::dbus::kSpdifConfigService,
+                adk::dbus::kStreamConfigObjPath,
+                g_variant_new("(ssv)",
+            adk::dbus::kDdpConfigIface,
+            "DecChConfig",
+                                    g_variant_new("i", spdif_ddpdec_ch_config)
+                        ));
     return result;
 }
 std::tuple<ErrorCode, int32_t> PropertiesHandler::readHdmiDTSXchFlag() {
@@ -1870,7 +1914,43 @@ ErrorCode PropertiesHandler::updateHdmiDecChConfig(
         g_variant_new("(ssv)",
             adk::dbus::kStreamConfigIface,
             "DecChConfig",
-            g_variant_new("i", hdmi_dec_ch_config)));
+                                    g_variant_new("i", hdmi_dec_ch_config)
+                        ));
+    return result;
+}
+std::tuple<ErrorCode, int32_t> PropertiesHandler::readHdmiDDPDecChConfig() {
+    ErrorCode result = ADK_SI_OK;
+    GVariant * response = nullptr;
+    int32_t hdmi_ddpdec_ch_config;
+    std::tie(result, response) = dbus_->propertyGet(
+        adk::dbus::kHdmiConfigService,
+                adk::dbus::kStreamConfigObjPath,
+                g_variant_new("(ss)",
+            adk::dbus::kDdpConfigIface,
+            "DecChConfig"));
+
+    if (result == ADK_SI_OK && response) {
+        GVariant *tmp;
+        g_variant_get(response, "(v)", &tmp);
+                                hdmi_ddpdec_ch_config = g_variant_get_int32(tmp);
+                                g_variant_unref(tmp);
+    }
+    return std::make_tuple(result, hdmi_ddpdec_ch_config);
+}
+
+ErrorCode PropertiesHandler::updateHdmiDDPDecChConfig(
+    int32_t hdmi_ddpdec_ch_config) {
+    
+    ErrorCode result = ADK_SI_OK;
+    GVariant * response = nullptr;
+    std::tie(result, response) = dbus_->propertySet(
+        adk::dbus::kHdmiConfigService,
+                adk::dbus::kStreamConfigObjPath,
+                g_variant_new("(ssv)",
+            adk::dbus::kDdpConfigIface,
+            "DecChConfig",
+                                    g_variant_new("i", hdmi_ddpdec_ch_config)
+                        ));
     return result;
 }
 std::tuple<ErrorCode, int32_t> PropertiesHandler::readHdmiDTSDialogueNormalization() {
