@@ -189,6 +189,9 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             <property name="DrcMode" type="ai" access="readwrite"
                 description="Dynamic Range Control of Dolby stream on LINEIN source">
             </property>
+			<property name="DecChConfig" type="i" access="readwrite"
+                description="Decoded channel configuration of DDP stream">
+            </property>
         </interface>
 
         <interface name="com.qti.loopback.stream.MAT.config">
