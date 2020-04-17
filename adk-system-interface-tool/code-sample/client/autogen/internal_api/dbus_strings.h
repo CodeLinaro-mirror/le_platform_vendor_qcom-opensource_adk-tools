@@ -36,12 +36,14 @@ namespace dbus {
 const char kFreedesktopDBusService[] = "org.freedesktop.DBus";
 const char kHdmiConfigService[] = "com.qti.loopback.stream.HDMI.config";
 const char kSpdifConfigService[] = "com.qti.loopback.stream.SPDIF.config";
+const char kAdkAudiomanagerService[] = "com.qualcomm.qti.adk.audiomanager";
 const char kQahwModuleService[] = "org.PulseAudio.Ext.Qahw.Module";
 
 // dbus mandatory object paths
 const char kFreedesktopDBusObjPath[] = "/org/freedesktop/DBus";
 const char kFreedesktopDBusObjectManagerObjPath[] = "/";
 const char kStreamConfigObjPath[] = "/com/qti/loopback/stream/config";
+const char kAudiomanagerDeviceControllerObjPath[] = "/com/qualcomm/qti/adk/audiomanager/device_controller";
 
 // dbus interfaces
 const char kFreedesktopDBusIface[] = "org.freedesktop.DBus";
@@ -55,6 +57,7 @@ const char kMatConfigIface[] = "com.qti.loopback.stream.MAT.config";
 const char kStreamConfigIface[] = "com.qti.loopback.stream.config";
 const char kAacConfigIface[] = "com.qti.loopback.stream.AAC.config";
 const char kPcmConfigIface[] = "com.qti.loopback.stream.PCM.config";
+const char kAudiomanagerDeviceControllerIface[] = "com.qualcomm.qti.adk.audiomanager.device_controller";
 const char kQahwModuleIface[] = "org.PulseAudio.Ext.Qahw.Module";
 
 }  // namespace dbus

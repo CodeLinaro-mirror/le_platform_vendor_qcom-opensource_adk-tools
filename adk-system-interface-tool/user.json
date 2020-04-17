@@ -92,17 +92,47 @@
         "HdmiDDPSurroundDownmixLevel": "#S@HdmiConfig#@@#I@DdpConfig#P#Surrounddownmixlevel#",
         "SpdifDTSDialogueControlAvailability": "#S@SpdifConfig#@@#I@DtsxConfig#P#Dialoguecontrolavailability#",
         "HdmiDTSCoreBitRate": "#S@HdmiConfig#@@#I@DtsxConfig#P#Corebitrate#",
-        "HdmiDDPKaraoke": "#S@HdmiConfig#@@#I@DdpConfig#P#Karaoke#"
+        "HdmiDDPKaraoke": "#S@HdmiConfig#@@#I@DdpConfig#P#Karaoke#",
+        "HdmiDTSXSpkrout": "#S@HdmiConfig#@@#I@DtsxConfig#P#Spkrout#",
+        "SpdifDTSXSpkrout": "#S@SpdifConfig#@@#I@DtsxConfig#P#Spkrout#",
+	    "HdmiDTSXSetDialogcontrol": "#S@HdmiConfig#@@#I@DtsxConfig#P#SetDialogcontrol#",
+	    "SpdifDTSXSetDialogcontrol": "#S@SpdifConfig#@@#I@DtsxConfig#P#SetDialogcontrol#",
+	    "HdmiDTSXGetDialogcontrol": "#S@HdmiConfig#@@#I@DtsxConfig#P#GetDialogcontrol#",
+	    "SpdifDTSXGetDialogcontrol": "#S@SpdifConfig#@@#I@DtsxConfig#P#GetDialogcontrol#",
+	    "HdmiDTSXEnableDirectmode": "#S@HdmiConfig#@@#I@DtsxConfig#P#EnableDirectmode#",
+	    "SpdifDTSXEnableDirectmode": "#S@SpdifConfig#@@#I@DtsxConfig#P#EnableDirectmode#",
+	    "HdmiDTSXDisableDirectmode": "#S@HdmiConfig#@@#I@DtsxConfig#P#DisableDirectmode#",
+	    "SpdifDTSXDisableDirectmode": "#S@SpdifConfig#@@#I@DtsxConfig#P#DisableDirectmode#",
+	    "HdmiDTSXEnableBlindparma": "#S@HdmiConfig#@@#I@DtsxConfig#P#EnableBlindparma#",
+	    "SpdifDTSXEnableBlindparma": "#S@SpdifConfig#@@#I@DtsxConfig#P#EnableBlindparma#",
+	    "HdmiDTSXDisableBlindparma": "#S@HdmiConfig#@@#I@DtsxConfig#P#DisableBlindparma#",
+	    "SpdifDTSXDisableBlindparma": "#S@SpdifConfig#@@#I@DtsxConfig#P#DisableBlindparma#",
+	    "HdmiDTSXEsMatrix": "#S@HdmiConfig#@@#I@DtsxConfig#P#EsMatrix#",
+	    "SpdifDTSXEsMatrix": "#S@SpdifConfig#@@#I@DtsxConfig#P#EsMatrix#",
+	    "HdmiDTSXEnableAnalogCompensation": "#S@HdmiConfig#@@#I@DtsxConfig#P#EnableAnalogCompensation#",
+	    "SpdifDTSXEnableAnalogCompensation": "#S@SpdifConfig#@@#I@DtsxConfig#P#EnableAnalogCompensation#",
+	    "HdmiDTSXSetAnalogcompmaxUsergain": "#S@HdmiConfig#@@#I@DtsxConfig#P#SetAnalogcompmaxUsergain#",
+	    "SpdifDTSXSetAnalogcompmaxUsergain": "#S@SpdifConfig#@@#I@DtsxConfig#P#SetAnalogcompmaxUsergain#",
+	    "HdmiDTSXDrcmode": "#S@HdmiConfig#@@#I@DtsxConfig#P#Drcmode#",
+	    "SpdifDTSXDrcmode": "#S@SpdifConfig#@@#I@DtsxConfig#P#Drcmode#",
+	    "HdmiMATDrcmode": "#S@HdmiConfig#@@#I@MatConfig#P#Drcmode#",
+	    "SpdifMATDrcmode": "#S@SpdifConfig#@@#I@MatConfig#P#Drcmode#",
+	    "HdmiReadDetectedformat": "#S@HdmiConfig#@@#I@StreamConfig#P#Detectedformat#",
+	    "SpdifReadDetectedformat": "#S@SpdifConfig#@@#I@StreamConfig#P#Detectedformat#",
+		"CurrentClock": "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#P#Clock#",
+        "CurrentSource": "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#P#Currentsource#"
     },
     "methods": {
         "SpdifDecodeRestart": "#S@SpdifConfig#@@#I@StreamConfig#M#DecRestart#",
         "DeleteSource": "#S@QahwModule#@@#I@QahwModule#M#StopStream#",
         "CreateSource": "#S@QahwModule#@@#I@QahwModule#M#StartCompressStream#",
-        "HdmiDecodeRestart": "#S@HdmiConfig#@@#I@StreamConfig#M#DecRestart#"
+        "HdmiDecodeRestart": "#S@HdmiConfig#@@#I@StreamConfig#M#DecRestart#",
+		"SetSourceExtClk": "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#M#SetSource#"
     },
     "signals": {
         "HdmiDetectedFormat": "#S@HdmiConfig#@@#I@StreamConfig#S#DetectedFormat#",
         "HdmiDualMonoAAC": "#S@HdmiConfig#@@#I@StreamConfig#S#AacDualMono#",
-        "SpdifDetectedFormat": "#S@SpdifConfig#@@#I@StreamConfig#S#DetectedFormat#"
+        "SpdifDetectedFormat": "#S@SpdifConfig#@@#I@StreamConfig#S#DetectedFormat#",
+		"SetSourceEvent": "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#S#SetSourceEvent#"
     }
 }

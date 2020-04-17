@@ -75,7 +75,10 @@ class Dbus {
         std::function<void(const std::string &, GVariant *)> listener) {
         spdif_detected_format_listener_ = std::move(listener);
     }
-
+        void setSetSourceEventListener(
+        std::function<void(const std::string &, GVariant *)> listener) {
+        set_source_event_listener_ = std::move(listener);
+    }
     // convenience call for method calls on session bus
     std::tuple<ErrorCode, GVariant *> gdbusMethodCall(std::string service_name, std::string obj_path,
         std::string interface_name, std::string method_name,
@@ -198,6 +201,10 @@ class Dbus {
     static void spdifConfigServiceVanishedCb(GDBusConnection *connection,
         const gchar *name, gpointer user_data);
 
+        static void adkAudiomanagerServiceAppearedCb(GDBusConnection *connection,
+    const gchar *name, const gchar *name_owner, gpointer user_data);
+    static void adkAudiomanagerServiceVanishedCb(GDBusConnection *connection,
+    const gchar *name, gpointer user_data);
     static void hdmiDetectedFormatCb(GDBusConnection *connection,
         const gchar *sender_name,
         const gchar *object_path,
@@ -213,6 +220,12 @@ class Dbus {
         GVariant *parameters, gpointer user_data);
 
     static void spdifDetectedFormatCb(GDBusConnection *connection,
+        const gchar *sender_name,
+        const gchar *object_path,
+        const gchar *interface_name,
+        const gchar *signal_name,
+        GVariant *parameters, gpointer user_data);
+        static void setSourceEventCb(GDBusConnection *connection,
         const gchar *sender_name,
         const gchar *object_path,
         const gchar *interface_name,
@@ -240,10 +253,12 @@ class Dbus {
     std::function<void(const std::string &, GVariant *)> hdmi_detected_format_listener_;
     std::function<void(const std::string &, GVariant *)> hdmi_dual_mono_aac_listener_;
     std::function<void(const std::string &, GVariant *)> spdif_detected_format_listener_;
+        std::function<void(const std::string &, GVariant *)> set_source_event_listener_;
 
     guint hdmi_detected_format_sig_id_ = 0;
     guint hdmi_dual_mono_aac_sig_id_ = 0;
     guint spdif_detected_format_sig_id_ = 0;
+        guint set_source_event_sig_id_ = 0;
 };
 }  // namespace adk
 

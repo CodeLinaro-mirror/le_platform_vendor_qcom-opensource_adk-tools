@@ -27,9 +27,9 @@
  * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#include <cstring>
 #include "internal_api/dbus.h"
 
-#include <cstring>
 
 namespace adk {
 
@@ -178,6 +178,12 @@ void Dbus::watchServiceNames() {
     if (r == 0) {
         g_print("Unable to watch name com.qti.loopback.stream.SPDIF.config\n");
     }
+        r = g_bus_watch_name(G_BUS_TYPE_SESSION, adk::dbus::kAdkAudiomanagerService,
+        G_BUS_NAME_WATCHER_FLAGS_NONE, Dbus::adkAudiomanagerServiceAppearedCb,
+        Dbus::adkAudiomanagerServiceVanishedCb, this, nullptr);
+    if (r == 0) {
+        g_print("Unable to watch name com.qualcomm.qti.adk.audiomanager\n");
+    }
 }
 
 void Dbus::hdmiConfigServiceAppearedCb(GDBusConnection * /*connection*/,
@@ -242,6 +248,28 @@ void Dbus::spdifConfigServiceVanishedCb(GDBusConnection * /*connection*/,
     g_dbus_connection_signal_unsubscribe(dbus_obj->gdbus_connection_,
         dbus_obj->spdif_detected_format_sig_id_);
 }
+void Dbus::adkAudiomanagerServiceAppearedCb (GDBusConnection * /*connection*/,
+    const gchar * /*name*/, const gchar *name_owner, gpointer user_data) {
+    g_print("Dbus::adkAudiomanagerServiceAppearedCb\n");
+    Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
+                                    dbus_obj->set_source_event_sig_id_ = g_dbus_connection_signal_subscribe(
+        dbus_obj->gdbus_connection_, name_owner,
+        adk::dbus::kAudiomanagerDeviceControllerIface, "SetSourceEvent",
+        nullptr,
+        nullptr, G_DBUS_SIGNAL_FLAGS_NONE,
+        dbus_obj->setSourceEventCb,
+        user_data, nullptr);
+    if (dbus_obj->set_source_event_sig_id_ == 0) {
+        g_print("Dbus::onNameAcquired unable to subscribe for SetSourceEvent \n");
+    }
+        }
+void Dbus::adkAudiomanagerServiceVanishedCb (GDBusConnection * /*connection*/,
+    const gchar * /*name*/, gpointer user_data) {
+    g_print("Dbus::adkAudiomanagerServiceVanishedCb\n");
+    Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
+                                    g_dbus_connection_signal_unsubscribe(dbus_obj->gdbus_connection_,
+        dbus_obj->set_source_event_sig_id_);
+        }
 
 void Dbus::getManagedObjects() {
     g_print("Dbus::getManagedObjects \n");
@@ -286,6 +314,24 @@ void Dbus::getManagedObjects() {
     }
 
     // GetManagedObjects call for all required services
+    GVariant *adk_audiomanager_service_response = nullptr;
+    std::tie(result, adk_audiomanager_service_response) =
+        gdbusMethodCall(adk::dbus::kAdkAudiomanagerService,
+            adk::dbus::kFreedesktopDBusObjectManagerObjPath,
+            adk::dbus::kFreedesktopDBusObjectManagerIface,
+            "GetManagedObjects", nullptr);
+    if (result == ADK_SI_OK && adk_audiomanager_service_response) {
+        GVariantIter *objects_iter;
+        g_variant_get(adk_audiomanager_service_response,
+            "(a{oa{sa{sv}}})", &objects_iter);
+        char* obj_path;
+        GVariantIter *iface_iter;
+        while (g_variant_iter_loop(objects_iter, "{oa{sa{sv}}}", &obj_path,
+            &iface_iter)) {
+            parseReceivedObjectPaths(obj_path, iface_iter);
+        }
+    }
+        // GetManagedObjects call for all required services
     GVariant *qahw_module_service_response = nullptr;
     std::tie(result, qahw_module_service_response) =
         gdbusMethodCall(adk::dbus::kQahwModuleService,
@@ -370,6 +416,16 @@ void Dbus::spdifDetectedFormatCb(GDBusConnection * /*connection*/,
     Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
     dbus_obj->spdif_detected_format_listener_(object_path, parameters);
 }
+void Dbus::setSourceEventCb(GDBusConnection * /*connection*/,
+    const gchar * /*sender_name*/,
+    const gchar * object_path,
+    const gchar * /*interface_name*/,
+    const gchar * /*signal_name*/,
+    GVariant *parameters, gpointer user_data) {
+    g_print("Dbus::setSourceEventCb \n");
+    Dbus *dbus_obj = reinterpret_cast<Dbus *>(user_data);
+    dbus_obj->set_source_event_listener_(object_path, parameters);
+}
 
 // sender_name of this callback would be useful when the interface names are
 // same in multiple senders.
@@ -391,7 +447,8 @@ void Dbus::propertiesChangedCb(GDBusConnection * /*connection*/,
         // Some message definitions ignore the invalidated properties field.
         // Hence the second else condition.
         g_variant_get(parameters, "(sa{sv})", &iface_name, &iter_for_dict_sv);
-    } else {
+    }
+    else {
         return;
     }
     for (auto &f : dbus_obj->properties_listeners_) {

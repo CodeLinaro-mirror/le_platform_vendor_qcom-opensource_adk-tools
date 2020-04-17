@@ -702,7 +702,202 @@ class PropertiesAttr {
         hdmi_ddpkaraoke_ = hdmi_ddpkaraoke;
         changed_properties_.emplace(kHdmiDDPKaraoke);
     }
-
+        int32_t getHdmiDTSXSpkrout() {
+        return hdmi_dtsxspkrout_;
+    }
+    void setHdmiDTSXSpkrout(int32_t hdmi_dtsxspkrout) {
+        hdmi_dtsxspkrout_ = hdmi_dtsxspkrout;
+        changed_properties_.emplace(kHdmiDTSXSpkrout);
+    }
+        int32_t getSpdifDTSXSpkrout() {
+        return spdif_dtsxspkrout_;
+    }
+    void setSpdifDTSXSpkrout(int32_t spdif_dtsxspkrout) {
+        spdif_dtsxspkrout_ = spdif_dtsxspkrout;
+        changed_properties_.emplace(kSpdifDTSXSpkrout);
+    }
+        int32_t getHdmiDTSXSetDialogcontrol() {
+        return hdmi_dtsxset_dialogcontrol_;
+    }
+    void setHdmiDTSXSetDialogcontrol(int32_t hdmi_dtsxset_dialogcontrol) {
+        hdmi_dtsxset_dialogcontrol_ = hdmi_dtsxset_dialogcontrol;
+        changed_properties_.emplace(kHdmiDTSXSetDialogcontrol);
+    }
+        int32_t getSpdifDTSXSetDialogcontrol() {
+        return spdif_dtsxset_dialogcontrol_;
+    }
+    void setSpdifDTSXSetDialogcontrol(int32_t spdif_dtsxset_dialogcontrol) {
+        spdif_dtsxset_dialogcontrol_ = spdif_dtsxset_dialogcontrol;
+        changed_properties_.emplace(kSpdifDTSXSetDialogcontrol);
+    }
+        int32_t getHdmiDTSXGetDialogcontrol() {
+        return hdmi_dtsxget_dialogcontrol_;
+    }
+    void setHdmiDTSXGetDialogcontrol(int32_t hdmi_dtsxget_dialogcontrol) {
+        hdmi_dtsxget_dialogcontrol_ = hdmi_dtsxget_dialogcontrol;
+        changed_properties_.emplace(kHdmiDTSXGetDialogcontrol);
+    }
+        int32_t getSpdifDTSXGetDialogcontrol() {
+        return spdif_dtsxget_dialogcontrol_;
+    }
+    void setSpdifDTSXGetDialogcontrol(int32_t spdif_dtsxget_dialogcontrol) {
+        spdif_dtsxget_dialogcontrol_ = spdif_dtsxget_dialogcontrol;
+        changed_properties_.emplace(kSpdifDTSXGetDialogcontrol);
+    }
+        int32_t getHdmiDTSXEnableDirectmode() {
+        return hdmi_dtsxenable_directmode_;
+    }
+    void setHdmiDTSXEnableDirectmode(int32_t hdmi_dtsxenable_directmode) {
+        hdmi_dtsxenable_directmode_ = hdmi_dtsxenable_directmode;
+        changed_properties_.emplace(kHdmiDTSXEnableDirectmode);
+    }
+        int32_t getSpdifDTSXEnableDirectmode() {
+        return spdif_dtsxenable_directmode_;
+    }
+    void setSpdifDTSXEnableDirectmode(int32_t spdif_dtsxenable_directmode) {
+        spdif_dtsxenable_directmode_ = spdif_dtsxenable_directmode;
+        changed_properties_.emplace(kSpdifDTSXEnableDirectmode);
+    }
+        int32_t getHdmiDTSXDisableDirectmode() {
+        return hdmi_dtsxdisable_directmode_;
+    }
+    void setHdmiDTSXDisableDirectmode(int32_t hdmi_dtsxdisable_directmode) {
+        hdmi_dtsxdisable_directmode_ = hdmi_dtsxdisable_directmode;
+        changed_properties_.emplace(kHdmiDTSXDisableDirectmode);
+    }
+        int32_t getSpdifDTSXDisableDirectmode() {
+        return spdif_dtsxdisable_directmode_;
+    }
+    void setSpdifDTSXDisableDirectmode(int32_t spdif_dtsxdisable_directmode) {
+        spdif_dtsxdisable_directmode_ = spdif_dtsxdisable_directmode;
+        changed_properties_.emplace(kSpdifDTSXDisableDirectmode);
+    }
+        int32_t getHdmiDTSXEnableBlindparma() {
+        return hdmi_dtsxenable_blindparma_;
+    }
+    void setHdmiDTSXEnableBlindparma(int32_t hdmi_dtsxenable_blindparma) {
+        hdmi_dtsxenable_blindparma_ = hdmi_dtsxenable_blindparma;
+        changed_properties_.emplace(kHdmiDTSXEnableBlindparma);
+    }
+        int32_t getSpdifDTSXEnableBlindparma() {
+        return spdif_dtsxenable_blindparma_;
+    }
+    void setSpdifDTSXEnableBlindparma(int32_t spdif_dtsxenable_blindparma) {
+        spdif_dtsxenable_blindparma_ = spdif_dtsxenable_blindparma;
+        changed_properties_.emplace(kSpdifDTSXEnableBlindparma);
+    }
+        int32_t getHdmiDTSXDisableBlindparma() {
+        return hdmi_dtsxdisable_blindparma_;
+    }
+    void setHdmiDTSXDisableBlindparma(int32_t hdmi_dtsxdisable_blindparma) {
+        hdmi_dtsxdisable_blindparma_ = hdmi_dtsxdisable_blindparma;
+        changed_properties_.emplace(kHdmiDTSXDisableBlindparma);
+    }
+        int32_t getSpdifDTSXDisableBlindparma() {
+        return spdif_dtsxdisable_blindparma_;
+    }
+    void setSpdifDTSXDisableBlindparma(int32_t spdif_dtsxdisable_blindparma) {
+        spdif_dtsxdisable_blindparma_ = spdif_dtsxdisable_blindparma;
+        changed_properties_.emplace(kSpdifDTSXDisableBlindparma);
+    }
+        int32_t getHdmiDTSXEsMatrix() {
+        return hdmi_dtsxes_matrix_;
+    }
+    void setHdmiDTSXEsMatrix(int32_t hdmi_dtsxes_matrix) {
+        hdmi_dtsxes_matrix_ = hdmi_dtsxes_matrix;
+        changed_properties_.emplace(kHdmiDTSXEsMatrix);
+    }
+        int32_t getSpdifDTSXEsMatrix() {
+        return spdif_dtsxes_matrix_;
+    }
+    void setSpdifDTSXEsMatrix(int32_t spdif_dtsxes_matrix) {
+        spdif_dtsxes_matrix_ = spdif_dtsxes_matrix;
+        changed_properties_.emplace(kSpdifDTSXEsMatrix);
+    }
+        int32_t getHdmiDTSXEnableAnalogCompensation() {
+        return hdmi_dtsxenable_analog_compensation_;
+    }
+    void setHdmiDTSXEnableAnalogCompensation(int32_t hdmi_dtsxenable_analog_compensation) {
+        hdmi_dtsxenable_analog_compensation_ = hdmi_dtsxenable_analog_compensation;
+        changed_properties_.emplace(kHdmiDTSXEnableAnalogCompensation);
+    }
+        int32_t getSpdifDTSXEnableAnalogCompensation() {
+        return spdif_dtsxenable_analog_compensation_;
+    }
+    void setSpdifDTSXEnableAnalogCompensation(int32_t spdif_dtsxenable_analog_compensation) {
+        spdif_dtsxenable_analog_compensation_ = spdif_dtsxenable_analog_compensation;
+        changed_properties_.emplace(kSpdifDTSXEnableAnalogCompensation);
+    }
+        int32_t getHdmiDTSXSetAnalogcompmaxUsergain() {
+        return hdmi_dtsxset_analogcompmax_usergain_;
+    }
+    void setHdmiDTSXSetAnalogcompmaxUsergain(int32_t hdmi_dtsxset_analogcompmax_usergain) {
+        hdmi_dtsxset_analogcompmax_usergain_ = hdmi_dtsxset_analogcompmax_usergain;
+        changed_properties_.emplace(kHdmiDTSXSetAnalogcompmaxUsergain);
+    }
+        int32_t getSpdifDTSXSetAnalogcompmaxUsergain() {
+        return spdif_dtsxset_analogcompmax_usergain_;
+    }
+    void setSpdifDTSXSetAnalogcompmaxUsergain(int32_t spdif_dtsxset_analogcompmax_usergain) {
+        spdif_dtsxset_analogcompmax_usergain_ = spdif_dtsxset_analogcompmax_usergain;
+        changed_properties_.emplace(kSpdifDTSXSetAnalogcompmaxUsergain);
+    }
+        std::vector<int32_t> getHdmiDTSXDrcmode() {
+        return hdmi_dtsxdrcmode_;
+    }
+    void setHdmiDTSXDrcmode(std::vector<int32_t> hdmi_dtsxdrcmode) {
+        hdmi_dtsxdrcmode_ = hdmi_dtsxdrcmode;
+        changed_properties_.emplace(kHdmiDTSXDrcmode);
+    }
+        std::vector<int32_t> getSpdifDTSXDrcmode() {
+        return spdif_dtsxdrcmode_;
+    }
+    void setSpdifDTSXDrcmode(std::vector<int32_t> spdif_dtsxdrcmode) {
+        spdif_dtsxdrcmode_ = spdif_dtsxdrcmode;
+        changed_properties_.emplace(kSpdifDTSXDrcmode);
+    }
+        std::vector<int32_t> getHdmiMATDrcmode() {
+        return hdmi_matdrcmode_;
+    }
+    void setHdmiMATDrcmode(std::vector<int32_t> hdmi_matdrcmode) {
+        hdmi_matdrcmode_ = hdmi_matdrcmode;
+        changed_properties_.emplace(kHdmiMATDrcmode);
+    }
+        std::vector<int32_t> getSpdifMATDrcmode() {
+        return spdif_matdrcmode_;
+    }
+    void setSpdifMATDrcmode(std::vector<int32_t> spdif_matdrcmode) {
+        spdif_matdrcmode_ = spdif_matdrcmode;
+        changed_properties_.emplace(kSpdifMATDrcmode);
+    }
+        std::string getHdmiReadDetectedformat() {
+        return hdmi_read_detectedformat_;
+    }
+    void setHdmiReadDetectedformat(std::string hdmi_read_detectedformat) {
+        hdmi_read_detectedformat_ = hdmi_read_detectedformat;
+        changed_properties_.emplace(kHdmiReadDetectedformat);
+    }
+        std::string getSpdifReadDetectedformat() {
+        return spdif_read_detectedformat_;
+    }
+    void setSpdifReadDetectedformat(std::string spdif_read_detectedformat) {
+        spdif_read_detectedformat_ = spdif_read_detectedformat;
+        changed_properties_.emplace(kSpdifReadDetectedformat);
+    }
+        std::string getCurrentClock() {
+        return current_clock_;
+    }
+    void setCurrentClock(std::string current_clock) {
+        current_clock_ = current_clock;
+        changed_properties_.emplace(kCurrentClock);
+    }
+        std::string getCurrentSource() {
+        return current_source_;
+    }
+    void setCurrentSource(std::string current_source) {
+        current_source_ = current_source;
+        changed_properties_.emplace(kCurrentSource);
+    }
     void clearChangedProperties() { changed_properties_.clear(); }
     std::unordered_set<std::string> getChangedProperties() { return changed_properties_; }
 
@@ -800,6 +995,34 @@ class PropertiesAttr {
     int32_t spdif_dtsdialogue_control_availability_;
     int32_t hdmi_dtscore_bit_rate_;
     int32_t hdmi_ddpkaraoke_;
+        int32_t hdmi_dtsxspkrout_;
+        int32_t spdif_dtsxspkrout_;
+        int32_t hdmi_dtsxset_dialogcontrol_;
+        int32_t spdif_dtsxset_dialogcontrol_;
+        int32_t hdmi_dtsxget_dialogcontrol_;
+        int32_t spdif_dtsxget_dialogcontrol_;
+        int32_t hdmi_dtsxenable_directmode_;
+        int32_t spdif_dtsxenable_directmode_;
+        int32_t hdmi_dtsxdisable_directmode_;
+        int32_t spdif_dtsxdisable_directmode_;
+        int32_t hdmi_dtsxenable_blindparma_;
+        int32_t spdif_dtsxenable_blindparma_;
+        int32_t hdmi_dtsxdisable_blindparma_;
+        int32_t spdif_dtsxdisable_blindparma_;
+        int32_t hdmi_dtsxes_matrix_;
+        int32_t spdif_dtsxes_matrix_;
+        int32_t hdmi_dtsxenable_analog_compensation_;
+        int32_t spdif_dtsxenable_analog_compensation_;
+        int32_t hdmi_dtsxset_analogcompmax_usergain_;
+        int32_t spdif_dtsxset_analogcompmax_usergain_;
+        std::vector<int32_t> hdmi_dtsxdrcmode_;
+        std::vector<int32_t> spdif_dtsxdrcmode_;
+        std::vector<int32_t> hdmi_matdrcmode_;
+        std::vector<int32_t> spdif_matdrcmode_;
+        std::string hdmi_read_detectedformat_;
+        std::string spdif_read_detectedformat_;
+        std::string current_clock_;
+        std::string current_source_;
 
     std::unordered_set<std::string> changed_properties_;
 };
@@ -842,5 +1065,26 @@ class CreateSourceIn {
     std::unordered_map<std::string, uint32_t> extra_configs_;
 };
 
+class SetSourceExtClkIn {
+ public:
+    SetSourceExtClkIn() = default;
+    ~SetSourceExtClkIn() = default;
+        std::string getSourceName() { return source_name_; }
+    void setSourceName(const std::string &source_name) {
+       source_name_ = source_name;
+    }
+        std::string getClockType() { return clock_type_; }
+    void setClockType(const std::string &clock_type) {
+       clock_type_ = clock_type;
+    }
+        uint64_t getClockFrequency() { return clock_frequency_; }
+    void setClockFrequency(const uint64_t &clock_frequency) {
+       clock_frequency_ = clock_frequency;
+    }
+ private:
+        std::string source_name_;
+        std::string clock_type_;
+        uint64_t clock_frequency_;
+    };
 }  // namespace adk
 #endif  //  AUTOGEN_ATTRIBUTE_CLASSES_H_
