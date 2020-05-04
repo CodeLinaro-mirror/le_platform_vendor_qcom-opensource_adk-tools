@@ -1,5 +1,5 @@
 """
-* Copyright (c) 2019, The Linux Foundation. All rights reserved.
+* Copyright (c) 2019-2020, The Linux Foundation. All rights reserved.
 *
 * Redistribution and use in source and binary forms, with or without
 * modification, are permitted provided that the following conditions are
@@ -49,17 +49,20 @@ class UserInterfaceCreator:
 
         assert os.path.exists(repo_json), "Repo not found"
         with open(repo_json, encoding='utf-8', errors='ignore') as json_data:
-            self.repo = json.load(json_data, strict=False)
+            self.repo = json.load(json_data, strict=False, object_pairs_hook=OrderedDict)
 
         if os.path.exists("user.json"):
             with open("user.json", encoding='utf-8', errors='ignore') as json_data:
-                self.selected_keys = json.load(json_data, strict=False)
+                self.selected_keys = json.load(json_data, strict=False, object_pairs_hook=OrderedDict)
         else:
-            self.selected_keys = {"properties": OrderedDict(), "methods": OrderedDict(), "signals": OrderedDict()}
+            self.selected_keys = OrderedDict()
+            self.selected_keys["properties"] = OrderedDict()
+            self.selected_keys["methods"] = OrderedDict()
+            self.selected_keys["signals"] = OrderedDict()
 
     @staticmethod
     def process_lookup_result(dbus_info):
-        out = {}
+        out = OrderedDict()
         for item_name, item_info in dbus_info.items():
             out[item_name] = item_info
 
@@ -68,7 +71,7 @@ class UserInterfaceCreator:
     @staticmethod
     def property_dump(prop_info, prop_key):
         keys = ("name", "access", "description", "obj_path")
-        out = dict((k, prop_info[k]) for k in keys)
+        out = OrderedDict((k, prop_info[k]) for k in keys)
         out["type"] = prop_info["type_info"]["complete_cpp_type"]
         if "path_ids" in prop_info:
             out["dynamic_obj_path_part"] = prop_info["path_ids"]
@@ -78,9 +81,9 @@ class UserInterfaceCreator:
     @staticmethod
     def method_dump(meth_info, meth_key):
         keys = ("name", "out_order", "in_order", "description", "obj_path")
-        out = dict((k, meth_info[k]) for k in keys)
-        out["in_args"] = {}
-        out["out_args"] = {}
+        out = OrderedDict((k, meth_info[k]) for k in keys)
+        out["in_args"] = OrderedDict()
+        out["out_args"] = OrderedDict()
         for arg, arg_info in meth_info["in_args"].items():
             if arg not in out["in_args"]:
                 out["in_args"][arg] = {}
@@ -97,8 +100,8 @@ class UserInterfaceCreator:
     @staticmethod
     def signal_dump(sig_info, sig_key):
         keys = ("name", "order", "description", "obj_path")
-        out = dict((k, sig_info[k]) for k in keys)
-        out["args"] = {}
+        out = OrderedDict((k, sig_info[k]) for k in keys)
+        out["args"] = OrderedDict()
         for arg, arg_info in sig_info["args"].items():
             if arg not in out["args"]:
                 out["args"][arg] = {}
@@ -109,7 +112,7 @@ class UserInterfaceCreator:
         return out
 
     def lookup_property(self, prop=None, exact=False):
-        props_found = {}
+        props_found = OrderedDict()
         if prop:
             for repo_k, k_info in self.repo["dbus_info"]["properties"].items():
                 if (not exact and (prop.lower() in k_info["name"].lower())) or (
@@ -124,7 +127,7 @@ class UserInterfaceCreator:
         return self.lookup_property(prop, exact=True)
 
     def lookup_method(self, meth=None, exact=False):
-        methods_found = {}
+        methods_found = OrderedDict()
         if meth:
             for repo_k, k_info in self.repo["dbus_info"]["methods"].items():
                 if (not exact and (meth.lower() in k_info["name"].lower())) or (
@@ -138,7 +141,7 @@ class UserInterfaceCreator:
         return self.lookup_method(meth, exact=True)
 
     def lookup_signal(self, sig=None, exact=False):
-        signals_found = {}
+        signals_found = OrderedDict()
         if sig:
             for repo_k, k_info in self.repo["dbus_info"]["signals"].items():
                 if (not exact and (sig.lower() in k_info["name"].lower())) or (
@@ -152,20 +155,20 @@ class UserInterfaceCreator:
         return self.lookup_signal(sig, exact=True)
 
     def print_type_info(self, type_name=None):
-        out = {}
+        out = OrderedDict()
         if type_name and type_name in self.repo["Types"]:
-            out = dict((k, self.repo["Types"][type_name][k]) for k in ("resolved", "order", "description", "members"))
+            out = OrderedDict((k, self.repo["Types"][type_name][k]) for k in ("resolved", "order", "description", "members"))
             for mem_name, mem_info in self.repo["Types"][type_name]["members"].items():
                 out["members"][mem_name]["type"] = mem_info["desc"]["complete_cpp_type"]
 
         return out
 
     def list_all_keys(self):
-        return {
-            "properties": [self.property_dump(prop_info, prop) for prop, prop_info in self.repo["dbus_info"]["properties"].items()],
-            "methods": [self.method_dump(method_info, method) for method, method_info in self.repo["dbus_info"]["methods"].items()],
-            "signals": [self.signal_dump(signal_info, signal) for signal, signal_info in self.repo["dbus_info"]["signals"].items()]
-               }
+        key_dump = OrderedDict()
+        key_dump["properties"] = [self.property_dump(prop_info, prop) for prop, prop_info in self.repo["dbus_info"]["properties"].items()]
+        key_dump["methods"] = [self.method_dump(method_info, method) for method, method_info in self.repo["dbus_info"]["methods"].items()]
+        key_dump["signals"] = [self.signal_dump(signal_info, signal) for signal, signal_info in self.repo["dbus_info"]["signals"].items()]
+        return key_dump
 
     def select_key(self, key=None, name=None):
         if key and name:

@@ -1,5 +1,5 @@
 """
-* Copyright (c) 2019, The Linux Foundation. All rights reserved.
+* Copyright (c) 2019-2020, The Linux Foundation. All rights reserved.
 *
 * Redistribution and use in source and binary forms, with or without
 * modification, are permitted provided that the following conditions are
@@ -73,7 +73,10 @@ class JsonParser:
         """
         self.user_json_file = user_json
         self.repo_json_file = repo_json
-        self.user_def = {"properties": {}, "methods": {}, "signals": {}}
+        self.user_def = OrderedDict()
+        self.user_def["properties"] = OrderedDict()
+        self.user_def["methods"] = OrderedDict()
+        self.user_def["signals"] = OrderedDict()
 
     def build_adk_types(self, json_dict):
         """
@@ -148,10 +151,10 @@ class JsonParser:
 
     def parse(self):
         with open(self.user_json_file, encoding='utf-8', errors='ignore') as json_data:
-            app_dict = json.load(json_data, strict=False)
+            app_dict = json.load(json_data, strict=False, object_pairs_hook=OrderedDict)
 
         with open(self.repo_json_file, encoding='utf-8', errors='ignore') as json_data:
-            adk_map_json_dict = json.load(json_data, strict=False)
+            adk_map_json_dict = json.load(json_data, strict=False, object_pairs_hook=OrderedDict)
 
         self.build_adk_types(adk_map_json_dict["Types"])
 

@@ -1,5 +1,5 @@
 """
-* Copyright (c) 2019, The Linux Foundation. All rights reserved.
+* Copyright (c) 2019-2020, The Linux Foundation. All rights reserved.
 *
 * Redistribution and use in source and binary forms, with or without
 * modification, are permitted provided that the following conditions are
@@ -36,7 +36,7 @@ from .generator.renderer import Renderer
 from .generator.utils import getConstStringAttr
 
 logger = logging.getLogger('adk_code_generator')
-logger.setLevel(logging.DEBUG)
+logger.setLevel(logging.INFO)
 
 # create formatter and add it to the handlers
 formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')

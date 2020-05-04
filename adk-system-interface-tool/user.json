@@ -1,15 +1,4 @@
 {
-    "methods": {
-        "SpdifDecodeRestart": "#S@SpdifConfig#@@#I@StreamConfig#M#DecRestart#",
-        "DeleteSource": "#S@QahwModule#@@#I@QahwModule#M#StopStream#",
-        "HdmiDecodeRestart": "#S@HdmiConfig#@@#I@StreamConfig#M#DecRestart#",
-        "CreateSource": "#S@QahwModule#@@#I@QahwModule#M#StartCompressStream#"
-    },
-    "signals": {
-        "HdmiDetectedFormat": "#S@HdmiConfig#@@#I@StreamConfig#S#DetectedFormat#",
-        "HdmiDualMonoAAC": "#S@HdmiConfig#@@#I@StreamConfig#S#AacDualMono#",
-        "SpdifDetectedFormat": "#S@SpdifConfig#@@#I@StreamConfig#S#DetectedFormat#"
-    },
     "properties": {
         "HdmiDAPDlbsurroundmode": "#S@HdmiConfig#@@#I@DapConfig#P#Dlbsurroundmode#",
         "SpdifDAPDlbsurroundmode": "#S@SpdifConfig#@@#I@DapConfig#P#Dlbsurroundmode#",
@@ -38,6 +27,7 @@
         "SpdifDlbsurroundcenterspread": "#S@SpdifConfig#@@#I@DapConfig#P#Dlbsurroundcenterspread#",
         "HdmiMATFbach": "#S@HdmiConfig#@@#I@MatConfig#P#Fbach#",
         "SpdifDecChConfig": "#S@SpdifConfig#@@#I@StreamConfig#P#Decchconfig#",
+        "SpdifDDPDecChConfig": "#S@SpdifConfig#@@#I@DdpConfig#P#Decchconfig#",
         "HdmiDTSXchFlag": "#S@HdmiConfig#@@#I@DtsxConfig#P#Xchflag#",
         "HdmiAacDualMonoChannelMode": "#S@HdmiConfig#@@#I@AacConfig#P#Aacdualmonochannelmode#",
         "HdmiDDPCenterDownmixLevel": "#S@HdmiConfig#@@#I@DdpConfig#P#Centerdownmixlevel#",
@@ -65,6 +55,7 @@
         "HdmiMATStreamtype": "#S@HdmiConfig#@@#I@MatConfig#P#Streamtype#",
         "HdmiDSDChConfig": "#S@HdmiConfig#@@#I@DsdConfig#P#Chconfig#",
         "HdmiDecChConfig": "#S@HdmiConfig#@@#I@StreamConfig#P#Decchconfig#",
+        "HdmiDDPDecChConfig": "#S@HdmiConfig#@@#I@DdpConfig#P#Decchconfig#",
         "HdmiDTSDialogueNormalization": "#S@HdmiConfig#@@#I@DtsxConfig#P#Dialoguenormalization#",
         "SpdifDDPKaraoke": "#S@SpdifConfig#@@#I@DdpConfig#P#Karaoke#",
         "SpdifDTSCoreBitRate": "#S@SpdifConfig#@@#I@DtsxConfig#P#Corebitrate#",
@@ -102,5 +93,16 @@
         "SpdifDTSDialogueControlAvailability": "#S@SpdifConfig#@@#I@DtsxConfig#P#Dialoguecontrolavailability#",
         "HdmiDTSCoreBitRate": "#S@HdmiConfig#@@#I@DtsxConfig#P#Corebitrate#",
         "HdmiDDPKaraoke": "#S@HdmiConfig#@@#I@DdpConfig#P#Karaoke#"
+    },
+    "methods": {
+        "SpdifDecodeRestart": "#S@SpdifConfig#@@#I@StreamConfig#M#DecRestart#",
+        "DeleteSource": "#S@QahwModule#@@#I@QahwModule#M#StopStream#",
+        "CreateSource": "#S@QahwModule#@@#I@QahwModule#M#StartCompressStream#",
+        "HdmiDecodeRestart": "#S@HdmiConfig#@@#I@StreamConfig#M#DecRestart#"
+    },
+    "signals": {
+        "HdmiDetectedFormat": "#S@HdmiConfig#@@#I@StreamConfig#S#DetectedFormat#",
+        "HdmiDualMonoAAC": "#S@HdmiConfig#@@#I@StreamConfig#S#AacDualMono#",
+        "SpdifDetectedFormat": "#S@SpdifConfig#@@#I@StreamConfig#S#DetectedFormat#"
     }
 }

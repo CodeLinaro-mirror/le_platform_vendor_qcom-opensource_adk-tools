@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2019, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2019-2020, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -31,101 +31,99 @@
 #define AUTOGEN_ATTRIBUTE_STRINGS_H_
 
 namespace adk {
-const char kHdmiDDPKaraoke[] = "hdmiDDPKaraoke";
-const char kHdmiDDPDialoguenormalization[] = "hdmiDDPDialoguenormalization";
-const char kSpdifDTSEsMatrixFlag[] = "spdifDTSEsMatrixFlag";
-const char kSpdifPCMChConfig[] = "spdifPCMChConfig";
-const char kSpdifOutputsamplingfrequency[] = "spdifOutputsamplingfrequency";
-const char kHdmiDDPDrcmode[] = "hdmiDDPDrcmode";
-const char kHdmiDDPSurroundex[] = "hdmiDDPSurroundex";
-const char kHdmiDTSProgChMask[] = "hdmiDTSProgChMask";
-const char kSpdifDlbsurroundcenterspread[] = "spdifDlbsurroundcenterspread";
-const char kHdmiDlbsurroundcenterspread[] = "hdmiDlbsurroundcenterspread";
-const char kSpdifMATStreamtype[] = "spdifMATStreamtype";
-const char kSpdifDDPStreamType[] = "spdifDDPStreamType";
-const char kHdmiDDPAudioCodingMode[] = "hdmiDDPAudioCodingMode";
-const char kSpdifDDPKaraoke[] = "spdifDDPKaraoke";
-const char kSpdifPCMsamplingRate[] = "spdifPCMsamplingRate";
-const char kSpdifMATFbaDialogueNormalization[] =
-    "spdifMATFbaDialogueNormalization";
-const char kSpdifMATTrueHdSync[] = "spdifMATTrueHdSync";
-const char kHdmiDTSDialogueNormalization[] = "hdmiDTSDialogueNormalization";
 const char kHdmiDAPDlbsurroundmode[] = "hdmiDAPDlbsurroundmode";
-const char kHdmiDDPLfe[] = "hdmiDDPLfe";
-const char kHdmiMATFbach[] = "hdmiMATFbach";
-const char kHdmiDSDChConfig[] = "hdmiDSDChConfig";
-const char kHdmiMATGainRequired[] = "hdmiMATGainRequired";
-const char kHdmiDDPSurroundDownmixLevel[] = "hdmiDDPSurroundDownmixLevel";
-const char kSpdifDTSCoreBitRate[] = "spdifDTSCoreBitRate";
 const char kSpdifDAPDlbsurroundmode[] = "spdifDAPDlbsurroundmode";
-const char kSpdifDTSEmbeddeddownmixselect[] = "spdifDTSEmbeddeddownmixselect";
-const char kHdmiDTSEmbeddeddownmixselect[] = "hdmiDTSEmbeddeddownmixselect";
-const char kSpdifDTSBitrate[] = "spdifDTSBitrate";
-const char kHdmiDDPDualMono[] = "hdmiDDPDualMono";
-const char kSpdifDDPDialoguenormalization[] = "spdifDDPDialoguenormalization";
-const char kHdmiDDPBitrate[] = "hdmiDDPBitrate";
-const char kHdmiDTSSamplerate[] = "hdmiDTSSamplerate";
-const char kHdmiMATTrueHdSync[] = "hdmiMATTrueHdSync";
-const char kHdmiMATFbaDialogueNormalization[] =
-    "hdmiMATFbaDialogueNormalization";
-const char kHdmiAacDualMonoChannelMode[] = "hdmiAacDualMonoChannelMode";
-const char kSpdifMATFbach[] = "spdifMATFbach";
-const char kHdmiDTSAnalogCompensationGain[] = "hdmiDTSAnalogCompensationGain";
-const char kSpdifDDPDrcmode[] = "spdifDDPDrcmode";
-const char kSpdifDTSStreamType[] = "spdifDTSStreamType";
-const char kSpdifDTSDecodeInfo[] = "spdifDTSDecodeInfo";
-const char kHdmiMATStreamtype[] = "hdmiMATStreamtype";
-const char kSpdifDTSXchFlag[] = "spdifDTSXchFlag";
-const char kSpdifDDPDualMono[] = "spdifDDPDualMono";
-const char kSpdifDDPCenterDownmixLevel[] = "spdifDDPCenterDownmixLevel";
-const char kHdmiDTSEsMatrixFlag[] = "hdmiDTSEsMatrixFlag";
-const char kSpdifDTSDialogueControlAvailability[] =
-    "spdifDTSDialogueControlAvailability";
-const char kHdmiDTSBitrate[] = "hdmiDTSBitrate";
-const char kSpdifDSDChConfig[] = "spdifDSDChConfig";
-const char kSpdifDTSExtensionMask[] = "spdifDTSExtensionMask";
 const char kSpdifDDPSurroundDownmixLevel[] = "spdifDDPSurroundDownmixLevel";
-const char kHdmiDDPStreamType[] = "hdmiDDPStreamType";
-const char kSpdifDTSX96Flag[] = "spdifDTSX96Flag";
-const char kHdmiPCMChConfig[] = "hdmiPCMChConfig";
-const char kSpdifDDPLfe[] = "spdifDDPLfe";
-const char kHdmiDTSXchFlag[] = "hdmiDTSXchFlag";
-const char kHdmiDTSDialogueControlAvailability[] =
-    "hdmiDTSDialogueControlAvailability";
-const char kSpdifDtsxDrcpercent[] = "spdifDtsxDrcpercent";
-const char kHdmiDDPCenterDownmixLevel[] = "hdmiDDPCenterDownmixLevel";
-const char kHdmiDTSXllsamplerate[] = "hdmiDTSXllsamplerate";
-const char kHdmiPCMsamplingRate[] = "hdmiPCMsamplingRate";
-const char kSpdifDecChConfig[] = "spdifDecChConfig";
+const char kSpdifDDPStreamType[] = "spdifDDPStreamType";
+const char kHdmiDTSX96Flag[] = "hdmiDTSX96Flag";
+const char kHdmiDDPLfe[] = "hdmiDDPLfe";
+const char kHdmiDSDSamplingrate[] = "hdmiDSDSamplingrate";
+const char kHdmiDDPDualMono[] = "hdmiDDPDualMono";
+const char kSpdifDTSDialogueNormalization[] = "spdifDTSDialogueNormalization";
+const char kSpdifDDPDualMono[] = "spdifDDPDualMono";
+const char kSpdifDDPDialoguenormalization[] = "spdifDDPDialoguenormalization";
+const char kSpdifDTSDecodeInfo[] = "spdifDTSDecodeInfo";
+const char kHdmiDDPCustomChMap[] = "hdmiDDPCustomChMap";
+const char kSpdifDTSBitrate[] = "spdifDTSBitrate";
+const char kSpdifMATGainRequired[] = "spdifMATGainRequired";
+const char kHdmiDDPAudioCodingMode[] = "hdmiDDPAudioCodingMode";
+const char kHdmiDDPSurroundex[] = "hdmiDDPSurroundex";
+const char kHdmiDTSDecodeInfo[] = "hdmiDTSDecodeInfo";
+const char kSpdifDDPSurroundex[] = "spdifDDPSurroundex";
+const char kHdmiDTSBitrate[] = "hdmiDTSBitrate";
+const char kSpdifDDPBitrate[] = "spdifDDPBitrate";
 const char kSpdifDDPAudioCodingMode[] = "spdifDDPAudioCodingMode";
 const char kSpdifMATFbaSurroundCh[] = "spdifMATFbaSurroundCh";
-const char kSpdifDTSObjectNum[] = "spdifDTSObjectNum";
-const char kSpdifDSDSamplingrate[] = "spdifDSDSamplingrate";
-const char kHdmiDTSStreamType[] = "hdmiDTSStreamType";
 const char kSpdifDTSXllsamplerate[] = "spdifDTSXllsamplerate";
-const char kSpdifDTSProgChMask[] = "spdifDTSProgChMask";
-const char kSpdifMATGainRequired[] = "spdifMATGainRequired";
-const char kSpdifDDPCustomChMap[] = "spdifDDPCustomChMap";
-const char kHdmiDTSExtensionMask[] = "hdmiDTSExtensionMask";
-const char kHdmiDTSObjectNum[] = "hdmiDTSObjectNum";
-const char kHdmiDecChConfig[] = "hdmiDecChConfig";
-const char kSpdifDecSamplFreq[] = "spdifDecSamplFreq";
-const char kSpdifDTSDialogueNormalization[] = "spdifDTSDialogueNormalization";
-const char kHdmiOutputsamplingfrequency[] = "hdmiOutputsamplingfrequency";
-const char kHdmiDTSX96Flag[] = "hdmiDTSX96Flag";
-const char kSpdifDDPSurroundex[] = "spdifDDPSurroundex";
-const char kHdmiDDPCustomChMap[] = "hdmiDDPCustomChMap";
-const char kSpdifDTSAnalogCompensationGain[] = "spdifDTSAnalogCompensationGain";
+const char kSpdifDlbsurroundcenterspread[] = "spdifDlbsurroundcenterspread";
+const char kHdmiMATFbach[] = "hdmiMATFbach";
+const char kSpdifDecChConfig[] = "spdifDecChConfig";
+const char kSpdifDDPDecChConfig[] = "spdifDDPDecChConfig";
+const char kHdmiDTSXchFlag[] = "hdmiDTSXchFlag";
+const char kHdmiAacDualMonoChannelMode[] = "hdmiAacDualMonoChannelMode";
+const char kHdmiDDPCenterDownmixLevel[] = "hdmiDDPCenterDownmixLevel";
+const char kSpdifDSDSamplingrate[] = "spdifDSDSamplingrate";
+const char kSpdifMATTrueHdSync[] = "spdifMATTrueHdSync";
+const char kSpdifDTSExtensionMask[] = "spdifDTSExtensionMask";
+const char kSpdifMATFbach[] = "spdifMATFbach";
+const char kHdmiDTSStreamType[] = "hdmiDTSStreamType";
 const char kHdmiDecSamplFreq[] = "hdmiDecSamplFreq";
-const char kHdmiDSDSamplingrate[] = "hdmiDSDSamplingrate";
-const char kSpdifDTSSamplerate[] = "spdifDTSSamplerate";
-const char kSpdifDDPBitrate[] = "spdifDDPBitrate";
-const char kHdmiDTSDecodeInfo[] = "hdmiDTSDecodeInfo";
+const char kSpdifMATStreamtype[] = "spdifMATStreamtype";
+const char kSpdifDecSamplFreq[] = "spdifDecSamplFreq";
+const char kSpdifDTSAnalogCompensationGain[] = "spdifDTSAnalogCompensationGain";
+const char kSpdifDTSStreamType[] = "spdifDTSStreamType";
+const char kSpdifMATFbaDialogueNormalization[] = "spdifMATFbaDialogueNormalization";
+const char kHdmiDTSAnalogCompensationGain[] = "hdmiDTSAnalogCompensationGain";
 const char kHdmiMATFbaSurroundCh[] = "hdmiMATFbaSurroundCh";
-const char kHdmiMATFbbch[] = "hdmiMATFbbch";
-const char kHdmiDTSCoreBitRate[] = "hdmiDTSCoreBitRate";
-const char kSpdifMATFbbch[] = "spdifMATFbbch";
+const char kSpdifDtsxDrcpercent[] = "spdifDtsxDrcpercent";
+const char kHdmiDTSSamplerate[] = "hdmiDTSSamplerate";
+const char kHdmiMATTrueHdSync[] = "hdmiMATTrueHdSync";
+const char kSpdifDTSProgChMask[] = "spdifDTSProgChMask";
 const char kHdmiDtsxDrcpercent[] = "hdmiDtsxDrcpercent";
+const char kHdmiPCMChConfig[] = "hdmiPCMChConfig";
+const char kSpdifDSDChConfig[] = "spdifDSDChConfig";
+const char kHdmiDTSDialogueControlAvailability[] = "hdmiDTSDialogueControlAvailability";
+const char kHdmiMATStreamtype[] = "hdmiMATStreamtype";
+const char kHdmiDSDChConfig[] = "hdmiDSDChConfig";
+const char kHdmiDecChConfig[] = "hdmiDecChConfig";
+const char kHdmiDDPDecChConfig[] = "hdmiDDPDecChConfig";
+const char kHdmiDTSDialogueNormalization[] = "hdmiDTSDialogueNormalization";
+const char kSpdifDDPKaraoke[] = "spdifDDPKaraoke";
+const char kSpdifDTSCoreBitRate[] = "spdifDTSCoreBitRate";
+const char kHdmiDTSObjectNum[] = "hdmiDTSObjectNum";
+const char kHdmiDlbsurroundcenterspread[] = "hdmiDlbsurroundcenterspread";
+const char kSpdifDTSX96Flag[] = "spdifDTSX96Flag";
+const char kHdmiDTSEsMatrixFlag[] = "hdmiDTSEsMatrixFlag";
+const char kSpdifDTSEmbeddeddownmixselect[] = "spdifDTSEmbeddeddownmixselect";
+const char kHdmiMATFbbch[] = "hdmiMATFbbch";
+const char kSpdifDTSXchFlag[] = "spdifDTSXchFlag";
+const char kSpdifDDPLfe[] = "spdifDDPLfe";
+const char kHdmiDDPBitrate[] = "hdmiDDPBitrate";
+const char kHdmiDDPDialoguenormalization[] = "hdmiDDPDialoguenormalization";
+const char kHdmiDDPDrcmode[] = "hdmiDDPDrcmode";
+const char kSpdifDDPCustomChMap[] = "spdifDDPCustomChMap";
+const char kHdmiMATFbaDialogueNormalization[] = "hdmiMATFbaDialogueNormalization";
+const char kSpdifDDPCenterDownmixLevel[] = "spdifDDPCenterDownmixLevel";
+const char kHdmiDTSProgChMask[] = "hdmiDTSProgChMask";
+const char kSpdifDDPDrcmode[] = "spdifDDPDrcmode";
+const char kHdmiDTSEmbeddeddownmixselect[] = "hdmiDTSEmbeddeddownmixselect";
+const char kHdmiPCMsamplingRate[] = "hdmiPCMsamplingRate";
+const char kHdmiDTSXllsamplerate[] = "hdmiDTSXllsamplerate";
+const char kSpdifDTSSamplerate[] = "spdifDTSSamplerate";
+const char kHdmiDDPStreamType[] = "hdmiDDPStreamType";
+const char kSpdifPCMsamplingRate[] = "spdifPCMsamplingRate";
+const char kSpdifOutputsamplingfrequency[] = "spdifOutputsamplingfrequency";
+const char kSpdifDTSEsMatrixFlag[] = "spdifDTSEsMatrixFlag";
+const char kSpdifMATFbbch[] = "spdifMATFbbch";
+const char kHdmiMATGainRequired[] = "hdmiMATGainRequired";
+const char kSpdifDTSObjectNum[] = "spdifDTSObjectNum";
+const char kSpdifPCMChConfig[] = "spdifPCMChConfig";
+const char kHdmiOutputsamplingfrequency[] = "hdmiOutputsamplingfrequency";
+const char kHdmiDTSExtensionMask[] = "hdmiDTSExtensionMask";
+const char kHdmiDDPSurroundDownmixLevel[] = "hdmiDDPSurroundDownmixLevel";
+const char kSpdifDTSDialogueControlAvailability[] = "spdifDTSDialogueControlAvailability";
+const char kHdmiDTSCoreBitRate[] = "hdmiDTSCoreBitRate";
+const char kHdmiDDPKaraoke[] = "hdmiDDPKaraoke";
 const char kSpdifDecodeRestart[] = "spdifDecodeRestart";
 const char kDeleteSource[] = "deleteSource";
 const char kCreateSource[] = "createSource";
@@ -133,6 +131,6 @@ const char kHdmiDecodeRestart[] = "hdmiDecodeRestart";
 const char kHdmiDetectedFormat[] = "hdmiDetectedFormat";
 const char kHdmiDualMonoAAC[] = "hdmiDualMonoAAC";
 const char kSpdifDetectedFormat[] = "spdifDetectedFormat";
-} // namespace adk
+}  // namespace adk
 
-#endif // AUTOGEN_ATTRIBUTE_STRINGS_H_
+#endif  // AUTOGEN_ATTRIBUTE_STRINGS_H_
