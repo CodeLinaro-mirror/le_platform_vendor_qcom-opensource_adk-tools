@@ -509,12 +509,12 @@ void SignalsHandler::call{{sig|upper_camel_case}}Listeners(const std::string &ob
     {% endif %}
     {% endfor %}
 
-    g_variant_get(response, "({{sig_info.arg_dbus_fmt}})",
+    g_variant_get(response, "({{sig_info.arg_dbus_fmt}})"
     {% for arg, arg_info in sig_info.args.items() %}
     {% if is_adk_type(adk_types, arg_info.cpp_type) or arg_info.is_array %}
-    &{{arg}}_iter,
+    , &{{arg}}_iter
     {% else %}
-    {{arg}},
+    , {{arg}}
     {% endif %}
     {% endfor %});
 
@@ -523,12 +523,12 @@ void SignalsHandler::call{{sig|upper_camel_case}}Listeners(const std::string &ob
     {{sig|lower_snake_case}}_out.set{{arg|upper_camel_case}}(
     {% if is_adk_type(adk_types, arg_info.cpp_type) %}
     {% if arg_info.is_array == True %}
-    dbus_->parseArrayOf{{arg_info.cpp_type|upper_camel_case}}(*iter));
+    dbus_->parseArrayOf{{arg_info.cpp_type|upper_camel_case}}(*{{arg}}_iter));
     {% else %}
-    dbus_->parse{{arg_info.cpp_type|upper_camel_case}}(*iter));
+    dbus_->parse{{arg_info.cpp_type|upper_camel_case}}(*{{arg}}_iter));
     {% endif %}
     {% elif arg_info.is_array == True%}
-    dbus_->parseArrayOf{{arg_info.cpp_type.rstrip("_t")|remove_namespace_from_type|upper_camel_case}}(*iter));
+    dbus_->parseArrayOf{{arg_info.cpp_type.rstrip("_t")|remove_namespace_from_type|upper_camel_case}}(*{{arg}}_iter));
     {% else %}
     {{arg}});
     {% endif %}
