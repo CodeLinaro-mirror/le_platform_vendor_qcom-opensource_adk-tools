@@ -152,7 +152,7 @@ class SignalsHandler {
             {% if sig_info.args.len() == 1 %}
             const {{sig_info.args.at(0).complete_cpp_type()}} &,
             {% elif sig_info.args.len() > 1 %}
-            const {{sig|upper_camel_case}}SigOut &,
+            {{sig|upper_camel_case}}SigOut,
             {% endif %}
             const std::string &
         )> listener) {
@@ -175,7 +175,7 @@ class SignalsHandler {
         {% if sig_info.args.len() == 1 %}
         const {{sig_info.args.at(0).complete_cpp_type()}} &,
         {% elif sig_info.args.len() > 1 %}
-        const {{sig|upper_camel_case}}SigOut &,
+        {{sig|upper_camel_case}}SigOut,
         {% endif %}
         const std::string &)>> {{sig|lower_snake_case}}_listeners_;
     {% endfor %}

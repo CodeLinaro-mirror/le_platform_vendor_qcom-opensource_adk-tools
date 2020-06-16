@@ -320,7 +320,22 @@ MethodsHandler::{{method|lower_camel_case}}(
     {% if in_arg_info.is_array == True %}
     g_variant_builder_open (&input_builder, G_VARIANT_TYPE("{{in_arg_info.dbus_fmt}}"));
     for (auto &i : in_arg) {
-        {% if in_arg_info.dbus_fmt == "ab" %}
+        {% if in_arg_info.is_dict == True %}
+        {{in_arg_info.key_type}} key = i.first;
+        {{in_arg_info.cpp_type}} value = i.second;
+        g_variant_builder_open(&input_builder, G_VARIANT_TYPE("{{in_arg_info.dbus_fmt[1:]}}"));
+        {% if "string" in in_arg_info.key_type %}
+        g_variant_builder_add(&input_builder, "s", key.c_str());
+        {% else %}
+        g_variant_builder_add(&input_builder, "{{in_arg_info.dbus_fmt[2]}}", key);
+        {% endif %}
+        {% if "string" in in_arg_info.cpp_type %}
+        g_variant_builder_add(&input_builder, "s", value.c_str());
+        {% else %}
+        g_variant_builder_add(&input_builder, "{{in_arg_info.dbus_fmt[3]}}", value);
+        {% endif %}
+        g_variant_builder_close(&input_builder);
+        {% elif in_arg_info.dbus_fmt == "ab" %}
         g_variant_builder_add(&input_builder, "b", static_cast<uint8_t>(i));
         {% elif in_arg_info.dbus_fmt == "as" %}
         g_variant_builder_add(&input_builder, "s", i.c_str());
@@ -381,14 +396,14 @@ MethodsHandler::{{method|lower_camel_case}}(
     {% if "string" in method_info.out_args.at(0).cpp_type %}
     char * {{method|lower_snake_case}}_out;
     {% else %}
-    {{out_arg_info.complete_cpp_type()}} {{method|lower_snake_case}}_out;
+    {{method_info.out_args.at(0).complete_cpp_type()}} {{method|lower_snake_case}}_out;
     {% endif %}
     {% elif method_info.out_args.len() > 1 %}
     {{method|upper_camel_case}}Out {{method|lower_snake_case}}_out;
     {% endif %}
     if (result == ADK_SI_OK && response) {
         if (!g_variant_is_of_type(response, (const GVariantType *)"({{method_info.out_arg_dbus_fmt}})")) {
-            return std::make_tuple(ADK_SI_FAILED, response);
+            return std::make_tuple(ADK_SI_ERROR_FAILED, {{method|lower_snake_case}}_out);
         }
 
         {% if method_info.out_args.len() == 1 %}
@@ -415,18 +430,18 @@ MethodsHandler::{{method|lower_camel_case}}(
         {% if is_adk_type(adk_types, out_arg_info.cpp_type) or out_arg_info.is_array %}
         GVariantIter *{{out_arg}}_iter;
         {% elif "string" in out_arg_info.cpp_type %}
-        char *{{out_arg}};
+        gchar *{{out_arg}};
         {% else %}
         {{out_arg_info.cpp_type}} {{out_arg}};
         {% endif %}
         {% endfor %}
 
-        g_variant_get(response, "({{method_info.out_arg_dbus_fmt}})",
+        g_variant_get(response, "({{method_info.out_arg_dbus_fmt}})"
         {% for out_arg, out_arg_info in method_info.out_args.items() %}
         {% if is_adk_type(adk_types, out_arg_info.cpp_type) or out_arg_info.is_array %}
-        &{{out_arg}}_iter,
+        , &{{out_arg}}_iter
         {% else %}
-        {{out_arg}},
+        , &{{out_arg}}
         {% endif %}
         {% endfor %});
 
@@ -435,12 +450,12 @@ MethodsHandler::{{method|lower_camel_case}}(
         {{method|lower_snake_case}}_out.set{{out_arg|upper_camel_case}}(
         {% if is_adk_type(adk_types, out_arg_info.cpp_type) %}
         {% if out_arg_info.is_array == True %}
-        dbus_->parseArrayOf{{out_arg_info.cpp_type|upper_camel_case}}(*iter));
+        dbus_->parseArrayOf{{out_arg_info.cpp_type|upper_camel_case}}(*{{out_arg}}_iter));
         {% else %}
-        dbus_->parse{{out_arg_info.cpp_type|upper_camel_case}}(*iter));
+        dbus_->parse{{out_arg_info.cpp_type|upper_camel_case}}(*{{out_arg}}_iter));
         {% endif %}
         {% elif out_arg_info.is_array == True%}
-        dbus_->parseArrayOf{{out_arg_info.cpp_type.rstrip("_t")|remove_namespace_from_type|upper_camel_case}}(*iter));
+        dbus_->parseArrayOf{{out_arg_info.cpp_type.rstrip("_t")|remove_namespace_from_type|upper_camel_case}}(*{{out_arg}}_iter));
         {% else %}
         {{out_arg}});
         {% endif %}
@@ -503,7 +518,7 @@ void SignalsHandler::call{{sig|upper_camel_case}}Listeners(const std::string &ob
     {% if is_adk_type(adk_types, arg_info.cpp_type) or arg_info.is_array %}
     GVariantIter *{{arg}}_iter;
     {% elif "string" in arg_info.cpp_type %}
-    char *{{arg}};
+    gchar *{{arg}};
     {% else %}
     {{arg_info.cpp_type}} {{arg}};
     {% endif %}
@@ -514,7 +529,7 @@ void SignalsHandler::call{{sig|upper_camel_case}}Listeners(const std::string &ob
     {% if is_adk_type(adk_types, arg_info.cpp_type) or arg_info.is_array %}
     , &{{arg}}_iter
     {% else %}
-    , {{arg}}
+    , &{{arg}}
     {% endif %}
     {% endfor %});
 

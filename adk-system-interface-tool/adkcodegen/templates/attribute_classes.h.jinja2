@@ -63,7 +63,7 @@ class {{type_name|upper_camel_case}} {
 
     void set{{member|upper_camel_case}}(const {{member_info.type_descriptor.complete_cpp_type()}} &{{member|lower_snake_case}}) {
         {{member|lower_snake_case}}_ = {{member|lower_snake_case}};
-        changed_properties_.emplace({{attr_strings[member]}});
+        changed_properties_.emplace({{get_const_string_attr(member)}});
     }
     {% endfor %}
 
