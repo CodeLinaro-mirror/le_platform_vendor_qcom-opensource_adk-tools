@@ -31,9 +31,8 @@
 #define AUTOGEN_ATTRIBUTE_STRINGS_H_
 
 namespace adk {
-const char kEnabled[] = "enabled";
-const char kMuted[] = "muted";
-const char kChannelStatusInfo[] = "channelStatusInfo";
+const char kEnable[] = "enable";
+const char kMute[] = "mute";
 const char kCurrentSinks[] = "currentSinks";
 const char kGetSinkInfo[] = "getSinkInfo";
 const char kSetChBitMask[] = "setChBitMask";

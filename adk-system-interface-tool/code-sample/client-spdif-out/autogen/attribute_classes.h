@@ -55,23 +55,17 @@ class DeviceControllerSinkInfo {
     DeviceControllerSinkInfo() = default;
     ~DeviceControllerSinkInfo() = default;
 
-    bool getEnabled() { return enabled_; }
+    bool getEnable() { return enable_; }
 
-    void setEnabled(const bool &enabled) {
-        enabled_ = enabled;
-        changed_properties_.emplace(kEnabled);
+    void setEnable(const bool &enable) {
+        enable_ = enable;
+        changed_properties_.emplace(kEnable);
     }
-    bool getMuted() { return muted_; }
+    bool getMute() { return mute_; }
 
-    void setMuted(const bool &muted) {
-        muted_ = muted;
-        changed_properties_.emplace(kMuted);
-    }
-    std::vector<uint8_t> getChannelStatusInfo() { return channel_status_info_; }
-
-    void setChannelStatusInfo(const std::vector<uint8_t> &channel_status_info) {
-        channel_status_info_ = channel_status_info;
-        changed_properties_.emplace(kChannelStatusInfo);
+    void setMute(const bool &mute) {
+        mute_ = mute;
+        changed_properties_.emplace(kMute);
     }
 
  public:
@@ -79,9 +73,8 @@ class DeviceControllerSinkInfo {
     std::unordered_set<std::string> getChangedProperties() { return changed_properties_; }
 
  private:
-    bool enabled_;
-    bool muted_;
-    std::vector<uint8_t> channel_status_info_;
+    bool enable_;
+    bool mute_;
 
     std::unordered_set<std::string> changed_properties_;
 };

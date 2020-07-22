@@ -328,18 +328,12 @@ DeviceControllerSinkInfo Dbus::parseDeviceControllerSinkInfo(GVariantIter iter) 
 
     attr.clearChangedProperties();
     while (g_variant_iter_loop(&iter, "{sv}", &key, &tmp)) {
-        if (std::string(key) == "enabled") {
-            attr.setEnabled(g_variant_get_boolean(tmp));
+        if (std::string(key) == "Enable") {
+            attr.setEnable(g_variant_get_boolean(tmp));
             continue;
         }
-        if (std::string(key) == "muted") {
-            attr.setMuted(g_variant_get_boolean(tmp));
-            continue;
-        }
-        if (std::string(key) == "ChannelStatusInfo") {
-            g_variant_iter_init(&sub_iter, tmp);
-            attr.setChannelStatusInfo(
-                parseArrayOfUint8(sub_iter));
+        if (std::string(key) == "Mute") {
+            attr.setMute(g_variant_get_boolean(tmp));
             continue;
         }
     }

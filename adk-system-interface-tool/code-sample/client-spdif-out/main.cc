@@ -62,15 +62,11 @@ void printsinkinfo(DeviceControllerSinkInfo details) {
         return;
     }
 
-    if (changed_properties.find(std::string(adk::kEnabled)) != changed_properties.end()) {
-        g_print("    enabled : %s \n", details.getEnabled() ? "true" : "false");
+    if (changed_properties.find(std::string(adk::kEnable)) != changed_properties.end()) {
+        g_print("    enabled : %s \n", details.getEnable() ? "true" : "false");
     }
-    if (changed_properties.find(std::string(adk::kMuted)) != changed_properties.end()) {
-        g_print("    mute status : %s \n", details.getMuted() ? "true" : "false");
-    }
-    if (changed_properties.find(std::string(adk::kChannelStatusInfo)) != changed_properties.end()) {
-        g_print("    channel status information :");
-        printcsi(details.getChannelStatusInfo());
+    if (changed_properties.find(std::string(adk::kMute)) != changed_properties.end()) {
+        g_print("    mute status : %s \n", details.getMute() ? "true" : "false");
     }
 }
 
@@ -151,18 +147,21 @@ bool startAdkSystemInterface() {
     g_print("registering listener for SinkInfoUpdated signal on sink : '%s' and '%s'\n",
         spdif_sink.c_str(), speaker_sink.c_str());
     signals_handler->setSinkInfoUpdatedListener(
-        [&spdif_sink, &speaker_sink, &methods_handler](SinkInfoUpdatedSigOut info, const std::string &obj_path) -> void {
-            if (info.getSinkName() == spdif_sink || info.getSinkName() == speaker_sink) {
-                g_print("\n--->received SinkInfoUpdated signal from %s obj_path \n", obj_path.c_str());
-                g_print("    sink name : %s \n", info.getSinkName().c_str());
-                printsinkinfo(info.getSinkInfo());
-            }
-        });
+        [&spdif_sink, &speaker_sink, &methods_handler](
+        SinkInfoUpdatedSigOut info, const std::string &obj_path) -> void {
+        if (info.getSinkName() == spdif_sink || info.getSinkName() == speaker_sink) {
+            g_print("\n--->received SinkInfoUpdated signal from %s obj_path \n",
+                obj_path.c_str());
+            g_print("    sink name : %s \n", info.getSinkName().c_str());
+            printsinkinfo(info.getSinkInfo());
+        }
+    });
     std::this_thread::sleep_for(std::chrono::milliseconds(1000));
 
     g_print("registering listener for ChannelStatusUpdate signal\n");
     signals_handler->setChannelStatusUpdateListener(
-        [&spdif_sink, &methods_handler](ChannelStatusUpdateSigOut csi, const std::string &obj_path) -> void {
+        [&spdif_sink, &methods_handler](
+        ChannelStatusUpdateSigOut csi, const std::string &obj_path) -> void {
         g_print("\n--->received ChannelStatusUpdate signal from %s obj_path \n", obj_path.c_str());
         g_print("    Channel Status information of : '%s' is : ", csi.getSource().c_str());
         printcsi(csi.getChannelStatus());
