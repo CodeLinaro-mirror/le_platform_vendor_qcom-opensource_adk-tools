@@ -298,6 +298,19 @@ bool startAdkSystemInterface() {
                 g_print("main::propertiesChangedCb Hdmi AAC DualMono Channel Mode %d \n",
                     (prop_attr.getHdmiAacDualMonoChannelMode()));
             }
+            if (changed_properties.find(std::string(adk::kHdmiAacMatrixMixDown))
+                != changed_properties.end()) {
+                g_print("main::propertiesChangedCb Hdmi AAC Matrix Mixdown \n");
+                HdmiConfigAacMatrixMixDown data = prop_attr.getHdmiAacMatrixMixDown();
+                if (data.getAacMatrixMixDownIdxPresent()) {
+                    g_print("    AacMatrixMixDownIdxPresent is : true\n");
+                    g_print("    AacMatrixMixDownIdx is : %u\n", data.getAacMatrixMixDownIdx());
+                    g_print("    AacPseudoSurroundEnable is : %s\n",
+                                data.getAacPseudoSurroundEnable() ? "true":"false");
+                } else {
+                    g_print("    AacMatrixMixDownIdxPresent is : false\n");
+                }
+            }
 
             /* Get and Set Properties for Spdif */
 
@@ -751,6 +764,23 @@ bool startAdkSystemInterface() {
                 int32_t set_DualMono = 2;
                 properties_handler->updateHdmiDDPDualMono(set_DualMono);
                 g_print("HDMI AAC SET Dual Mono \n");
+
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+                HdmiConfigAacMatrixMixDown data;
+                std::tie(result, data) = properties_handler->readHdmiAacMatrixMixDown();
+                if(result == ADK_SI_OK) {
+                    g_print("readHdmiAacMatrixMixDown success\n");
+                    if (data.getAacMatrixMixDownIdxPresent()) {
+                        g_print("    AacMatrixMixDownIdxPresent is : true\n");
+                        g_print("    AacMatrixMixDownIdx is : %u\n", data.getAacMatrixMixDownIdx());
+                        g_print("    AacPseudoSurroundEnable is : %s\n",
+                                    data.getAacPseudoSurroundEnable() ? "true":"false");
+                    } else {
+                        g_print("    AacMatrixMixDownIdxPresent is : false\n");
+                    }
+                } else {
+                    g_print("readHdmiAacMatrixMixDown failed\n");
+                }
 
             } else if (detected_format == "DSD") {
                 ErrorCode result = ADK_SI_OK;

@@ -92,7 +92,8 @@
         "HdmiDDPSurroundDownmixLevel": "#S@HdmiConfig#@@#I@DdpConfig#P#Surrounddownmixlevel#",
         "SpdifDTSDialogueControlAvailability": "#S@SpdifConfig#@@#I@DtsxConfig#P#Dialoguecontrolavailability#",
         "HdmiDTSCoreBitRate": "#S@HdmiConfig#@@#I@DtsxConfig#P#Corebitrate#",
-        "HdmiDDPKaraoke": "#S@HdmiConfig#@@#I@DdpConfig#P#Karaoke#"
+        "HdmiDDPKaraoke": "#S@HdmiConfig#@@#I@DdpConfig#P#Karaoke#",
+        "HdmiAacMatrixMixDown": "#S@HdmiConfig#@@#I@AacConfig#P#Aacmatrixmixdown#"
     },
     "methods": {
         "SpdifDecodeRestart": "#S@SpdifConfig#@@#I@StreamConfig#M#DecRestart#",

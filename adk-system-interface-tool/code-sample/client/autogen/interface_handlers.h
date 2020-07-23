@@ -126,7 +126,9 @@ class PropertiesHandler {
 
     std::tuple<ErrorCode, int32_t> readSpdifDDPDecChConfig();
 
-    ErrorCode updateSpdifDDPDecChConfig(int32_t spdif_ddpdec_ch_config);
+    ErrorCode updateSpdifDDPDecChConfig(
+        int32_t spdif_ddpdec_ch_config);
+
     std::tuple<ErrorCode, int32_t> readHdmiDTSXchFlag();
 
     std::tuple<ErrorCode, int32_t> readHdmiAacDualMonoChannelMode();
@@ -190,11 +192,14 @@ class PropertiesHandler {
 
     std::tuple<ErrorCode, int32_t> readHdmiDecChConfig();
 
-    ErrorCode updateHdmiDecChConfig(int32_t hdmi_dec_ch_config);
+    ErrorCode updateHdmiDecChConfig(
+        int32_t hdmi_dec_ch_config);
 
     std::tuple<ErrorCode, int32_t> readHdmiDDPDecChConfig();
 
-    ErrorCode updateHdmiDDPDecChConfig(int32_t hdmi_ddpdec_ch_config);
+    ErrorCode updateHdmiDDPDecChConfig(
+        int32_t hdmi_ddpdec_ch_config);
+
     std::tuple<ErrorCode, int32_t> readHdmiDTSDialogueNormalization();
 
     std::tuple<ErrorCode, int32_t> readSpdifDDPKaraoke();
@@ -277,6 +282,8 @@ class PropertiesHandler {
     std::tuple<ErrorCode, int32_t> readHdmiDTSCoreBitRate();
 
     std::tuple<ErrorCode, int32_t> readHdmiDDPKaraoke();
+
+    std::tuple<ErrorCode, HdmiConfigAacMatrixMixDown> readHdmiAacMatrixMixDown();
 
     // obj_path and set of strings that suggest the changed properties.
     void setPropertiesChangedListener(

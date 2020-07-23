@@ -31,6 +31,9 @@
 #define AUTOGEN_ATTRIBUTE_STRINGS_H_
 
 namespace adk {
+const char kAacMatrixMixDownIdxPresent[] = "aacMatrixMixDownIdxPresent";
+const char kAacMatrixMixDownIdx[] = "aacMatrixMixDownIdx";
+const char kAacPseudoSurroundEnable[] = "aacPseudoSurroundEnable";
 const char kHdmiDAPDlbsurroundmode[] = "hdmiDAPDlbsurroundmode";
 const char kSpdifDAPDlbsurroundmode[] = "spdifDAPDlbsurroundmode";
 const char kSpdifDDPSurroundDownmixLevel[] = "spdifDDPSurroundDownmixLevel";
@@ -124,6 +127,7 @@ const char kHdmiDDPSurroundDownmixLevel[] = "hdmiDDPSurroundDownmixLevel";
 const char kSpdifDTSDialogueControlAvailability[] = "spdifDTSDialogueControlAvailability";
 const char kHdmiDTSCoreBitRate[] = "hdmiDTSCoreBitRate";
 const char kHdmiDDPKaraoke[] = "hdmiDDPKaraoke";
+const char kHdmiAacMatrixMixDown[] = "hdmiAacMatrixMixDown";
 const char kSpdifDecodeRestart[] = "spdifDecodeRestart";
 const char kDeleteSource[] = "deleteSource";
 const char kCreateSource[] = "createSource";

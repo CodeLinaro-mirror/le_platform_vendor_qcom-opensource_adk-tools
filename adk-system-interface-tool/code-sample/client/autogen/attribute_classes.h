@@ -46,6 +46,46 @@ enum ErrorCode {
     ADK_SI_ERROR_TIMEOUT
 };
 
+class HdmiConfigAacMatrixMixDown {
+    /*
+ Helper type to describe the details of Aac matrixmixdown
+*/
+
+ public:
+    HdmiConfigAacMatrixMixDown() = default;
+    ~HdmiConfigAacMatrixMixDown() = default;
+
+    bool getAacMatrixMixDownIdxPresent() { return aac_matrix_mix_down_idx_present_; }
+
+    void setAacMatrixMixDownIdxPresent(const bool &aac_matrix_mix_down_idx_present) {
+        aac_matrix_mix_down_idx_present_ = aac_matrix_mix_down_idx_present;
+        changed_properties_.emplace();
+    }
+    uint16_t getAacMatrixMixDownIdx() { return aac_matrix_mix_down_idx_; }
+
+    void setAacMatrixMixDownIdx(const uint16_t &aac_matrix_mix_down_idx) {
+        aac_matrix_mix_down_idx_ = aac_matrix_mix_down_idx;
+        changed_properties_.emplace();
+    }
+    bool getAacPseudoSurroundEnable() { return aac_pseudo_surround_enable_; }
+
+    void setAacPseudoSurroundEnable(const bool &aac_pseudo_surround_enable) {
+        aac_pseudo_surround_enable_ = aac_pseudo_surround_enable;
+        changed_properties_.emplace();
+    }
+
+ public:
+    void clearChangedProperties() { changed_properties_.clear(); }
+    std::unordered_set<std::string> getChangedProperties() { return changed_properties_; }
+
+ private:
+    bool aac_matrix_mix_down_idx_present_;
+    uint16_t aac_matrix_mix_down_idx_;
+    bool aac_pseudo_surround_enable_;
+
+    std::unordered_set<std::string> changed_properties_;
+};
+
 class PropertiesAttr {
  public:
     PropertiesAttr() = default;
@@ -240,7 +280,7 @@ class PropertiesAttr {
         spdif_dec_ch_config_ = spdif_dec_ch_config;
         changed_properties_.emplace(kSpdifDecChConfig);
     }
-        int32_t getSpdifDDPDecChConfig() {
+    int32_t getSpdifDDPDecChConfig() {
         return spdif_ddpdec_ch_config_;
     }
     void setSpdifDDPDecChConfig(int32_t spdif_ddpdec_ch_config) {
@@ -436,7 +476,7 @@ class PropertiesAttr {
         hdmi_dec_ch_config_ = hdmi_dec_ch_config;
         changed_properties_.emplace(kHdmiDecChConfig);
     }
-        int32_t getHdmiDDPDecChConfig() {
+    int32_t getHdmiDDPDecChConfig() {
         return hdmi_ddpdec_ch_config_;
     }
     void setHdmiDDPDecChConfig(int32_t hdmi_ddpdec_ch_config) {
@@ -702,6 +742,13 @@ class PropertiesAttr {
         hdmi_ddpkaraoke_ = hdmi_ddpkaraoke;
         changed_properties_.emplace(kHdmiDDPKaraoke);
     }
+    HdmiConfigAacMatrixMixDown getHdmiAacMatrixMixDown() {
+        return hdmi_aac_matrix_mix_down_;
+    }
+    void setHdmiAacMatrixMixDown(HdmiConfigAacMatrixMixDown hdmi_aac_matrix_mix_down) {
+        hdmi_aac_matrix_mix_down_ = hdmi_aac_matrix_mix_down;
+        changed_properties_.emplace(kHdmiAacMatrixMixDown);
+    }
 
     void clearChangedProperties() { changed_properties_.clear(); }
     std::unordered_set<std::string> getChangedProperties() { return changed_properties_; }
@@ -734,7 +781,7 @@ class PropertiesAttr {
     bool spdif_dlbsurroundcenterspread_;
     uint32_t hdmi_matfbach_;
     int32_t spdif_dec_ch_config_;
-        int32_t spdif_ddpdec_ch_config_;
+    int32_t spdif_ddpdec_ch_config_;
     int32_t hdmi_dtsxch_flag_;
     int32_t hdmi_aac_dual_mono_channel_mode_;
     int32_t hdmi_ddpcenter_downmix_level_;
@@ -762,7 +809,7 @@ class PropertiesAttr {
     std::string hdmi_matstreamtype_;
     int32_t hdmi_dsdch_config_;
     int32_t hdmi_dec_ch_config_;
-        int32_t hdmi_ddpdec_ch_config_;
+    int32_t hdmi_ddpdec_ch_config_;
     int32_t hdmi_dtsdialogue_normalization_;
     int32_t spdif_ddpkaraoke_;
     int32_t spdif_dtscore_bit_rate_;
@@ -800,6 +847,7 @@ class PropertiesAttr {
     int32_t spdif_dtsdialogue_control_availability_;
     int32_t hdmi_dtscore_bit_rate_;
     int32_t hdmi_ddpkaraoke_;
+    HdmiConfigAacMatrixMixDown hdmi_aac_matrix_mix_down_;
 
     std::unordered_set<std::string> changed_properties_;
 };
