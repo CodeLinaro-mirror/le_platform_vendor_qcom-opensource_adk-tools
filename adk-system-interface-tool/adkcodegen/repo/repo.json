@@ -134,6 +134,66 @@
             ],
             "resolved": true
         },
+        "HdmiConfigAacMatrixMixDown": {
+            "dependent_types": [],
+            "desc": {
+                "complete_cpp_type": "HdmiConfigAacMatrixMixDown",
+                "cpp_type": "HdmiConfigAacMatrixMixDown",
+                "dbus_fmt": "bqb",
+                "is_array": false,
+                "is_dict": false,
+                "is_struct": null,
+                "key_type": null
+            },
+            "description": "Helper type to describe the details of Aac matrixmixdown",
+            "members": {
+                "AacMatrixMixDownIdxPresent": {
+                    "desc": {
+                        "complete_cpp_type": "bool",
+                        "cpp_type": "bool",
+                        "dbus_fmt": "b",
+                        "is_array": false,
+                        "is_dict": false,
+                        "is_struct": null,
+                        "key_type": null
+                    },
+                    "description": null,
+                    "resolved": true
+                },
+                "AacMatrixMixDownIdx": {
+                    "desc": {
+                        "complete_cpp_type": "uint16_t",
+                        "cpp_type": "uint16_t",
+                        "dbus_fmt": "q",
+                        "is_array": false,
+                        "is_dict": false,
+                        "is_struct": null,
+                        "key_type": null
+                    },
+                    "description": null,
+                    "resolved": true
+                },
+                "AacPseudoSurroundEnable": {
+                    "desc": {
+                        "complete_cpp_type": "bool",
+                        "cpp_type": "bool",
+                        "dbus_fmt": "b",
+                        "is_array": false,
+                        "is_dict": false,
+                        "is_struct": null,
+                        "key_type": null
+                    },
+                    "description": null,
+                    "resolved": true
+                }
+            },
+            "order": [
+                "AacMatrixMixDownIdxPresent",
+                "AacMatrixMixDownIdx",
+                "AacPseudoSurroundEnable"
+            ],
+            "resolved": true
+        },
         "ProfileConfigUserConfig": {
             "dependent_types": [],
             "desc": {
@@ -205,6 +265,66 @@
                 "ConfigName",
                 "ChannelCount",
                 "ChannelList"
+            ],
+            "resolved": true
+        },
+        "SpdifConfigAacMatrixMixDown": {
+            "dependent_types": [],
+            "desc": {
+                "complete_cpp_type": "SpdifConfigAacMatrixMixDown",
+                "cpp_type": "SpdifConfigAacMatrixMixDown",
+                "dbus_fmt": "bqb",
+                "is_array": false,
+                "is_dict": false,
+                "is_struct": null,
+                "key_type": null
+            },
+            "description": "Helper type to describe the details of Aac matrixmixdown",
+            "members": {
+                "AacMatrixMixDownIdxPresent": {
+                    "desc": {
+                        "complete_cpp_type": "bool",
+                        "cpp_type": "bool",
+                        "dbus_fmt": "b",
+                        "is_array": false,
+                        "is_dict": false,
+                        "is_struct": null,
+                        "key_type": null
+                    },
+                    "description": null,
+                    "resolved": true
+                },
+                "AacMatrixMixDownIdx": {
+                    "desc": {
+                        "complete_cpp_type": "uint16_t",
+                        "cpp_type": "uint16_t",
+                        "dbus_fmt": "q",
+                        "is_array": false,
+                        "is_dict": false,
+                        "is_struct": null,
+                        "key_type": null
+                    },
+                    "description": null,
+                    "resolved": true
+                },
+                "AacPseudoSurroundEnable": {
+                    "desc": {
+                        "complete_cpp_type": "bool",
+                        "cpp_type": "bool",
+                        "dbus_fmt": "b",
+                        "is_array": false,
+                        "is_dict": false,
+                        "is_struct": null,
+                        "key_type": null
+                    },
+                    "description": null,
+                    "resolved": true
+                }
+            },
+            "order": [
+                "AacMatrixMixDownIdxPresent",
+                "AacMatrixMixDownIdx",
+                "AacPseudoSurroundEnable"
             ],
             "resolved": true
         },
@@ -345,63 +465,150 @@
     },
     "dbus_info": {
         "properties": {
-            "#S@AdkAudiomanager#@@#I@AudiomanagerBassboost#P#Enabled#": {
-                "access": "readwrite",
-                "bustype": "session",
-                "description": "Current status of the bassboost effect",
-                "iface": "com.qualcomm.qti.adk.audiomanager.bassboost",
-                "name": "Enabled",
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
-                "path_ids": [
-                    "uuid"
-                ],
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "type_info": {
-                    "complete_cpp_type": "bool",
-                    "cpp_type": "bool",
-                    "dbus_fmt": "b",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@AdkAudiomanager#@@#I@AudiomanagerBassboost#P#Range#": {
+            "#S@AdkAudiomanager#@@#I@AudiomanagerProfileConfiguration#P#Userconfigcount#": {
                 "access": "read",
                 "bustype": "session",
-                "description": "Range of bassboost strength",
-                "iface": "com.qualcomm.qti.adk.audiomanager.bassboost",
-                "name": "Range",
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "description": "Indicates available user channel configuration count.",
+                "iface": "com.qualcomm.qti.adk.audiomanager.profile_configuration",
+                "name": "UserConfigCount",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'/'profile_id'",
                 "path_ids": [
-                    "uuid"
-                ],
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "type_info": {
-                    "complete_cpp_type": "BassboostRange",
-                    "cpp_type": "BassboostRange",
-                    "dbus_fmt": "a{sv}",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@AdkAudiomanager#@@#I@AudiomanagerBassboost#P#Strength#": {
-                "access": "readwrite",
-                "bustype": "session",
-                "description": "Current strength of bassboost effect",
-                "iface": "com.qualcomm.qti.adk.audiomanager.bassboost",
-                "name": "Strength",
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
-                "path_ids": [
-                    "uuid"
+                    "zone_id",
+                    "profile_id"
                 ],
                 "svc": "com.qualcomm.qti.adk.audiomanager",
                 "type_info": {
                     "complete_cpp_type": "uint16_t",
                     "cpp_type": "uint16_t",
                     "dbus_fmt": "q",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerProfileConfiguration#P#Activeconfigid#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Indicates id of active channel configuration",
+                "iface": "com.qualcomm.qti.adk.audiomanager.profile_configuration",
+                "name": "ActiveConfigId",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'/'profile_id'",
+                "path_ids": [
+                    "zone_id",
+                    "profile_id"
+                ],
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "type_info": {
+                    "complete_cpp_type": "uint16_t",
+                    "cpp_type": "uint16_t",
+                    "dbus_fmt": "q",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerProfileConfiguration#P#Userconfigs#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Details of a specific user configuration.",
+                "iface": "com.qualcomm.qti.adk.audiomanager.profile_configuration",
+                "name": "UserConfigs",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'/'profile_id'",
+                "path_ids": [
+                    "zone_id",
+                    "profile_id"
+                ],
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "type_info": {
+                    "complete_cpp_type": "std::vector<ProfileConfigUserConfig>",
+                    "cpp_type": "ProfileConfigUserConfig",
+                    "dbus_fmt": "a{sv}",
+                    "is_array": true,
+                    "is_dict": false,
+                    "is_struct": true,
+                    "key_type": null
+                }
+            },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerZoneConfiguration#P#Profilecount#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Indicates the number of profiles available to user/application.",
+                "iface": "com.qualcomm.qti.adk.audiomanager.zone_configuration",
+                "name": "ProfileCount",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'",
+                "path_ids": [
+                    "zone_id"
+                ],
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "type_info": {
+                    "complete_cpp_type": "uint16_t",
+                    "cpp_type": "uint16_t",
+                    "dbus_fmt": "q",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerZoneConfiguration#P#Activeprofileid#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Indicates the profile selected by the user/application.",
+                "iface": "com.qualcomm.qti.adk.audiomanager.zone_configuration",
+                "name": "ActiveProfileId",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'",
+                "path_ids": [
+                    "zone_id"
+                ],
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "type_info": {
+                    "complete_cpp_type": "uint16_t",
+                    "cpp_type": "uint16_t",
+                    "dbus_fmt": "q",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerZoneConfiguration#P#Profiles#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Details of a specific profile.",
+                "iface": "com.qualcomm.qti.adk.audiomanager.zone_configuration",
+                "name": "Profiles",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'",
+                "path_ids": [
+                    "zone_id"
+                ],
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "type_info": {
+                    "complete_cpp_type": "std::vector<ZoneConfigInfo>",
+                    "cpp_type": "ZoneConfigInfo",
+                    "dbus_fmt": "a{sv}",
+                    "is_array": true,
+                    "is_dict": false,
+                    "is_struct": true,
+                    "key_type": null
+                }
+            },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerZoneConfiguration#P#Intrai2Senabled#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "It represents the status(enabled/disabled) of Intra I2S Downmix",
+                "iface": "com.qualcomm.qti.adk.audiomanager.zone_configuration",
+                "name": "IntraI2SEnabled",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'",
+                "path_ids": [
+                    "zone_id"
+                ],
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "type_info": {
+                    "complete_cpp_type": "bool",
+                    "cpp_type": "bool",
+                    "dbus_fmt": "b",
                     "is_array": false,
                     "is_dict": false,
                     "is_struct": null,
@@ -1506,1321 +1713,19 @@
                     "key_type": null
                 }
             },
-            "#S@AdkAudiomanager#@@#I@AudiomanagerProfileConfiguration#P#Userconfigcount#": {
+            "#S@HdmiConfig#@@#I@AacConfig#P#Aacmatrixmixdown#": {
                 "access": "read",
                 "bustype": "session",
-                "description": "Indicates available user channel configuration count.",
-                "iface": "com.qualcomm.qti.adk.audiomanager.profile_configuration",
-                "name": "UserConfigCount",
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'/'profile_id'",
-                "path_ids": [
-                    "zone_id",
-                    "profile_id"
-                ],
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "type_info": {
-                    "complete_cpp_type": "uint16_t",
-                    "cpp_type": "uint16_t",
-                    "dbus_fmt": "q",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@AdkAudiomanager#@@#I@AudiomanagerProfileConfiguration#P#Activeconfigid#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Indicates id of active channel configuration",
-                "iface": "com.qualcomm.qti.adk.audiomanager.profile_configuration",
-                "name": "ActiveConfigId",
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'/'profile_id'",
-                "path_ids": [
-                    "zone_id",
-                    "profile_id"
-                ],
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "type_info": {
-                    "complete_cpp_type": "uint16_t",
-                    "cpp_type": "uint16_t",
-                    "dbus_fmt": "q",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@AdkAudiomanager#@@#I@AudiomanagerProfileConfiguration#P#Userconfigs#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Details of a specific user configuration.",
-                "iface": "com.qualcomm.qti.adk.audiomanager.profile_configuration",
-                "name": "UserConfigs",
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'/'profile_id'",
-                "path_ids": [
-                    "zone_id",
-                    "profile_id"
-                ],
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "type_info": {
-                    "complete_cpp_type": "std::vector<ProfileConfigUserConfig>",
-                    "cpp_type": "ProfileConfigUserConfig",
-                    "dbus_fmt": "a{sv}",
-                    "is_array": true,
-                    "is_dict": false,
-                    "is_struct": true,
-                    "key_type": null
-                }
-            },
-            "#S@AdkAudiomanager#@@#I@AudiomanagerZoneConfiguration#P#Profilecount#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Indicates the number of profiles available to user/application.",
-                "iface": "com.qualcomm.qti.adk.audiomanager.zone_configuration",
-                "name": "ProfileCount",
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'",
-                "path_ids": [
-                    "zone_id"
-                ],
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "type_info": {
-                    "complete_cpp_type": "uint16_t",
-                    "cpp_type": "uint16_t",
-                    "dbus_fmt": "q",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@AdkAudiomanager#@@#I@AudiomanagerZoneConfiguration#P#Activeprofileid#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Indicates the profile selected by the user/application.",
-                "iface": "com.qualcomm.qti.adk.audiomanager.zone_configuration",
-                "name": "ActiveProfileId",
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'",
-                "path_ids": [
-                    "zone_id"
-                ],
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "type_info": {
-                    "complete_cpp_type": "uint16_t",
-                    "cpp_type": "uint16_t",
-                    "dbus_fmt": "q",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@AdkAudiomanager#@@#I@AudiomanagerZoneConfiguration#P#Profiles#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Details of a specific profile.",
-                "iface": "com.qualcomm.qti.adk.audiomanager.zone_configuration",
-                "name": "Profiles",
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'",
-                "path_ids": [
-                    "zone_id"
-                ],
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "type_info": {
-                    "complete_cpp_type": "std::vector<ZoneConfigInfo>",
-                    "cpp_type": "ZoneConfigInfo",
-                    "dbus_fmt": "a{sv}",
-                    "is_array": true,
-                    "is_dict": false,
-                    "is_struct": true,
-                    "key_type": null
-                }
-            },
-            "#S@AdkAudiomanager#@@#I@AudiomanagerZoneConfiguration#P#Intrai2Senabled#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "It represents the status(enabled/disabled) of Intra I2S Downmix",
-                "iface": "com.qualcomm.qti.adk.audiomanager.zone_configuration",
-                "name": "IntraI2SEnabled",
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/zones/'zone_id'",
-                "path_ids": [
-                    "zone_id"
-                ],
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "type_info": {
-                    "complete_cpp_type": "bool",
-                    "cpp_type": "bool",
-                    "dbus_fmt": "b",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@StreamConfig#P#Decsamplfreq#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Actual decoded sampling frequency information on SPDIF stream",
-                "iface": "com.qti.loopback.stream.config",
-                "name": "DecSamplFreq",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "uint32_t",
-                    "cpp_type": "uint32_t",
-                    "dbus_fmt": "u",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@StreamConfig#P#Decchconfig#": {
-                "access": "readwrite",
-                "bustype": "session",
-                "description": "Decoded channel configuration recognition of SPDIF stream. check gst-inspect of decoder plugin for ch config",
-                "iface": "com.qti.loopback.stream.config",
-                "name": "DecChConfig",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@StreamConfig#P#Outputsamplingfrequency#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Supported frequencies for DSP processing on SPDIF source",
-                "iface": "com.qti.loopback.stream.config",
-                "name": "OutputSamplingFrequency",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "uint32_t",
-                    "cpp_type": "uint32_t",
-                    "dbus_fmt": "u",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@StreamConfig#P#Detectedformat#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Detected format on SPDIF source",
-                "iface": "com.qti.loopback.stream.config",
-                "name": "DetectedFormat",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "std::string",
-                    "cpp_type": "std::string",
-                    "dbus_fmt": "s",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#Bitrate#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "DTS/DTSHD bitrate index on SPDIF stream",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "BitRate",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#Esmatrixflag#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "ES matrix flag on SPDIF stream",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "EsMatrixFlag",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#Xchflag#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "xCh SyncWord/Framesize validity of DTS stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "XchFlag",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#X96Flag#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "96/24 validity of DTS stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "X96Flag",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#Dialoguenormalization#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Dialogue normalization info of a DTS stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "DialogueNormalization",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#Extensionmask#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Extension mask - Detail type of DTSX stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "ExtensionMask",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#Progchmask#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Channel setting for DTSX decoder and post processing on SPDIF stream",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "ProgChMask",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "uint32_t",
-                    "cpp_type": "uint32_t",
-                    "dbus_fmt": "u",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#Xllsamplerate#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "XLL sample rate of DTS stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "XllSampleRate",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#Embeddeddownmixselect#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Downmix coefficients of DTS stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "EmbeddedDownMixSelect",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#Samplerate#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Sample rate recognition of DTS stream on SPDIF stream",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "SampleRate",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "uint32_t",
-                    "cpp_type": "uint32_t",
-                    "dbus_fmt": "u",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#Streamtype#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Detail type of DTS stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "StreamType",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#Decodeinfo#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Down Mix coefficients type, Including LtRt, Including LhRh, Blind Parma stream of DTS stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "DecodeInfo",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#Corebitrate#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Bitrate value in kbps of DTS stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "CoreBitRate",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#Objectnum#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Object channel number of DTS stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "ObjectNum",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#Dialoguecontrolavailability#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Dialogue control availability for DTS stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "DialogueControlAvailability",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#Analogcompensationgain#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Gain adjustment of DTS stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "AnalogCompensationGain",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#Drcpercent#": {
-                "access": "readwrite",
-                "bustype": "session",
-                "description": "Dynamic range control percent of DTS stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "DrcPercent",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#Spkrout#": {
-                "access": "write",
-                "bustype": "session",
-                "description": "Decode Channel configuration speaker out of SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "spkrout",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#SetDialogcontrol#": {
-                "access": "write",
-                "bustype": "session",
-                "description": "Boost dialog objects for SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "set_dialogcontrol",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#GetDialogcontrol#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Dialog objects status of SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "get_dialogcontrol",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#EnableDirectmode#": {
-                "access": "write",
-                "bustype": "session",
-                "description": " configure the spatial remapper to produce the originally-encoded channel layout of SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "enable_directmode",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#DisableDirectmode#": {
-                "access": "write",
-                "bustype": "session",
-                "description": "convert thecontent to the selected output channel configuration,                 regardless of what the source configuration is of SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "disable_directmode",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#EnableBlindparma#": {
-                "access": "write",
-                "bustype": "session",
-                "description": "enables the blind PARMA(Neural:X)of direct mode of SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "enable_blindparma",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#DisableBlindparma#": {
-                "access": "write",
-                "bustype": "session",
-                "description": "disable Neural:X upmix of direct mode operation of SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "disable_blindparma",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#EsMatrix#": {
-                "access": "write",
-                "bustype": "session",
-                "description": "Set Es Matrix of SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "es_matrix",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#EnableAnalogCompensation#": {
-                "access": "write",
-                "bustype": "session",
-                "description": "Enable additional attenuation to be applied on SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "enable_analog_compensation",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#SetAnalogcompmaxUsergain#": {
-                "access": "write",
-                "bustype": "session",
-                "description": "Set the amount of attenuation to be applied on SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "set_analogcompmax_usergain",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DtsxConfig#P#Drcmode#": {
-                "access": "readwrite",
-                "bustype": "session",
-                "description": "DRCMode for DTSX stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DTSX.config",
-                "name": "DrcMode",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "std::vector<int32_t>",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "ai",
-                    "is_array": true,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DdpConfig#P#Streamtype#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Detail type of Dolby stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "name": "StreamType",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "std::string",
-                    "cpp_type": "std::string",
-                    "dbus_fmt": "s",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DdpConfig#P#Surroundex#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "SurroundEx: yes/no of Dolby stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "name": "SurroundEx",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DdpConfig#P#Dualmono#": {
-                "access": "readwrite",
-                "bustype": "session",
-                "description": "Dual mono recognition of Dolby stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "name": "DualMono",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DdpConfig#P#Karaoke#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Karaoke availability of Dolby stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "name": "Karaoke",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DdpConfig#P#Centerdownmixlevel#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Center downmix level of Dolby stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "name": "CenterDownmixLevel",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DdpConfig#P#Surrounddownmixlevel#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Surround downmix level of Dolby stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "name": "SurroundDownmixLevel",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DdpConfig#P#Dialoguenormalization#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Dialogue normalization info of Dolby stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "name": "DialogueNormalization",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DdpConfig#P#Audiocodingmode#": {
-                "access": "read",
-                "bustype": "session",
-                "description": null,
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "name": "AudioCodingMode",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DdpConfig#P#Lfeon#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Lfe on: yes/no of Dolby stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "name": "LfeOn",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DdpConfig#P#Customchmap#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Custom channel map of DDP stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "name": "CustomChMap",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "uint32_t",
-                    "cpp_type": "uint32_t",
-                    "dbus_fmt": "u",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DdpConfig#P#Bitrate#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "AC3 bitrate of Dolby stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "name": "BitRate",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DdpConfig#P#Drcmode#": {
-                "access": "readwrite",
-                "bustype": "session",
-                "description": "Dynamic Range Control of Dolby stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "name": "DrcMode",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "std::vector<int32_t>",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "ai",
-                    "is_array": true,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DdpConfig#P#Decchconfig#": {
-                "access": "readwrite",
-                "bustype": "session",
-                "description": "Decoded channel configuration of DDP stream",
-                "iface": "com.qti.loopback.stream.DDP.config",
-                "name": "DecChConfig",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@MatConfig#P#Streamtype#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Detail type of MAT stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "name": "StreamType",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "std::string",
-                    "cpp_type": "std::string",
-                    "dbus_fmt": "s",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@MatConfig#P#Gainrequired#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Required gain of MAT stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "name": "GainRequired",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@MatConfig#P#Fbbch#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Combination of FBB channels of MAT stream of SPDIF source",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "name": "FbbCh",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "uint32_t",
-                    "cpp_type": "uint32_t",
-                    "dbus_fmt": "u",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@MatConfig#P#Fbach#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Fba Channel summary of MAT stream of SPDIF source",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "name": "FbaCh",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "uint32_t",
-                    "cpp_type": "uint32_t",
-                    "dbus_fmt": "u",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@MatConfig#P#Fbasurroundch#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "FBA channel assignment used for extracting surround EX of MAT stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "name": "FbaSurroundCh",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@MatConfig#P#Fbadialoguenormalization#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Dialogue normalization info of FBA MAT stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "name": "FbaDialogueNormalization",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@MatConfig#P#Truehdsync#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "True HD stream type recognition",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "name": "TrueHdSync",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "uint32_t",
-                    "cpp_type": "uint32_t",
-                    "dbus_fmt": "u",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@MatConfig#P#Drcmode#": {
-                "access": "readwrite",
-                "bustype": "session",
-                "description": "DRCMode for MAT stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.MAT.config",
-                "name": "DrcMode",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "std::vector<int32_t>",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "ai",
-                    "is_array": true,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@PcmConfig#P#Chconfig#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "PCM contents channel configuration on SPDIF source",
-                "iface": "com.qti.loopback.stream.PCM.config",
-                "name": "ChConfig",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "std::string",
-                    "cpp_type": "std::string",
-                    "dbus_fmt": "s",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@PcmConfig#P#Samplingrate#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Decode sampling frequency of PCM stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.PCM.config",
-                "name": "SamplingRate",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "uint32_t",
-                    "cpp_type": "uint32_t",
-                    "dbus_fmt": "u",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DsdConfig#P#Chconfig#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "DSD contents channel configuration on SPDIF source",
-                "iface": "com.qti.loopback.stream.DSD.config",
-                "name": "ChConfig",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DsdConfig#P#Samplingrate#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "Decode sampling frequency of DSD stream on SPDIF source",
-                "iface": "com.qti.loopback.stream.DSD.config",
-                "name": "SamplingRate",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "uint32_t",
-                    "cpp_type": "uint32_t",
-                    "dbus_fmt": "u",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DsdConfig#P#Dsdtype#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "DSD stream type on SPDIF source",
-                "iface": "com.qti.loopback.stream.DSD.config",
-                "name": "DSDType",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "uint32_t",
-                    "cpp_type": "uint32_t",
-                    "dbus_fmt": "u",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DapConfig#P#Dlbsurroundmode#": {
-                "access": "write",
-                "bustype": "session",
-                "description": "Set dolby surround mode on SPDIF source",
-                "iface": "com.qti.loopback.stream.DAP.config",
-                "name": "DlbSurroundMode",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "bool",
-                    "cpp_type": "bool",
-                    "dbus_fmt": "b",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@DapConfig#P#Dlbsurroundcenterspread#": {
-                "access": "write",
-                "bustype": "session",
-                "description": "Set Dolby surround center spread on SPDIF source",
-                "iface": "com.qti.loopback.stream.DAP.config",
-                "name": "DlbSurroundCenterSpread",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
-                "type_info": {
-                    "complete_cpp_type": "bool",
-                    "cpp_type": "bool",
-                    "dbus_fmt": "b",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@SpdifConfig#@@#I@AacConfig#P#Aacdualmonochannelmode#": {
-                "access": "readwrite",
-                "bustype": "session",
-                "description": "AAC dualmono channel info on SPDIF source",
+                "description": "AAC matrix mixdown info on HDMI source",
                 "iface": "com.qti.loopback.stream.AAC.config",
-                "name": "AacDualMonoChannelMode",
+                "name": "AacMatrixMixDown",
                 "obj_path": "/com/qti/loopback/stream/config",
-                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "svc": "com.qti.loopback.stream.HDMI.config",
                 "type_info": {
-                    "complete_cpp_type": "int32_t",
-                    "cpp_type": "int32_t",
-                    "dbus_fmt": "i",
+                    "complete_cpp_type": "HdmiConfigAacMatrixMixDown",
+                    "cpp_type": "HdmiConfigAacMatrixMixDown",
+                    "dbus_fmt": "a{sv}",
                     "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#P#Currentsource#": {
-                "access": "readwrite",
-                "bustype": "session",
-                "description": "Current active source",
-                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
-                "name": "CurrentSource",
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "type_info": {
-                    "complete_cpp_type": "std::string",
-                    "cpp_type": "std::string",
-                    "dbus_fmt": "s",
-                    "is_array": false,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#P#Currentsinks#": {
-                "access": "readwrite",
-                "bustype": "session",
-                "description": "Current active sinks",
-                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
-                "name": "CurrentSinks",
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "type_info": {
-                    "complete_cpp_type": "std::vector<std::string>",
-                    "cpp_type": "std::string",
-                    "dbus_fmt": "as",
-                    "is_array": true,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#P#Availablesources#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "All available sources on the system",
-                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
-                "name": "AvailableSources",
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "type_info": {
-                    "complete_cpp_type": "std::vector<std::string>",
-                    "cpp_type": "std::string",
-                    "dbus_fmt": "as",
-                    "is_array": true,
-                    "is_dict": false,
-                    "is_struct": null,
-                    "key_type": null
-                }
-            },
-            "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#P#Availablesinks#": {
-                "access": "read",
-                "bustype": "session",
-                "description": "All available sinks on the system",
-                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
-                "name": "AvailableSinks",
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
-                "svc": "com.qualcomm.qti.adk.audiomanager",
-                "type_info": {
-                    "complete_cpp_type": "std::vector<std::string>",
-                    "cpp_type": "std::string",
-                    "dbus_fmt": "as",
-                    "is_array": true,
                     "is_dict": false,
                     "is_struct": null,
                     "key_type": null
@@ -4106,116 +3011,1260 @@
                     "is_struct": null,
                     "key_type": null
                 }
-            }
-        },
-        "methods": {
-            "#S@AdkAudiomanager#@@#I@AudiomanagerBassboost#M#Enable#": {
+            },
+            "#S@SpdifConfig#@@#I@StreamConfig#P#Decsamplfreq#": {
+                "access": "read",
                 "bustype": "session",
-                "description": "Set status of the bassboost effect on the system",
+                "description": "Actual decoded sampling frequency information on SPDIF stream",
+                "iface": "com.qti.loopback.stream.config",
+                "name": "DecSamplFreq",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "uint32_t",
+                    "cpp_type": "uint32_t",
+                    "dbus_fmt": "u",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@StreamConfig#P#Decchconfig#": {
+                "access": "readwrite",
+                "bustype": "session",
+                "description": "Decoded channel configuration recognition of SPDIF stream. check gst-inspect of decoder plugin for ch config",
+                "iface": "com.qti.loopback.stream.config",
+                "name": "DecChConfig",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@StreamConfig#P#Outputsamplingfrequency#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Supported frequencies for DSP processing on SPDIF source",
+                "iface": "com.qti.loopback.stream.config",
+                "name": "OutputSamplingFrequency",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "uint32_t",
+                    "cpp_type": "uint32_t",
+                    "dbus_fmt": "u",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@StreamConfig#P#Detectedformat#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Detected format on SPDIF source",
+                "iface": "com.qti.loopback.stream.config",
+                "name": "DetectedFormat",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "std::string",
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "s",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Bitrate#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "DTS/DTSHD bitrate index on SPDIF stream",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "BitRate",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Esmatrixflag#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "ES matrix flag on SPDIF stream",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "EsMatrixFlag",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Xchflag#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "xCh SyncWord/Framesize validity of DTS stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "XchFlag",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#X96Flag#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "96/24 validity of DTS stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "X96Flag",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Dialoguenormalization#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Dialogue normalization info of a DTS stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "DialogueNormalization",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Extensionmask#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Extension mask - Detail type of DTSX stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "ExtensionMask",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Progchmask#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Channel setting for DTSX decoder and post processing on SPDIF stream",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "ProgChMask",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "uint32_t",
+                    "cpp_type": "uint32_t",
+                    "dbus_fmt": "u",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Xllsamplerate#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "XLL sample rate of DTS stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "XllSampleRate",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Embeddeddownmixselect#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Downmix coefficients of DTS stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "EmbeddedDownMixSelect",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Samplerate#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Sample rate recognition of DTS stream on SPDIF stream",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "SampleRate",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "uint32_t",
+                    "cpp_type": "uint32_t",
+                    "dbus_fmt": "u",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Streamtype#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Detail type of DTS stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "StreamType",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Decodeinfo#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Down Mix coefficients type, Including LtRt, Including LhRh, Blind Parma stream of DTS stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "DecodeInfo",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Corebitrate#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Bitrate value in kbps of DTS stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "CoreBitRate",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Objectnum#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Object channel number of DTS stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "ObjectNum",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Dialoguecontrolavailability#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Dialogue control availability for DTS stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "DialogueControlAvailability",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Analogcompensationgain#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Gain adjustment of DTS stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "AnalogCompensationGain",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Drcpercent#": {
+                "access": "readwrite",
+                "bustype": "session",
+                "description": "Dynamic range control percent of DTS stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "DrcPercent",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Spkrout#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Decode Channel configuration speaker out of SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "spkrout",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#SetDialogcontrol#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Boost dialog objects for SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "set_dialogcontrol",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#GetDialogcontrol#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Dialog objects status of SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "get_dialogcontrol",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#EnableDirectmode#": {
+                "access": "write",
+                "bustype": "session",
+                "description": " configure the spatial remapper to produce the originally-encoded channel layout of SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "enable_directmode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#DisableDirectmode#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "convert thecontent to the selected output channel configuration,                 regardless of what the source configuration is of SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "disable_directmode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#EnableBlindparma#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "enables the blind PARMA(Neural:X)of direct mode of SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "enable_blindparma",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#DisableBlindparma#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "disable Neural:X upmix of direct mode operation of SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "disable_blindparma",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#EsMatrix#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Set Es Matrix of SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "es_matrix",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#EnableAnalogCompensation#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Enable additional attenuation to be applied on SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "enable_analog_compensation",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#SetAnalogcompmaxUsergain#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Set the amount of attenuation to be applied on SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "set_analogcompmax_usergain",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DtsxConfig#P#Drcmode#": {
+                "access": "readwrite",
+                "bustype": "session",
+                "description": "DRCMode for DTSX stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DTSX.config",
+                "name": "DrcMode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "std::vector<int32_t>",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "ai",
+                    "is_array": true,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DdpConfig#P#Streamtype#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Detail type of Dolby stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "StreamType",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "std::string",
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "s",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DdpConfig#P#Surroundex#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "SurroundEx: yes/no of Dolby stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "SurroundEx",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DdpConfig#P#Dualmono#": {
+                "access": "readwrite",
+                "bustype": "session",
+                "description": "Dual mono recognition of Dolby stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "DualMono",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DdpConfig#P#Karaoke#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Karaoke availability of Dolby stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "Karaoke",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DdpConfig#P#Centerdownmixlevel#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Center downmix level of Dolby stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "CenterDownmixLevel",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DdpConfig#P#Surrounddownmixlevel#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Surround downmix level of Dolby stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "SurroundDownmixLevel",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DdpConfig#P#Dialoguenormalization#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Dialogue normalization info of Dolby stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "DialogueNormalization",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DdpConfig#P#Audiocodingmode#": {
+                "access": "read",
+                "bustype": "session",
+                "description": null,
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "AudioCodingMode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DdpConfig#P#Lfeon#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Lfe on: yes/no of Dolby stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "LfeOn",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DdpConfig#P#Customchmap#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Custom channel map of DDP stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "CustomChMap",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "uint32_t",
+                    "cpp_type": "uint32_t",
+                    "dbus_fmt": "u",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DdpConfig#P#Bitrate#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "AC3 bitrate of Dolby stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "BitRate",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DdpConfig#P#Drcmode#": {
+                "access": "readwrite",
+                "bustype": "session",
+                "description": "Dynamic Range Control of Dolby stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "DrcMode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "std::vector<int32_t>",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "ai",
+                    "is_array": true,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DdpConfig#P#Decchconfig#": {
+                "access": "readwrite",
+                "bustype": "session",
+                "description": "Decoded channel configuration of DDP stream",
+                "iface": "com.qti.loopback.stream.DDP.config",
+                "name": "DecChConfig",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@MatConfig#P#Streamtype#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Detail type of MAT stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "StreamType",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "std::string",
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "s",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@MatConfig#P#Gainrequired#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Required gain of MAT stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "GainRequired",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@MatConfig#P#Fbbch#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Combination of FBB channels of MAT stream of SPDIF source",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "FbbCh",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "uint32_t",
+                    "cpp_type": "uint32_t",
+                    "dbus_fmt": "u",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@MatConfig#P#Fbach#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Fba Channel summary of MAT stream of SPDIF source",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "FbaCh",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "uint32_t",
+                    "cpp_type": "uint32_t",
+                    "dbus_fmt": "u",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@MatConfig#P#Fbasurroundch#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "FBA channel assignment used for extracting surround EX of MAT stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "FbaSurroundCh",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@MatConfig#P#Fbadialoguenormalization#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Dialogue normalization info of FBA MAT stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "FbaDialogueNormalization",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@MatConfig#P#Truehdsync#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "True HD stream type recognition",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "TrueHdSync",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "uint32_t",
+                    "cpp_type": "uint32_t",
+                    "dbus_fmt": "u",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@MatConfig#P#Drcmode#": {
+                "access": "readwrite",
+                "bustype": "session",
+                "description": "DRCMode for MAT stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.MAT.config",
+                "name": "DrcMode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "std::vector<int32_t>",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "ai",
+                    "is_array": true,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@PcmConfig#P#Chconfig#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "PCM contents channel configuration on SPDIF source",
+                "iface": "com.qti.loopback.stream.PCM.config",
+                "name": "ChConfig",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "std::string",
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "s",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@PcmConfig#P#Samplingrate#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Decode sampling frequency of PCM stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.PCM.config",
+                "name": "SamplingRate",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "uint32_t",
+                    "cpp_type": "uint32_t",
+                    "dbus_fmt": "u",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DsdConfig#P#Chconfig#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "DSD contents channel configuration on SPDIF source",
+                "iface": "com.qti.loopback.stream.DSD.config",
+                "name": "ChConfig",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DsdConfig#P#Samplingrate#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "Decode sampling frequency of DSD stream on SPDIF source",
+                "iface": "com.qti.loopback.stream.DSD.config",
+                "name": "SamplingRate",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "uint32_t",
+                    "cpp_type": "uint32_t",
+                    "dbus_fmt": "u",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DsdConfig#P#Dsdtype#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "DSD stream type on SPDIF source",
+                "iface": "com.qti.loopback.stream.DSD.config",
+                "name": "DSDType",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "uint32_t",
+                    "cpp_type": "uint32_t",
+                    "dbus_fmt": "u",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DapConfig#P#Dlbsurroundmode#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Set dolby surround mode on SPDIF source",
+                "iface": "com.qti.loopback.stream.DAP.config",
+                "name": "DlbSurroundMode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "bool",
+                    "cpp_type": "bool",
+                    "dbus_fmt": "b",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@DapConfig#P#Dlbsurroundcenterspread#": {
+                "access": "write",
+                "bustype": "session",
+                "description": "Set Dolby surround center spread on SPDIF source",
+                "iface": "com.qti.loopback.stream.DAP.config",
+                "name": "DlbSurroundCenterSpread",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "bool",
+                    "cpp_type": "bool",
+                    "dbus_fmt": "b",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@AacConfig#P#Aacdualmonochannelmode#": {
+                "access": "readwrite",
+                "bustype": "session",
+                "description": "AAC dualmono channel info on SPDIF source",
+                "iface": "com.qti.loopback.stream.AAC.config",
+                "name": "AacDualMonoChannelMode",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "int32_t",
+                    "cpp_type": "int32_t",
+                    "dbus_fmt": "i",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@SpdifConfig#@@#I@AacConfig#P#Aacmatrixmixdown#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "AAC matrix mixdown info on SPDIF source",
+                "iface": "com.qti.loopback.stream.AAC.config",
+                "name": "AacMatrixMixDown",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "svc": "com.qti.loopback.stream.SPDIF.config",
+                "type_info": {
+                    "complete_cpp_type": "SpdifConfigAacMatrixMixDown",
+                    "cpp_type": "SpdifConfigAacMatrixMixDown",
+                    "dbus_fmt": "a{sv}",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerBassboost#P#Enabled#": {
+                "access": "readwrite",
+                "bustype": "session",
+                "description": "Current status of the bassboost effect",
                 "iface": "com.qualcomm.qti.adk.audiomanager.bassboost",
-                "in_args": {
-                    "Enable": {
-                        "type_info": {
-                            "complete_cpp_type": "uint16_t",
-                            "cpp_type": "uint16_t",
-                            "dbus_fmt": "q",
-                            "is_array": false,
-                            "is_dict": false,
-                            "is_struct": null,
-                            "key_type": null
-                        }
-                    }
-                },
-                "in_order": [
-                    "Enable"
-                ],
-                "name": "Enable",
+                "name": "Enabled",
                 "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
-                "out_args": {},
-                "out_order": [],
                 "path_ids": [
                     "uuid"
                 ],
-                "svc": "com.qualcomm.qti.adk.audiomanager"
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "type_info": {
+                    "complete_cpp_type": "bool",
+                    "cpp_type": "bool",
+                    "dbus_fmt": "b",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
             },
-            "#S@HdmiConfig#@@#I@StreamConfig#M#DecRestart#": {
+            "#S@AdkAudiomanager#@@#I@AudiomanagerBassboost#P#Range#": {
+                "access": "read",
                 "bustype": "session",
-                "description": "Select the decoder to restart for a HDMI stream",
-                "iface": "com.qti.loopback.stream.config",
-                "in_args": {
-                    "Format": {
-                        "type_info": {
-                            "complete_cpp_type": "std::string",
-                            "cpp_type": "std::string",
-                            "dbus_fmt": "s",
-                            "is_array": false,
-                            "is_dict": false,
-                            "is_struct": null,
-                            "key_type": null
-                        }
-                    }
-                },
-                "in_order": [
-                    "Format"
+                "description": "Range of bassboost strength",
+                "iface": "com.qualcomm.qti.adk.audiomanager.bassboost",
+                "name": "Range",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "path_ids": [
+                    "uuid"
                 ],
-                "name": "DecRestart",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "out_args": {},
-                "out_order": [],
-                "svc": "com.qti.loopback.stream.HDMI.config"
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "type_info": {
+                    "complete_cpp_type": "BassboostRange",
+                    "cpp_type": "BassboostRange",
+                    "dbus_fmt": "a{sv}",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
             },
-            "#S@HdmiConfig#@@#I@StreamConfig#M#DSDPath#": {
+            "#S@AdkAudiomanager#@@#I@AudiomanagerBassboost#P#Strength#": {
+                "access": "readwrite",
                 "bustype": "session",
-                "description": "Selection of Native/Non-Native DSD decoding for a HDMI stream",
-                "iface": "com.qti.loopback.stream.config",
-                "in_args": {
-                    "DsdChosenPath": {
-                        "type_info": {
-                            "complete_cpp_type": "std::string",
-                            "cpp_type": "std::string",
-                            "dbus_fmt": "s",
-                            "is_array": false,
-                            "is_dict": false,
-                            "is_struct": null,
-                            "key_type": null
-                        }
-                    }
-                },
-                "in_order": [
-                    "DsdChosenPath"
+                "description": "Current strength of bassboost effect",
+                "iface": "com.qualcomm.qti.adk.audiomanager.bassboost",
+                "name": "Strength",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "path_ids": [
+                    "uuid"
                 ],
-                "name": "DSDPath",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "out_args": {},
-                "out_order": [],
-                "svc": "com.qti.loopback.stream.HDMI.config"
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "type_info": {
+                    "complete_cpp_type": "uint16_t",
+                    "cpp_type": "uint16_t",
+                    "dbus_fmt": "q",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
             },
-            "#S@AdkAudiomanager#@@#I@AudiomanagerEffects#M#ListEffects#": {
+            "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#P#Currentsource#": {
+                "access": "readwrite",
                 "bustype": "session",
-                "description": "List all the effects supported on the system",
-                "iface": "com.qualcomm.qti.adk.audiomanager.effects",
-                "in_args": {},
-                "in_order": [],
-                "name": "ListEffects",
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects",
-                "out_args": {
-                    "ListEffects": {
-                        "type_info": {
-                            "complete_cpp_type": "std::unordered_map<std::string, std::string>",
-                            "cpp_type": "std::string",
-                            "dbus_fmt": "a{ss}",
-                            "is_array": true,
-                            "is_dict": true,
-                            "is_struct": null,
-                            "key_type": "std::string"
-                        }
-                    }
-                },
-                "out_order": [
-                    "ListEffects"
-                ],
-                "svc": "com.qualcomm.qti.adk.audiomanager"
+                "description": "Current active source",
+                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
+                "name": "CurrentSource",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "type_info": {
+                    "complete_cpp_type": "std::string",
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "s",
+                    "is_array": false,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
             },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#P#Currentsinks#": {
+                "access": "readwrite",
+                "bustype": "session",
+                "description": "Current active sinks",
+                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
+                "name": "CurrentSinks",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "type_info": {
+                    "complete_cpp_type": "std::vector<std::string>",
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "as",
+                    "is_array": true,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#P#Availablesources#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "All available sources on the system",
+                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
+                "name": "AvailableSources",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "type_info": {
+                    "complete_cpp_type": "std::vector<std::string>",
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "as",
+                    "is_array": true,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#P#Availablesinks#": {
+                "access": "read",
+                "bustype": "session",
+                "description": "All available sinks on the system",
+                "iface": "com.qualcomm.qti.adk.audiomanager.device_controller",
+                "name": "AvailableSinks",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/device_controller",
+                "svc": "com.qualcomm.qti.adk.audiomanager",
+                "type_info": {
+                    "complete_cpp_type": "std::vector<std::string>",
+                    "cpp_type": "std::string",
+                    "dbus_fmt": "as",
+                    "is_array": true,
+                    "is_dict": false,
+                    "is_struct": null,
+                    "key_type": null
+                }
+            }
+        },
+        "methods": {
             "#S@AdkAudiomanager#@@#I@AudiomanagerProfileConfiguration#M#SetConfig#": {
                 "bustype": "session",
                 "description": "Sets the config to given channel configuration id.",
@@ -4304,9 +4353,9 @@
                 ],
                 "svc": "com.qualcomm.qti.adk.audiomanager"
             },
-            "#S@SpdifConfig#@@#I@StreamConfig#M#DecRestart#": {
+            "#S@HdmiConfig#@@#I@StreamConfig#M#DecRestart#": {
                 "bustype": "session",
-                "description": "Select the decoder to restart for a SPDIF stream",
+                "description": "Select the decoder to restart for a HDMI stream",
                 "iface": "com.qti.loopback.stream.config",
                 "in_args": {
                     "Format": {
@@ -4328,11 +4377,11 @@
                 "obj_path": "/com/qti/loopback/stream/config",
                 "out_args": {},
                 "out_order": [],
-                "svc": "com.qti.loopback.stream.SPDIF.config"
+                "svc": "com.qti.loopback.stream.HDMI.config"
             },
-            "#S@SpdifConfig#@@#I@StreamConfig#M#DSDPath#": {
+            "#S@HdmiConfig#@@#I@StreamConfig#M#DSDPath#": {
                 "bustype": "session",
-                "description": "Selection of Native/Non-Native DSD decoding for a SPDIF stream",
+                "description": "Selection of Native/Non-Native DSD decoding for a HDMI stream",
                 "iface": "com.qti.loopback.stream.config",
                 "in_args": {
                     "DsdChosenPath": {
@@ -4354,7 +4403,7 @@
                 "obj_path": "/com/qti/loopback/stream/config",
                 "out_args": {},
                 "out_order": [],
-                "svc": "com.qti.loopback.stream.SPDIF.config"
+                "svc": "com.qti.loopback.stream.HDMI.config"
             },
             "#S@AdkAudiomanager#@@#I@AudiomanagerEqualizer#M#Enable#": {
                 "bustype": "session",
@@ -4457,86 +4506,31 @@
                 ],
                 "svc": "com.qualcomm.qti.adk.audiomanager"
             },
-            "#S@AdkAudiomanager#@@#I@AudiomanagerPresetreverb#M#Enable#": {
+            "#S@AdkAudiomanager#@@#I@AudiomanagerEffects#M#ListEffects#": {
                 "bustype": "session",
-                "description": "Set status of the preset reverb effect",
-                "iface": "com.qualcomm.qti.adk.audiomanager.presetreverb",
-                "in_args": {
-                    "Enable": {
+                "description": "List all the effects supported on the system",
+                "iface": "com.qualcomm.qti.adk.audiomanager.effects",
+                "in_args": {},
+                "in_order": [],
+                "name": "ListEffects",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects",
+                "out_args": {
+                    "ListEffects": {
                         "type_info": {
-                            "complete_cpp_type": "std::string",
+                            "complete_cpp_type": "std::unordered_map<std::string, std::string>",
                             "cpp_type": "std::string",
-                            "dbus_fmt": "s",
-                            "is_array": false,
-                            "is_dict": false,
+                            "dbus_fmt": "a{ss}",
+                            "is_array": true,
+                            "is_dict": true,
                             "is_struct": null,
-                            "key_type": null
+                            "key_type": "std::string"
                         }
                     }
                 },
-                "in_order": [
-                    "Enable"
-                ],
-                "name": "Enable",
-                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
-                "out_args": {},
-                "out_order": [],
-                "path_ids": [
-                    "uuid"
+                "out_order": [
+                    "ListEffects"
                 ],
                 "svc": "com.qualcomm.qti.adk.audiomanager"
-            },
-            "#S@LineinConfig#@@#I@StreamConfig#M#DecRestart#": {
-                "bustype": "session",
-                "description": "Select the decoder to restart for a LINEIN stream",
-                "iface": "com.qti.loopback.stream.config",
-                "in_args": {
-                    "Format": {
-                        "type_info": {
-                            "complete_cpp_type": "std::string",
-                            "cpp_type": "std::string",
-                            "dbus_fmt": "s",
-                            "is_array": false,
-                            "is_dict": false,
-                            "is_struct": null,
-                            "key_type": null
-                        }
-                    }
-                },
-                "in_order": [
-                    "Format"
-                ],
-                "name": "DecRestart",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "out_args": {},
-                "out_order": [],
-                "svc": "com.qti.loopback.stream.LINEIN.config"
-            },
-            "#S@LineinConfig#@@#I@StreamConfig#M#DSDPath#": {
-                "bustype": "session",
-                "description": "Selection of Native/Non-Native DSD decoding for a LINEIN stream",
-                "iface": "com.qti.loopback.stream.config",
-                "in_args": {
-                    "DsdChosenPath": {
-                        "type_info": {
-                            "complete_cpp_type": "std::string",
-                            "cpp_type": "std::string",
-                            "dbus_fmt": "s",
-                            "is_array": false,
-                            "is_dict": false,
-                            "is_struct": null,
-                            "key_type": null
-                        }
-                    }
-                },
-                "in_order": [
-                    "DsdChosenPath"
-                ],
-                "name": "DSDPath",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "out_args": {},
-                "out_order": [],
-                "svc": "com.qti.loopback.stream.LINEIN.config"
             },
             "#S@QahwModule#@@#I@QahwModule#M#StartCompressStream#": {
                 "bustype": "address",
@@ -4629,6 +4623,168 @@
                     "source"
                 ],
                 "svc": "org.PulseAudio.Ext.Qahw.Module"
+            },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerPresetreverb#M#Enable#": {
+                "bustype": "session",
+                "description": "Set status of the preset reverb effect",
+                "iface": "com.qualcomm.qti.adk.audiomanager.presetreverb",
+                "in_args": {
+                    "Enable": {
+                        "type_info": {
+                            "complete_cpp_type": "std::string",
+                            "cpp_type": "std::string",
+                            "dbus_fmt": "s",
+                            "is_array": false,
+                            "is_dict": false,
+                            "is_struct": null,
+                            "key_type": null
+                        }
+                    }
+                },
+                "in_order": [
+                    "Enable"
+                ],
+                "name": "Enable",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "out_args": {},
+                "out_order": [],
+                "path_ids": [
+                    "uuid"
+                ],
+                "svc": "com.qualcomm.qti.adk.audiomanager"
+            },
+            "#S@LineinConfig#@@#I@StreamConfig#M#DecRestart#": {
+                "bustype": "session",
+                "description": "Select the decoder to restart for a LINEIN stream",
+                "iface": "com.qti.loopback.stream.config",
+                "in_args": {
+                    "Format": {
+                        "type_info": {
+                            "complete_cpp_type": "std::string",
+                            "cpp_type": "std::string",
+                            "dbus_fmt": "s",
+                            "is_array": false,
+                            "is_dict": false,
+                            "is_struct": null,
+                            "key_type": null
+                        }
+                    }
+                },
+                "in_order": [
+                    "Format"
+                ],
+                "name": "DecRestart",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "out_args": {},
+                "out_order": [],
+                "svc": "com.qti.loopback.stream.LINEIN.config"
+            },
+            "#S@LineinConfig#@@#I@StreamConfig#M#DSDPath#": {
+                "bustype": "session",
+                "description": "Selection of Native/Non-Native DSD decoding for a LINEIN stream",
+                "iface": "com.qti.loopback.stream.config",
+                "in_args": {
+                    "DsdChosenPath": {
+                        "type_info": {
+                            "complete_cpp_type": "std::string",
+                            "cpp_type": "std::string",
+                            "dbus_fmt": "s",
+                            "is_array": false,
+                            "is_dict": false,
+                            "is_struct": null,
+                            "key_type": null
+                        }
+                    }
+                },
+                "in_order": [
+                    "DsdChosenPath"
+                ],
+                "name": "DSDPath",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "out_args": {},
+                "out_order": [],
+                "svc": "com.qti.loopback.stream.LINEIN.config"
+            },
+            "#S@SpdifConfig#@@#I@StreamConfig#M#DecRestart#": {
+                "bustype": "session",
+                "description": "Select the decoder to restart for a SPDIF stream",
+                "iface": "com.qti.loopback.stream.config",
+                "in_args": {
+                    "Format": {
+                        "type_info": {
+                            "complete_cpp_type": "std::string",
+                            "cpp_type": "std::string",
+                            "dbus_fmt": "s",
+                            "is_array": false,
+                            "is_dict": false,
+                            "is_struct": null,
+                            "key_type": null
+                        }
+                    }
+                },
+                "in_order": [
+                    "Format"
+                ],
+                "name": "DecRestart",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "out_args": {},
+                "out_order": [],
+                "svc": "com.qti.loopback.stream.SPDIF.config"
+            },
+            "#S@SpdifConfig#@@#I@StreamConfig#M#DSDPath#": {
+                "bustype": "session",
+                "description": "Selection of Native/Non-Native DSD decoding for a SPDIF stream",
+                "iface": "com.qti.loopback.stream.config",
+                "in_args": {
+                    "DsdChosenPath": {
+                        "type_info": {
+                            "complete_cpp_type": "std::string",
+                            "cpp_type": "std::string",
+                            "dbus_fmt": "s",
+                            "is_array": false,
+                            "is_dict": false,
+                            "is_struct": null,
+                            "key_type": null
+                        }
+                    }
+                },
+                "in_order": [
+                    "DsdChosenPath"
+                ],
+                "name": "DSDPath",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "out_args": {},
+                "out_order": [],
+                "svc": "com.qti.loopback.stream.SPDIF.config"
+            },
+            "#S@AdkAudiomanager#@@#I@AudiomanagerBassboost#M#Enable#": {
+                "bustype": "session",
+                "description": "Set status of the bassboost effect on the system",
+                "iface": "com.qualcomm.qti.adk.audiomanager.bassboost",
+                "in_args": {
+                    "Enable": {
+                        "type_info": {
+                            "complete_cpp_type": "uint16_t",
+                            "cpp_type": "uint16_t",
+                            "dbus_fmt": "q",
+                            "is_array": false,
+                            "is_dict": false,
+                            "is_struct": null,
+                            "key_type": null
+                        }
+                    }
+                },
+                "in_order": [
+                    "Enable"
+                ],
+                "name": "Enable",
+                "obj_path": "/com/qualcomm/qti/adk/audiomanager/effects/'uuid'",
+                "out_args": {},
+                "out_order": [],
+                "path_ids": [
+                    "uuid"
+                ],
+                "svc": "com.qualcomm.qti.adk.audiomanager"
             }
         },
         "signals": {
@@ -4666,40 +4822,6 @@
                 "order": [],
                 "svc": "com.qti.loopback.stream.HDMI.config"
             },
-            "#S@SpdifConfig#@@#I@StreamConfig#S#DetectedFormat#": {
-                "args": {
-                    "DetectedFormat": {
-                        "type_info": {
-                            "complete_cpp_type": "std::string",
-                            "cpp_type": "std::string",
-                            "dbus_fmt": "s",
-                            "is_array": false,
-                            "is_dict": false,
-                            "is_struct": null,
-                            "key_type": null
-                        }
-                    }
-                },
-                "bustype": "session",
-                "description": "Signal for the detected format of a SPDIF stream",
-                "iface": "com.qti.loopback.stream.config",
-                "name": "DetectedFormat",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "order": [
-                    "DetectedFormat"
-                ],
-                "svc": "com.qti.loopback.stream.SPDIF.config"
-            },
-            "#S@SpdifConfig#@@#I@StreamConfig#S#AacDualMono#": {
-                "args": {},
-                "bustype": "session",
-                "description": "Signal for detection of AAC dualmono stream",
-                "iface": "com.qti.loopback.stream.config",
-                "name": "AacDualMono",
-                "obj_path": "/com/qti/loopback/stream/config",
-                "order": [],
-                "svc": "com.qti.loopback.stream.SPDIF.config"
-            },
             "#S@LineinConfig#@@#I@StreamConfig#S#DetectedFormat#": {
                 "args": {
                     "DetectedFormat": {
@@ -4733,6 +4855,40 @@
                 "obj_path": "/com/qti/loopback/stream/config",
                 "order": [],
                 "svc": "com.qti.loopback.stream.LINEIN.config"
+            },
+            "#S@SpdifConfig#@@#I@StreamConfig#S#DetectedFormat#": {
+                "args": {
+                    "DetectedFormat": {
+                        "type_info": {
+                            "complete_cpp_type": "std::string",
+                            "cpp_type": "std::string",
+                            "dbus_fmt": "s",
+                            "is_array": false,
+                            "is_dict": false,
+                            "is_struct": null,
+                            "key_type": null
+                        }
+                    }
+                },
+                "bustype": "session",
+                "description": "Signal for the detected format of a SPDIF stream",
+                "iface": "com.qti.loopback.stream.config",
+                "name": "DetectedFormat",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "order": [
+                    "DetectedFormat"
+                ],
+                "svc": "com.qti.loopback.stream.SPDIF.config"
+            },
+            "#S@SpdifConfig#@@#I@StreamConfig#S#AacDualMono#": {
+                "args": {},
+                "bustype": "session",
+                "description": "Signal for detection of AAC dualmono stream",
+                "iface": "com.qti.loopback.stream.config",
+                "name": "AacDualMono",
+                "obj_path": "/com/qti/loopback/stream/config",
+                "order": [],
+                "svc": "com.qti.loopback.stream.SPDIF.config"
             }
         }
     }
