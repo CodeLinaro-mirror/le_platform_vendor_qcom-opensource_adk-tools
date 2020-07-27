@@ -1,14 +1,12 @@
 cmake_minimum_required(VERSION 3.1)
 # C needed to find Threads with cmake 3.3 (not needed with 3.5+)
-project(adk-si LANGUAGES CXX C)
+get_filename_component(ADK_SI_CLIENT_FOLDER_NAME ${CMAKE_CURRENT_SOURCE_DIR} NAME)
+project(adk-si-${ADK_SI_CLIENT_FOLDER_NAME} LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-
-set(ADK-SI-STREAM-DETECT ${PROJECT_NAME}-stream-detect)
-set(ADK-SI-EXT-MCLK ${PROJECT_NAME}-ext-mclk)
 
 include(GNUInstallDirs)
 
@@ -40,19 +38,15 @@ if (ENABLE_ASAN)
 endif()
 link_libraries("-Wl,--as-needed")
 
-# Create extra variables for convenience to distinguish between the "object
+# Create extra variables for convience to distinguish between the "object
 # library" and the executable
 set(PROJECT_LIBNAME lib${PROJECT_NAME})
 
 # Create the "object library" and executable (without sources yet)
 add_library(${PROJECT_LIBNAME} OBJECT "")
 
-add_executable(${ADK-SI-STREAM-DETECT} $<TARGET_OBJECTS:${PROJECT_LIBNAME}>)
-install(TARGETS ${ADK-SI-STREAM-DETECT} DESTINATION ${CMAKE_INSTALL_BINDIR})
-
-add_executable(${ADK-SI-EXT-MCLK} $<TARGET_OBJECTS:${PROJECT_LIBNAME}>)
-install(TARGETS ${ADK-SI-EXT-MCLK} DESTINATION ${CMAKE_INSTALL_BINDIR})
-
+add_executable(${PROJECT_NAME} $<TARGET_OBJECTS:${PROJECT_LIBNAME}>)
+install(TARGETS ${PROJECT_NAME} DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 target_include_directories(${PROJECT_LIBNAME} PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
@@ -65,10 +59,7 @@ target_include_directories(${PROJECT_LIBNAME} SYSTEM PUBLIC
     ${GLIB_INCLUDE_DIRS}
     )
 
-target_include_directories(${ADK-SI-STREAM-DETECT} PRIVATE
-    $<TARGET_PROPERTY:${PROJECT_LIBNAME},INCLUDE_DIRECTORIES>)
-
-target_include_directories(${ADK-SI-EXT-MCLK} PRIVATE
+target_include_directories(${PROJECT_NAME} PRIVATE
     $<TARGET_PROPERTY:${PROJECT_LIBNAME},INCLUDE_DIRECTORIES>)
 
 set(PROJECT_LIBNAME_LDFLAGS
@@ -87,14 +78,9 @@ target_compile_options(${PROJECT_LIBNAME} PUBLIC
     ${GLIB_CFLAGS_OTHER}
     )
 
-target_link_libraries(${ADK-SI-STREAM-DETECT} ${PROJECT_LIBNAME_LDFLAGS} Threads::Threads)
+target_link_libraries(${PROJECT_NAME} ${PROJECT_LIBNAME_LDFLAGS} Threads::Threads)
 
-target_sources(${ADK-SI-STREAM-DETECT} PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/main_stream_detect.cc)
-
-target_link_libraries(${ADK-SI-EXT-MCLK} gtest ${PROJECT_LIBNAME_LDFLAGS} Threads::Threads)
-
-target_sources(${ADK-SI-EXT-MCLK} PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/main_ext_mclk.cc)
+target_sources(${PROJECT_LIBNAME} PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/main.cc)
 
 add_subdirectory(autogen)
