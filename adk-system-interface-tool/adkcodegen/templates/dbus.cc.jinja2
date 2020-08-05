@@ -428,6 +428,17 @@ std::vector<int64_t> Dbus::parseArrayOfInt64(GVariantIter iter) {
     return int_vector;
 }
 
+std::vector<uint8_t> Dbus::parseArrayOfUint8(GVariantIter iter) {
+    uint8_t i;
+    std::vector<uint8_t> int_vector;
+
+    while (g_variant_iter_next(&iter, "y", &i)) {
+        int_vector.emplace_back(i);
+    }
+
+    return int_vector;
+}
+
 std::vector<uint16_t> Dbus::parseArrayOfUint16(GVariantIter iter) {
     uint16_t i;
     std::vector<uint16_t> int_vector;

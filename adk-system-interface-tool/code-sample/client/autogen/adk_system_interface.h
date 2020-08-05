@@ -31,8 +31,8 @@
 #define AUTOGEN_ADK_SYSTEM_INTERFACE_H_
 
 // #include "internal_api/adk_ipc.h"
-#include "internal_api/dbus.h"
 #include "interface_handlers.h"
+#include "internal_api/dbus.h"
 
 namespace adk {
 
