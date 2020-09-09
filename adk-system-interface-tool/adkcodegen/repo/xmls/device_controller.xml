@@ -30,6 +30,13 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     xmlns="http://adkcodegen/dbus_interface"
     xmlns:adk="http://adkcodegen/dbus_interface/adk_types"
     namespace="DeviceController" bustype="session">
+    <adk:types>
+        <adk:type name="SinkInfo"
+            description="Helper type to describe the Information of a Sink">
+            <adk:attr name="Enable" type="b"/>
+            <adk:attr name="Mute" type="b"/>
+        </adk:type>
+    </adk:types>
 
     <object path="/com/qualcomm/qti/adk/audiomanager/device_controller">
         <interface name="com.qualcomm.qti.adk.audiomanager.device_controller">
@@ -56,9 +63,41 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
                 <arg name="ClockType" type="s" direction="in" />
                 <arg name="ClockFrequency" type="t" direction="in" />
             </method>
+            <method name="SetChBitMask"
+                description="Set channel bit mask for a source">
+                <arg name="Source" type="s" direction="in" />
+                <arg name="BitMask" type="ay" direction="in" />
+            </method>
+            <method name="SetChStatusInfo"
+                description="Set channel status information to a sink">
+                <arg name="Sink" type="s" direction="in" />
+                <arg name="ChannelStatusInfo" type="ay" direction="in" />
+            </method>
+            <method name="SetSinkMute"
+                description="Set mute for a sink">
+                <arg name="SinksMute" type="a{sb}" direction="in" />
+            </method>
+            <method name="GetSinkInfo"
+                description="Get the details of a sink">
+                <arg name="SinkName" type="s" direction="in"/>
+                <arg name="SinkName" type="s" direction="out"/>
+                <arg name="SinkInfo" type='#/adk:types/adk:type[@name="SinkInfo"]#' direction="out"
+                override_fmt="a{sv}"/>
+            </method>
             <signal name="SetSourceEvent"
                 description="Signal for the detected format of a HDMI stream">
                 <arg name="Event" type="s" />
+            </signal>
+            <signal name="ChannelStatusUpdate"
+                description="Signal for updated channel status information">
+                <arg name="Source" type="s" />
+                <arg name="ChannelStatus" type="ay" />
+            </signal>
+            <signal name="SinkInfoUpdated"
+                description="Signal for the sink info update">
+                <arg name="SinkName" type="s" />
+                <arg name="SinkInfo" type='#/adk:types/adk:type[@name="SinkInfo"]#'
+                override_fmt="a{sv}"/>
             </signal>
         </interface>
     </object>

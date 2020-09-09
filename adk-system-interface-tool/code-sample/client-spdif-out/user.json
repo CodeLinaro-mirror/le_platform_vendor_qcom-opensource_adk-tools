@@ -1,0 +1,15 @@
+{
+    "properties": {
+        "CurrentSinks": "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#P#Currentsinks#"
+    },
+    "methods": {
+        "GetSinkInfo": "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#M#GetSinkInfo#",
+        "SetChBitMask": "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#M#SetChBitMask#",
+        "SetChStatusInfo": "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#M#SetChStatusInfo#",
+        "SetSinkMute": "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#M#SetSinkMute#"
+    },
+    "signals": {
+        "SinkInfoUpdated": "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#S#SinkInfoUpdated#",
+        "ChannelStatusUpdate": "#S@AdkAudiomanager#@@#I@AudiomanagerDeviceController#S#ChannelStatusUpdate#"
+    }
+}
