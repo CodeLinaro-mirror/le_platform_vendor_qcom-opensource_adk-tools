@@ -159,6 +159,9 @@ class Dbus {
     std::vector<bool> parseArrayOfBool(GVariantIter iter);
     std::vector<double> parseArrayOfDouble(GVariantIter iter);
 
+    HdmiConfigAacMatrixMixDown parseHdmiConfigAacMatrixMixDown(GVariantIter iter);
+    std::vector<HdmiConfigAacMatrixMixDown> parseArrayOfHdmiConfigAacMatrixMixDown(GVariantIter iter);
+
  private:
     void runMainloop();
     static gboolean gdbusInit(gpointer user_data);

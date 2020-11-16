@@ -30,6 +30,14 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     xmlns="http://adkcodegen/dbus_interface"
     xmlns:adk="http://adkcodegen/dbus_interface/adk_types"
     namespace="SpdifConfig" bustype="session">
+    <adk:types>
+        <adk:type name="AacMatrixMixDown"
+            description="Helper type to describe the details of Aac matrixmixdown">
+            <adk:attr name="AacMatrixMixDownIdxPresent" type="b"/>
+            <adk:attr name="AacMatrixMixDownIdx" type="q"/>
+            <adk:attr name="AacPseudoSurroundEnable" type="b"/>
+        </adk:type>
+    </adk:types>
 
     <object path="/com/qti/loopback/stream/config">
         <interface name="com.qti.loopback.stream.config">
@@ -254,6 +262,10 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
         <interface name="com.qti.loopback.stream.AAC.config">
             <property name="AacDualMonoChannelMode" type="i" access="readwrite"
                 description="AAC dualmono channel info on SPDIF source">
+            </property>
+            <property name="AacMatrixMixDown" type='#/adk:types/adk:type[@name="AacMatrixMixDown"]#' access="read"
+                description="AAC matrix mixdown info on SPDIF source"
+                override_fmt="a{sv}">
             </property>
         </interface>
     </object>
