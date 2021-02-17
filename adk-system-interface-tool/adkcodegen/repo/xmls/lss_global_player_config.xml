@@ -1,0 +1,257 @@
+<!--
+Copyright (c) 2021, The Linux Foundation. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+  * Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+  * Redistributions in binary form must reproduce the above
+    copyright notice, this list of conditions and the following
+    disclaimer in the documentation and/or other materials provided
+    with the distribution.
+  * Neither the name of The Linux Foundation nor the names of its
+    contributors may be used to endorse or promote products derived
+    from this software without specific prior written permission.
+THIS SOFTWARE IS PROVIDED "AS IS" AND ANY EXPRESS OR IMPLIED
+WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT
+ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS
+BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
+IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+-->
+<node name="com.qualcomm.qti.adk.livesourceservice"
+    xmlns="http://adkcodegen/dbus_interface"
+    xmlns:adk="http://adkcodegen/dbus_interface/adk_types"
+    namespace="LssGlobalPlayerConfig" bustype="session">
+
+    <object path="/com/qualcomm/qti/adk/livesourceservice/LSSGlobalPlayerName">
+        <interface name="com.qualcomm.qti.adk.livesourceservice.stream">
+            <property name="DecSamplFreq" type="u" access="read"
+                description="Actual decoded sampling frequency information on LSS stream">
+            </property>
+            <property name="DecChConfig" type="i" access="readwrite"
+                description="Decoded channel configuration recognition of LSS stream. check gst-inspect of decoder plugin for ch config">
+            </property>
+            <property name="OutputSamplingFrequency" type="u" access="read"
+                description="Supported frequencies for DSP processing on LSS source">
+            </property>
+            <property name="DetectedFormat" type="s" access="read"
+                description="Detected format on LSS source">
+            </property>
+
+            <method name="DecRestart"
+                description="Select the decoder to restart for a LSS stream">
+                <arg name="Format" type="s" direction="in" />
+            </method>
+            <method name="DSDPath"
+                description="Selection of Native/Non-Native DSD decoding for a LSS stream">
+                <arg name="DsdChosenPath" type="s" direction="in" />
+            </method>
+
+            <signal name="DetectedFormat"
+                description="Signal for the detected format of a LSS stream">
+                <arg name="DetectedFormat" type="s" />
+            </signal>
+            <signal name="AacDualMono"
+                description="Signal for detection of AAC dualmono stream">
+            </signal>
+        </interface>
+
+        <interface name="com.qualcomm.qti.adk.livesourceservice.DTSX">
+            <property name="BitRate" type="i" access="read"
+                description="DTS/DTSHD bitrate index on LSS stream">
+            </property>
+            <property name="EsMatrixFlag" type="i" access="read"
+                description="ES matrix flag on LSS stream">
+            </property>
+            <property name="XchFlag" type="i" access="read"
+                description="xCh SyncWord/Framesize validity of DTS stream on LSS source">
+            </property>
+            <property name="X96Flag" type="i" access="read"
+                description="96/24 validity of DTS stream on LSS source">
+            </property>
+            <property name ="DialogueNormalization" type="i" access="read"
+                description="Dialogue normalization info of a DTS stream on LSS source">
+            </property>
+            <property name="ExtensionMask" type="i" access="read"
+                description="Extension mask - Detail type of DTSX stream on LSS source">
+            </property>
+            <property name="ProgChMask" type="u" access="read"
+                description="Channel setting for DTSX decoder and post processing on LSS stream">
+            </property>
+            <property name="XllSampleRate" type="i" access="read"
+                description="XLL sample rate of DTS stream on LSS source">
+            </property>
+            <property name="EmbeddedDownMixSelect" type="i" access="read"
+                description="Downmix coefficients of DTS stream on LSS source">
+            </property>
+            <property name="SampleRate" type="u" access="read"
+                description="Sample rate recognition of DTS stream on LSS stream">
+            </property>
+            <property name="StreamType" type="i" access="read"
+                description="Detail type of DTS stream on LSS source">
+            </property>
+            <property name="DecodeInfo" type="i" access="read"
+                description="Down Mix coefficients type, Including LtRt, Including LhRh, Blind Parma stream of DTS stream on LSS source">
+            </property>
+            <property name="CoreBitRate" type="i" access="read"
+                description="Bitrate value in kbps of DTS stream on LSS source">
+            </property>
+            <property name="ObjectNum" type="i" access="read"
+                description="Object channel number of DTS stream on LSS source">
+            </property>
+            <property name="DialogueControlAvailability" type="i" access="read"
+                description="Dialogue control availability for DTS stream on LSS source">
+            </property>
+            <property name="AnalogCompensationGain" type="i" access="read"
+                description="Gain adjustment of DTS stream on LSS source">
+            </property>
+            <property name="DrcPercent" type="i" access="readwrite"
+                description="Dynamic range control percent of DTS stream on LSS source">
+            </property>
+            <property name="spkrout" type="i" access="write"
+                description="Decode Channel configuration speaker out of LSS source">
+            </property>
+            <property name="set_dialogcontrol" type="i" access="write"
+                description="Boost dialog objects for LSS source">
+            </property>
+            <property name="get_dialogcontrol" type="i" access="read"
+                description="Dialog objects status of LSS source">
+            </property>
+            <property name="enable_directmode" type="i" access="write"
+                description=" configure the spatial remapper to produce the originally-encoded channel layout of LSS source">
+            </property>
+            <property name="disable_directmode" type="i" access="write"
+                description="convert thecontent to the selected output channel configuration,
+                regardless of what the source configuration is of LSS source">
+            </property>
+            <property name="enable_blindparma" type="i" access="write"
+                description="enables the blind PARMA(Neural:X)of direct mode of LSS source">
+            </property>
+            <property name="disable_blindparma" type="i" access="write"
+                description="disable Neural:X upmix of direct mode operation of LSS source">
+            </property>
+            <property name="es_matrix" type="i" access="write"
+                description="Set Es Matrix of LSS source">
+            </property>
+            <property name="enable_analog_compensation" type="i" access="write"
+                description="Enable additional attenuation to be applied on LSS source">
+            </property>
+            <property name="set_analogcompmax_usergain" type="i" access="write"
+                description="Set the amount of attenuation to be applied on LSS source">
+            </property>
+        </interface>
+
+        <interface name="com.qualcomm.qti.adk.livesourceservice.DDP">
+            <property name="StreamType" type="s" access="read"
+                description="Detail type of Dolby stream on LSS source">
+            </property>
+            <property name="SurroundEx" type="i" access="read"
+                description="SurroundEx: yes/no of Dolby stream on LSS source">
+            </property>
+            <property name="DualMono" type="i" access="readwrite"
+                description="Dual mono recognition of Dolby stream on LSS source">
+            </property>
+            <property name="Karaoke" type="i" access="read"
+                description="Karaoke availability of Dolby stream on LSS source">
+            </property>
+            <property name="CenterDownmixLevel" type="i" access="read"
+                description="Center downmix level of Dolby stream on LSS source">
+            </property>
+            <property name="SurroundDownmixLevel" type="i" access="read"
+                description="Surround downmix level of Dolby stream on LSS source">
+            </property>
+            <property name="DialogueNormalization" type="i" access="read"
+                description="Dialogue normalization info of Dolby stream on LSS source">
+            </property>
+            <property name="AudioCodingMode" type="i" access="read"
+                descrition="Stream basic channel configuration of Dolby stream on LSS source">
+            </property>
+            <property name="LfeOn" type="i" access="read"
+                description="Lfe on: yes/no of Dolby stream on LSS source">
+            </property>
+            <property name="CustomChMap" type="u" access="read"
+                description="Custom channel map of DDP stream on LSS source">
+            </property>
+            <property name="BitRate" type="i" access="read"
+                description="AC3 bitrate of Dolby stream on LSS source">
+            </property>
+            <property name="DrcMode" type="ai" access="readwrite"
+                description="Dynamic Range Control of Dolby stream on LSS source">
+            </property>
+            <property name="DecChConfig" type="i" access="readwrite"
+                description="Decoded channel configuration of DDP stream">
+            </property>
+        </interface>
+
+        <interface name="com.qualcomm.qti.adk.livesourceservice.MAT">
+            <property name="StreamType" type="i" access="read"
+                description="Detail type of MAT stream on LSS source">
+            </property>
+            <property name="DrcMode" type="ai" access="readwrite"
+                description="DRCMode for MAT stream on LSS source">
+            </property>
+        </interface>
+
+        <interface name="com.qualcomm.qti.adk.livesourceservice.THD">
+            <property name="StreamType" type="s" access="read"
+                description="Detail type of THD stream on LSS source">
+            </property>
+            <property name="GainRequired" type="i" access="read"
+                description="Required gain of THD stream on LSS source">
+            </property>
+            <property name="FbbCh" type="u" access="read"
+                description="Combination of FBB channels of THD stream of LSS source">
+            </property>
+            <property name="FbaCh" type="u" access="read"
+                description="Fba Channel summary of THD stream of LSS source">
+            </property>
+            <property name="FbaSurroundCh" type="i" access="read"
+                description="FBA channel assignment used for extracting surround EX of THD stream on LSS source">
+            </property>
+            <property name="FbaDialogueNormalization" type="i" access="read"
+                description="Dialogue normalization info of FBA THD stream on LSS source">
+            </property>
+            <property name="TrueHdSync" type="u" access="read"
+                description="True HD stream type recognition">
+            </property>
+            <property name="DrcMode" type="ai" access="readwrite"
+                description="DRCMode for THD stream on LSS source">
+            </property>
+        </interface>
+
+        <interface name="com.qualcomm.qti.adk.livesourceservice.DSD">
+            <property name="ChConfig" type="i" access="read"
+                description="Number of channels of DSD Stream on LSS source">
+            </property>
+            <property name="SamplingRate" type="u" access="read"
+                description="Decode sampling frequency of DSD stream on LSS source">
+            </property>
+            <property name="DSDType" type="u" access="read"
+                description="DSD stream type on LSS source">
+            </property>
+        </interface>
+
+        <interface name="com.qualcomm.qti.adk.livesourceservice.AAC">
+            <property name="AacDualMonoChannelMode" type="i" access="readwrite"
+                description="AAC dualmono channel info on LSS source">
+            </property>
+        </interface>
+
+        <interface name="com.qualcomm.qti.adk.livesourceservice.PCM">
+            <property name="ChConfig" type="s" access="read"
+                description="PCM contents channel configuration on LSS source">
+            </property>
+            <property name="SamplingRate" type="u" access="read"
+                description="Decode sampling frequency of PCM stream on LSS source">
+            </property>
+        </interface>
+    </object>
+</node>
