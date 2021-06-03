@@ -110,8 +110,8 @@ bool startAdkSystemInterface() {
             g_print("\n--->Failed to read detected format %d\n", err_code);
         }
 
-        if ((detected_format == "DDP") || (detected_format == "DDP-ATMOS") || (detected_format == "DDP-CH") ||
-            (detected_format == "DD") || (detected_format == "DD-CH") || (detected_format == "DD-ATMOS")){
+        if ((detected_format == "DDP") || (detected_format == "DDP ATMOS") || (detected_format == "DDP CH") ||
+            (detected_format == "DD") || (detected_format == "DD CH") || (detected_format == "DD ATMOS")){
             uint32_t dec_sample_freq;
             std::tie(err_code, dec_sample_freq) = properties_handler->readLSSDecSamplFreq();
             if (err_code == ADK_SI_OK) {
@@ -374,7 +374,7 @@ bool startAdkSystemInterface() {
             } else {
                g_printerr("lSSDSDPath method call failed : %d\n", err_code);
             }
-        } else if ((detected_format == "DTS") || (detected_format == "DTSX") || (detected_format == "DTS-CD")) {
+        } else if ((detected_format == "DTS") || (detected_format == "DTSX") || (detected_format == "DTS CD")) {
             uint32_t dec_sample_freq;
             std::tie(err_code, dec_sample_freq) = properties_handler->readLSSDecSamplFreq();
             if (err_code == ADK_SI_OK) {
@@ -750,7 +750,7 @@ bool startAdkSystemInterface() {
                 }
                 std::this_thread::sleep_for(std::chrono::milliseconds(5000));
             }
-        } else if (detected_format == "MAT") {
+        } else if ((detected_format == "MAT CH") || (detected_format == "MAT ATMOS")) {
             uint32_t dec_sample_freq;
             std::tie(err_code, dec_sample_freq) = properties_handler->readLSSDecSamplFreq();
             if (err_code == ADK_SI_OK) {
@@ -794,7 +794,7 @@ bool startAdkSystemInterface() {
             } else {
                 g_print("\n--->Failed to read mat_drc_mode %d\n", err_code);
             }
-        } else if ((detected_format == "THD-CH") || (detected_format == "THD-ATMOS")) {
+        } else if ((detected_format == "THD CH") || (detected_format == "THD ATMOS")) {
             uint32_t dec_sample_freq;
             std::tie(err_code, dec_sample_freq) = properties_handler->readLSSDecSamplFreq();
             if (err_code == ADK_SI_OK) {
