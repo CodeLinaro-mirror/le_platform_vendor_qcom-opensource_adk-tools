@@ -1,0 +1,139 @@
+<!--
+Copyright (c) 2021, The Linux Foundation. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+  * Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+  * Redistributions in binary form must reproduce the above
+    copyright notice, this list of conditions and the following
+    disclaimer in the documentation and/or other materials provided
+    with the distribution.
+  * Neither the name of The Linux Foundation nor the names of its
+    contributors may be used to endorse or promote products derived
+    from this software without specific prior written permission.
+THIS SOFTWARE IS PROVIDED "AS IS" AND ANY EXPRESS OR IMPLIED
+WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT
+ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS
+BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
+IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+-->
+<node name="com.qualcomm.qti.adk.audiomanager"
+    xmlns="http://adkcodegen/dbus_interface"
+    xmlns:adk="http://adkcodegen/dbus_interface/adk_types" namespace="MeloD"
+    bustype="session">
+    <adk:types>
+        <adk:type name="Uint16Range"
+            description="Support type for uint16 Range">
+            <adk:attr name="Min" type="q"/>
+            <adk:attr name="Max" type="q"/>
+        </adk:type>
+        <adk:type name="Int16Range"
+            description="Support type for int16 Range">
+            <adk:attr name="Min" type="n"/>
+            <adk:attr name="Max" type="n"/>
+        </adk:type>
+    </adk:types>
+
+    <object path="/com/qualcomm/qti/adk/audiomanager/effects/3bb071bf73994f2ebc5e4037ee75a5ff">
+        <interface name="com.qualcomm.qti.adk.audiomanager.melod">
+            <!--ARM based meloD effect's properties-->
+            <property name="AroundProEffect" type="q" access="readwrite"
+                description="melod AroundProEffect">
+            </property>
+            <property name="AroundProEnable" type="b" access="readwrite"
+                description="melod AroundProEnable">
+            </property>
+            <property name="AroundProMode" type="s" access="readwrite"
+                description="melod AroundProMode">
+            </property>
+            <property name="BassManagementCornerFreqBassStage1" type="n" access="readwrite"
+                description="melod BassManagementCornerFreqBassStage1">
+            </property>
+            <property name="BassManagementCornerFreqBassStage1Range" type="#/adk:types/adk:type[@name='Int16Range']#" access="read" override_fmt="a{sv}"
+                description="melod BassManagementCornerFreqBassStage1Range">
+            </property>
+            <property name="BassManagementCornerFreqBassStage2" type="n" access="readwrite"
+                description="melod BassManagementCornerFreqBassStage2">
+            </property>
+            <property name="BassManagementCornerFreqBassStage2Range" type="#/adk:types/adk:type[@name='Int16Range']#" access="read" override_fmt="a{sv}"
+                description="melod BassManagementCornerFreqBassStage2Range">
+            </property>
+            <property name="BassManagementEnable" type="b" access="readwrite"
+                description="melod BassManagementEnable">
+            </property>
+            <property name="BassManagementSpkSurrHeightLeft" type="b" access="readwrite"
+                description="melod BassManagementSpkSurrHeightLeft">
+            </property>
+            <property name="BassManagementSpkSurrHeightRight" type="b" access="readwrite"
+                description="melod BassManagementSpkSurrHeightRight">
+            </property>
+            <property name="BassManagementSubWooferOut" type="b" access="readwrite"
+                description="melod BassManagementSubWooferOut">
+            </property>
+            <property name="BassManagementSurroundSpeakerLeft" type="s" access="readwrite"
+                description="melod BassManagementSurroundSpeakerLeft">
+            </property>
+            <property name="BassManagementSurroundSpeakerRight" type="s" access="readwrite"
+                description="melod BassManagementSurroundSpeakerRight">
+            </property>
+            <property name="DRCEnable" type="b" access="readwrite"
+                description="melod DRCEnable">
+            </property>
+            <property name="DRCMode" type="s" access="readwrite"
+                description="melod DRCMode">
+            </property>
+            <property name="DRCRefLevel" type="n" access="readwrite"
+                description="melod DRCRefLevel">
+            </property>
+            <property name="DRCRefLevelRange" type="#/adk:types/adk:type[@name='Int16Range']#" access="read" override_fmt="a{sv}"
+                description="melod DRCRefLevelRange">
+            </property>
+            <property name="MatrixEnable" type="b" access="readwrite"
+                description="melod MatrixEnable">
+            </property>
+            <property name="MatrixMode" type="s" access="readwrite"
+                description="melod MatrixMode">
+            </property>
+            <!--DSP based meloD effect's properties-->
+            <property name="BassPlusBassContent" type="q" access="readwrite"
+                description="melod BassPlusBassContent">
+            </property>
+            <property name="BassPlusBassContentRange" type="#/adk:types/adk:type[@name='Uint16Range']#" access="read" override_fmt="a{sv}"
+                description="melod BassPlusBassContentRange">
+            </property>
+            <property name="BassPlusEnable" type="b" access="readwrite"
+                description="melod BassPlusEnable">
+            </property>
+            <property name="BassPlusHarmonicsContent" type="q" access="readwrite"
+                description="melod BassPlusHarmonicsContent">
+            </property>
+            <property name="BassPlusHarmonicsContentRange" type="#/adk:types/adk:type[@name='Uint16Range']#" access="read" override_fmt="a{sv}"
+                description="melod BassPlusHarmonicsContentRange">
+            </property>
+            <property name="MultiBandLimiterEnable" type="b" access="readwrite"
+                description="melod MultiBandLimiterEnable">
+            </property>
+            <property name="VoicePlusEffectStrength" type="q" access="readwrite"
+                description="melod VoicePlusEffectStrength">
+            </property>
+            <property name="VoicePlusEffectStrengthRange" type="#/adk:types/adk:type[@name='Uint16Range']#" access="read" override_fmt="a{sv}"
+                description="melod VoicePlusEffectStrengthRange">
+            </property>
+            <property name="VoicePlusEnable" type="b" access="readwrite"
+                description="melod VoicePlusEnable">
+            </property>
+            <property name="XOverFilterEnable" type="b" access="readwrite"
+                description="melod XOverFilterEnable">
+            </property>
+        </interface>
+    </object>
+</node>
